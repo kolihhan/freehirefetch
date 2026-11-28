@@ -127,8 +127,8 @@ class FreeJobAPIContractTests(unittest.TestCase):
         self.assertEqual(result["jobs"][0]["api_description_provenance"],
                          "UNVERIFIED_THIRD_PARTY_API")
         self.assertEqual(result["providers"]["freehire"]["status"], "PARTIAL")
-        self.assertEqual(result["providers"]["freehire"]["full_text_fallback_pages"], len(api.QUERIES + api.MY_EXTRA))
-        self.assertEqual(sum("freehire.me" in url for url in requests), 2 * len(api.QUERIES + api.MY_EXTRA))
+        self.assertEqual(result["providers"]["freehire"]["full_text_fallback_pages"], len(api.FREEHIRE_PRECISION['MY'] + api.QUERIES + api.MY_EXTRA))
+        self.assertEqual(sum("freehire.me" in url for url in requests), 2 * len(api.FREEHIRE_PRECISION['MY'] + api.QUERIES + api.MY_EXTRA))
 
     def test_agent_search_respects_local_full_text_size_bound(self):
         long_text = "A" * (api.MAX_API_DESCRIPTION_CHARS + 20)
@@ -174,7 +174,7 @@ class FreeJobAPIContractTests(unittest.TestCase):
             parsed = urlparse(url)
             params = parse_qs(parsed.query)
             if parsed.hostname == "freehire.me":
-                if params["q"] != ["AI Engineer"]:
+                if params["q"] != [api.FREEHIRE_PRECISION["SG"][0]]:
                     return {"data": [], "meta": {"total": 0}}
                 offset = int(params["offset"][0])
                 limit = int(params["limit"][0])
@@ -192,6 +192,30 @@ class FreeJobAPIContractTests(unittest.TestCase):
         window = result["providers"]["freehire"]["queries"][0]
         self.assertEqual(window["rows"], 400)
         self.assertTrue(window["truncated"])
+
+    def test_precision_and_broad_recovery_have_different_page_budgets(self):
+        calls = []
+        def fake(url):
+            p = urlparse(url)
+            q = parse_qs(p.query)
+            if p.hostname != "freehire.me":
+                return {"jobs": [], "has_next": False}
+            calls.append((q["q"][0], int(q["offset"][0])))
+            return {"data": [dict(FREEHIRE, public_slug=f"job-{i}-{q['offset'][0]}",
+                                   url=f"https://sg.jobstreet.com/job/{96000000+i+int(q['offset'][0])}")
+                             for i in range(100)], "meta": {"total": 300}}
+        result = api.collect("SG", fetch=fake, max_pages=2)
+        self.assertIn((api.FREEHIRE_PRECISION["SG"][0], 100), calls)
+        self.assertNotIn(("AI Engineer", 100), calls)
+        self.assertEqual(result["providers"]["freehire"]["status"], "PARTIAL")
+
+    def test_country_tag_cannot_override_explicit_foreign_location(self):
+        for loc in ("Vienna, Austria", "Bengaluru, India", "Kuala Lumpur, Malaysia"):
+            self.assertIsNone(api.normalize_freehire(dict(FREEHIRE, location=loc), "SG"))
+        self.assertIsNotNone(api.normalize_freehire(dict(FREEHIRE, location="Central Region"), "SG"))
+        self.assertIsNotNone(api.normalize_freehire(dict(FREEHIRE, location="Singapore; Australia"), "SG"))
+        self.assertIsNone(api.normalize_freehire(dict(FREEHIRE, title="Hotel Reservation Agent"), "SG"))
+        self.assertIsNotNone(api.normalize_freehire(dict(FREEHIRE, title="AI Agent Engineer"), "SG"))
 
     def test_freehire_short_nonterminal_page_does_not_skip_remaining_rows(self):
         calls = []

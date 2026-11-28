@@ -80,6 +80,30 @@ SG_EXTRA = ("Agent Engineer", "Agentic AI", "NLP", "RAG", "Applied AI",
 MY_EXTRA = ("Agent Engineer", "Agentic AI", "NLP", "RAG", "Applied AI",
             "Generative AI", "Machine Learning Engineer", "Applied Scientist")
 MARKET_EXTRA = {"SG": SG_EXTRA, "MY": MY_EXTRA, "CN": CN_EXTRA}
+
+# Precision windows are supplementary to the independent broad firehose.
+# Do not use hard seniority, salary or employment facets: missing metadata
+# is common and eligibility belongs in the private consumer.
+FREEHIRE_PRECISION = {
+    "SG": (
+        'title:"LLM engineer" OR title:"NLP engineer" OR title:"RAG engineer" OR title:"agent engineer" OR title:"evaluation engineer"',
+        'title:"research engineer" OR title:"research assistant" OR title:"applied scientist" OR title:"retrieval engineer"',
+        'title:"AI harness" OR title:"agent platform" OR title:"language model" OR title:"agent runtime" OR title:"search relevance"',
+        'title:"applied AI" OR title:"generative AI" OR title:"AI software engineer" OR title:"AI backend" OR title:"AI research"',
+    ),
+    "MY": (
+        'title:"LLM engineer" OR title:"NLP engineer" OR title:"RAG engineer" OR title:"agent engineer" OR title:"evaluation engineer"',
+        'title:"AI product engineer" OR title:"applied AI" OR title:"agentic AI" OR title:"AI research" OR title:"generative AI"',
+        'title:"research engineer" OR title:"applied scientist" OR title:"AI software engineer" OR title:"agent platform"',
+    ),
+    # CN is supplementary; local-language providers remain independent.
+    "CN": ("大模型研发工程师", "智能体算法工程师", "自然语言处理工程师",
+           "大模型评测工程师", "检索增强生成", "大模型后训练", "知识图谱研发"),
+}
+# Keep one-page broad recovery windows; do not let generic title matches
+# consume the same multi-page budget as precise queries.
+BROAD_RECOVERY = {"AI Engineer", "LLM", "NLP", "RAG", "Agent", "算法工程师",
+                  "大模型", "智能体", "Agentic AI", "Generative AI"}
 TITLE = re.compile(
     r"\b(?:AI|ML|LLM|NLP|RAG|agentic|agents?|machine learning|"
     r"applied scientist|research engineer|research assistant|"
@@ -92,6 +116,28 @@ LOCATIONS = {
     "CN": re.compile(r"\bchina\b|beijing|shanghai|shenzhen|guangzhou|hangzhou|"
                      r"chengdu|wuhan|nanjing|suzhou|tianjin|中国|北京|上海|深圳|广州|杭州|成都|南京|武汉", re.I),
 }
+# Only reject positive contradictory location evidence, not missing or
+# unrecognized region names. A multi-location vacancy mentioning the target
+# is retained; country tags alone cannot override explicit foreign location.
+FOREIGN_LOCATION = re.compile(
+    r"\b(?:austria|india|pakistan|indonesia|philippines|vietnam|thailand|"
+    r"united states|united kingdom|canada|australia|new zealand|germany|"
+    r"serbia|armenia|belarus|georgia|kazakhstan|uzbekistan|kyrgyzstan|"
+    r"netherlands|seoul|japan|south korea|taiwan|hong kong|dubai|"
+    r"karachi|bengaluru|bangalore|mumbai|delhi|vienna|london|tokyo)\b", re.I)
+NONTECH_AGENT = re.compile(
+    r"\b(?:travel|insurance|property|real estate|reservation|reservations|"
+    r"front desk|customer service|guest service|sales|contact centre|call center|"
+    r"ticketing|recruitment) agents?\b", re.I)
+TECH_TITLE = re.compile(r"\b(?:engineer|developer|scientist|researcher|architect|analyst|LLM|NLP|RAG|agentic)\b|工程师|算法|研发|研究", re.I)
+
+def conflicting_location(location, market):
+    if LOCATIONS[market].search(location):
+        return False
+    return bool(FOREIGN_LOCATION.search(location) or
+                any(pattern.search(location) for key, pattern in LOCATIONS.items()
+                    if key != market))
+
 MAX_BYTES = 3_000_000
 LIMIT = 50
 FREEHIRE_LIMIT = 100
@@ -182,6 +228,10 @@ def platform_coverage(results):
 
 def normalized(title, company, url, market, *, source, key, uid, location, excerpt):
     if not (title and company and uid and TITLE.search(title)):
+        return None
+    if conflicting_location(str(location or ""), market):
+        return None
+    if NONTECH_AGENT.search(title) and not TECH_TITLE.search(title):
         return None
     exact = canonical_apply(url, market)
     if not exact:
@@ -339,14 +389,17 @@ def collect(market, *, fetch=get_json, max_pages=2):
         # language windows also fail there. Keep the existing baseline probes
         # for recovery, and expand the healthy FreeHire query paths instead.
         extra = MARKET_EXTRA[market] if provider == "freehire" or market == "SG" else ()
-        queries = QUERIES + extra
+        queries = (FREEHIRE_PRECISION[market] + QUERIES + extra
+                   if provider == "freehire" else QUERIES + extra)
         successful_pages, errors, windows, seen_urls = 0, [], [], set()
         full_text_fallback_pages = 0
         for q in queries:
             rows_seen, truncated = 0, False
             before_query = set(seen_urls)
             previous_urls = set()
-            for page in range(1, max_pages+1):
+            page_budget = (1 if provider == "freehire" and q in BROAD_RECOVERY
+                           else max_pages)
+            for page in range(1, page_budget+1):
                 try:
                     rows, has_next, converter = request_page(provider,market,q,page,fetch)
                     successful_pages += 1
@@ -371,7 +424,7 @@ def collect(market, *, fetch=get_json, max_pages=2):
                     # observed rows, but do not skip an unobserved gap or claim complete.
                     if provider == "freehire" and len(rows) < FREEHIRE_LIMIT:
                         raise ValueError("short nonterminal FreeHire page")
-                    if page == max_pages:
+                    if page == page_budget:
                         truncated = True
                 except (OSError, ValueError, TypeError, json.JSONDecodeError) as e:
                     errors.append(f"{q}:page{page}:{type(e).__name__}:{str(e)[:110]}")
@@ -387,6 +440,7 @@ def collect(market, *, fetch=get_json, max_pages=2):
             if not windows or windows[-1].get("q") != q:
                 windows.append({"q":q,"rows":rows_seen,"truncated":truncated})
             windows[-1]["new_exact_urls"] = len(seen_urls - before_query)
+            windows[-1]["page_budget"] = page_budget
             if errors and "HTTPError:HTTP Error 429" in errors[-1]:
                 break
         reports[provider] = {
@@ -420,7 +474,8 @@ def run(out_dir, *, fetch=get_json, max_pages=2):
         for job in previous:
             provider = str(job.get("source", "")).split(":")[0]
             if (job.get("url") and job["url"] not in fresh
-                    and result["providers"].get(provider, {}).get("status") != "COMPLETE"):
+                    and (provider == "freehire" or
+                         result["providers"].get(provider, {}).get("status") != "COMPLETE")):
                 fresh[job["url"]] = dict(job, discovery_freshness="RETAINED_UNVERIFIED")
         if fresh or any(p["status"] != "UNAVAILABLE" for p in result["providers"].values()):
             target.write_text(json.dumps({"market": market, "jobs": list(fresh.values())},
