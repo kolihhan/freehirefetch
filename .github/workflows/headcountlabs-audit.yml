@@ -110,6 +110,47 @@ jobs:
                       v=desc(j[k])
                       if v:return v
               return ""
+          # Bounded original-page check. No forms submitted, no authentication
+          # or retry around an access denial; never publish third-party JD text.
+          import html, collections
+          def approved_host(host):
+              host=(host or "").lower()
+              return (host in {"boards.greenhouse.io","job-boards.greenhouse.io","job-boards.eu.greenhouse.io","jobs.ashbyhq.com","jobs.lever.co","jobs.smartrecruiters.com","careers.smartrecruiters.com","jobs.jobvite.com","careers.microsoft.com","jobs.apple.com","jobs.bytedance.com","careers.tencent.com","talent.alibaba.com","campus-talent.alibaba.com","careers.shopee.sg","careers.grab.com"}
+                      or host.endswith(".myworkdayjobs.com"))
+          class SafeRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  if not approved_host(urlsplit(newurl).hostname) or urlsplit(newurl).scheme != "https":
+                      raise urllib.error.URLError("redirect_outside_audit_scope")
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+          opener=urllib.request.build_opener(SafeRedirect())
+          def plain(s):
+              return " ".join(html.unescape(re.sub(r"<[^>]*>"," ",s)).casefold().split())
+          def probe_url(j):
+              for p in j.get("postings",[]):
+                  if not isinstance(p,dict):continue
+                  for name in ("posting_url","application_url"):
+                      u=field_value(p.get(name))
+                      if u and urlsplit(u).scheme=="https" and approved_host(urlsplit(u).hostname):
+                          return u
+              return None
+          def original_check(j):
+              u=probe_url(j)
+              if not u:return "OUTSIDE_BOUNDED_ATS_SCOPE"
+              try:
+                  request=urllib.request.Request(u,headers={"User-Agent":"Public job source validation/1.0"})
+                  with opener.open(request,timeout=7) as r:
+                      data=r.read(1200000).decode("utf-8","replace")
+                  t=plain(data)
+                  if re.search(r"this (job|position|requisition) (is no longer available|has been filled|is closed)|job (posting|opportunity) (has expired|is no longer available)|职位已下线|该职位已关闭",t):
+                      return "CLOSURE_TEXT"
+                  title=plain(str(j.get("title","")))
+                  if title and title in t:return "TITLE_TEXT_MATCH"
+                  return "TITLE_NOT_CONFIRMED"
+              except urllib.error.HTTPError as e:
+                  return "HTTP_"+str(e.code)
+              except (OSError,ValueError):
+                  return "REQUEST_UNVERIFIED"
+          technical=re.compile(r"\\b(llm|nlp|rag|language models?|agentic|machine learning|deep learning|model evaluation|fine.tun(?:e|ing)|retrieval.augmented|transformers?)\\b|大模型|智能体|自然语言处理|模型评测|机器学习|检索增强",re.I)
           for market in ("SG","CN","MY"):
               terms=["LLM","Research Engineer","AI Engineer","NLP"] if market!="CN" else ["大模型","智能体","LLM","NLP"]
               unique={}
@@ -143,6 +184,15 @@ jobs:
               linked=sum(bool(g) for g in groups)
               current= sum(str(j.get("currentness","")).lower()=="current" and not j.get("stale") for j in unique.values())
               print("AUDIT",json.dumps({"market":market,"distinct":len(unique),"jobs_with_url":linked,"overlap_jobs":matched,"unmatched_jobs":linked-matched,"jobs_without_url":len(unique)-linked,"unique_posting_urls":len(known),"current_nonstale":current,"description_200_chars":sum(len(desc(j))>=200 for j in unique.values()),"senior_title_signal":sum(bool(re.search(r"\\b(senior|staff|principal|lead|manager|director)\\b|高级|资深|专家",t,re.I)) for t in titles),"errors":errors},ensure_ascii=False),flush=True)
+              novel=[j for j in unique.values() if urls_of(j) and not (urls_of(j) & existing)]
+              scoped=[j for j in novel if probe_url(j)]
+              checked=collections.Counter()
+              for j in scoped[:8]:
+                  state=original_check(j)
+                  checked[state]+=1
+                  if state=="HTTP_429":break
+                  time.sleep(0.5)
+              print("QUALITY",json.dumps({"market":market,"novel_url_leads":len(novel),"technical_text_signal":sum(bool(technical.search(desc(j))) for j in novel),"approved_ats_url_leads":len(scoped),"original_page_sample":sum(checked.values()),"original_page_evidence":dict(checked),"note":"title match is not an open application form or candidate eligibility"},ensure_ascii=False),flush=True)
               if any("429" in e or "rate_limited" in e for e in errors):break
           PY
       - name: Read prior pagination trial marginal yield
