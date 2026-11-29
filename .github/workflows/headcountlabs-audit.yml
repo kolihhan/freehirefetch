@@ -1,0 +1,140 @@
+name: Headcount Labs bounded source audit
+on:
+  push:
+    branches: [audit/headcountlabs-keyless-20261129]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Query official keyless MCP and compare local index (aggregate only)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request, urllib.error, pathlib, re
+          from urllib.parse import urlsplit, parse_qsl, urlencode
+          endpoint = "https://api.headcountlabs.com/mcp/public"
+          sid = None
+          seq = 0
+          protocol = "2025-03-26"
+          def rpc(method, params, notify=False):
+              global sid, seq, protocol
+              seq += 1
+              data = {"jsonrpc":"2.0","method":method,"params":params}
+              if not notify: data["id"] = seq
+              headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream"}
+              if sid:
+                  headers["Mcp-Session-Id"]=sid
+                  headers["MCP-Protocol-Version"]=protocol
+              req=urllib.request.Request(endpoint,data=json.dumps(data).encode(),headers=headers)
+              with urllib.request.urlopen(req,timeout=95) as resp:
+                  sid=resp.headers.get("Mcp-Session-Id") or sid
+                  raw=resp.read().decode()
+              if notify: return {}
+              if raw.lstrip().startswith("{"): obj=json.loads(raw)
+              else:
+                  msgs=[json.loads(l[5:].strip()) for l in raw.splitlines() if l.startswith("data:") and l[5:].strip()!="[DONE]"]
+                  obj=next(x for x in msgs if x.get("id")==seq)
+              if "error" in obj: raise RuntimeError("RPC error "+str(obj["error"].get("code")))
+              return obj["result"]
+          def call(name, args):
+              r=rpc("tools/call",{"name":name,"arguments":args})
+              if r.get("isError"):
+                  raise RuntimeError("tool_error:"+str(r.get("content", [{}])[0].get("text",""))[:180])
+              if r.get("structuredContent") is not None: return r["structuredContent"]
+              for v in r.get("content",[]):
+                  if v.get("type")=="text":
+                      try: return json.loads(v["text"])
+                      except ValueError: pass
+              raise RuntimeError("non-JSON tool result")
+          def key(url):
+              if not isinstance(url,str) or not url.startswith(("http://","https://")): return None
+              p=urlsplit(url)
+              host=p.netloc.lower().removeprefix("www.")
+              if host in ("boards.greenhouse.io","job-boards.greenhouse.io","job-boards.eu.greenhouse.io"): host="greenhouse.io"
+              path=p.path.rstrip("/").removesuffix("/application")
+              params=[(k,v) for k,v in parse_qsl(p.query) if not k.lower().startswith("utm_") and k.lower() not in ("source","ref","src","gh_src")]
+              return (host,path.lower(),tuple(sorted(params)),p.fragment)
+          existing=set()
+          for f in pathlib.Path("feed/clean").glob("review-*.json"):
+              data=json.loads(f.read_text())
+              i=data["columns"].index("url")
+              existing.update(k for row in data["rows"] if (k:=key(row[i])))
+          print("BASELINE_URLS",len(existing),flush=True)
+          init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"source-coverage-audit","version":"1.0"}})
+          protocol=init.get("protocolVersion",protocol)
+          rpc("notifications/initialized",{},True)
+          listed=rpc("tools/list",{})
+          print("MCP_TOOLS",sorted(t["name"] for t in listed["tools"]),flush=True)
+          search=next(t for t in listed["tools"] if t["name"]=="search_jobs")
+          print("SEARCH_SCHEMA",json.dumps(search.get("inputSchema",{}))[:5000],flush=True)
+          def find_jobs(obj):
+              if isinstance(obj,dict):
+                  for name in ("jobs","results","data","items"):
+                      x=obj.get(name)
+                      if isinstance(x,list) and (not x or isinstance(x[0],dict)): return x
+                      if isinstance(x,dict):
+                          r=find_jobs(x)
+                          if r is not None: return r
+                  for x in obj.values():
+                      if isinstance(x,dict):
+                          r=find_jobs(x)
+                          if r is not None:return r
+              return None
+          def url_of(j):
+              for k in ("posting_url","apply_url","job_url","url","source_url"):
+                  if isinstance(j.get(k),str) and key(j[k]):return j[k]
+              for k in ("posting","primary_posting","source","canonical_posting","postings"):
+                  sub=j.get(k)
+                  if isinstance(sub,dict):
+                      v=url_of(sub)
+                      if v:return v
+                  if isinstance(sub,list):
+                      for x in sub:
+                          if isinstance(x,dict):
+                              v=url_of(x)
+                              if v:return v
+              return None
+          def desc(j):
+              for k in ("description","description_text","description_html","job_description","full_description"):
+                  v=j.get(k)
+                  if isinstance(v,str):return v
+                  if isinstance(v,dict):
+                      for k2 in ("text","html","value","full"):
+                          if isinstance(v.get(k2),str):return v[k2]
+              for k in ("posting","primary_posting"):
+                  if isinstance(j.get(k),dict):
+                      v=desc(j[k])
+                      if v:return v
+              return ""
+          for market in ("SG","CN","MY"):
+              terms=["LLM","Research Engineer","AI Engineer","NLP"] if market!="CN" else ["大模型","智能体","LLM","NLP"]
+              unique={}
+              errors=[]
+              for term in terms:
+                  try:
+                      result=call("search_jobs",{"filters":{"country":market,"title":term,"active":True},"limit":10,"descriptions":"full"})
+                      jobs=find_jobs(result)
+                      if jobs is None:
+                          print("RESPONSE_KEYS",market,sorted(result) if isinstance(result,dict) else type(result).__name__,flush=True)
+                          raise RuntimeError("job list not found")
+                      if jobs: print("JOB_FIELDS",market,sorted(jobs[0]),flush=True)
+                      for j in jobs:
+                          ident=j.get("job_id") or j.get("id") or url_of(j)
+                          if ident:unique[str(ident)]=j
+                      time.sleep(3.2)
+                  except urllib.error.HTTPError as e:
+                      errors.append(str(e.code))
+                      if e.code==429: break
+                  except Exception as e:
+                      errors.append(type(e).__name__+":"+str(e)[:160])
+                      if "rate_limited" in str(e):break
+              urls=[key(url_of(j)) for j in unique.values()]
+              known={k for k in urls if k}
+              titles=[str(j.get("title","")) for j in unique.values()]
+              print("AUDIT",json.dumps({"market":market,"distinct":len(unique),"exact_url_count":len(known),"overlap_url":len(known & existing),"unmatched_url":len(known-existing),"description_200_chars":sum(len(desc(j))>=200 for j in unique.values()),"senior_title_signal":sum(bool(re.search(r"\b(senior|staff|principal|lead|manager|director)\b|高级|资深|专家",t,re.I)) for t in titles),"errors":errors},ensure_ascii=False),flush=True)
+              if any("429" in e or "rate_limited" in e for e in errors):break
+          PY
