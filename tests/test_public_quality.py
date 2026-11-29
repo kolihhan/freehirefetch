@@ -8,6 +8,45 @@ import json
 NOW = datetime(2026,11,28,tzinfo=timezone.utc)
 
 class QualityTests(unittest.TestCase):
+
+    def test_coldstart_recovery_survives_empty_delta_without_freshness_claim(self):
+        old = dict(public_slug="old", source_url="https://freehire.me/jobs/old",
+                   title="LLM Engineer", company="Example", location="Singapore",
+                   market="SG", description_excerpt="Build LLM agents")
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            feed = root / "feed"
+            feed.mkdir()
+            (feed / "coldstart.json").write_text(json.dumps({
+                "generated_at": "2026-11-27T01:00:00+00:00",
+                "candidates": [old], "unassigned_candidates": []}))
+            (feed / "candidates.json").write_text(json.dumps({
+                "generated_at": "2026-11-28T01:00:00+00:00", "candidates": []}))
+            rows, _, _, probes = collect(root)
+            jobs, audit = build(rows, NOW, probes)
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]["observations"][0]["discovery_freshness"], "RETAINED_UNVERIFIED")
+        self.assertFalse(jobs[0]["fresh_full_jd"])
+
+    def test_new_delta_supersedes_stale_coldstart_same_role(self):
+        old = dict(public_slug="changed", source_url="https://freehire.me/jobs/changed",
+                   title="Old AI Engineer", company="Example", location="Singapore", market="SG")
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            feed = root / "feed"
+            feed.mkdir()
+            (feed / "coldstart.json").write_text(json.dumps({
+                "generated_at": "2026-11-27T01:00:00+00:00", "candidates": [old]}))
+            (feed / "candidates.json").write_text(json.dumps({
+                "generated_at": "2026-11-28T01:00:00+00:00",
+                "candidates": [dict(old, title="LLM Engineer")]}))
+            rows, _, _, probes = collect(root)
+            jobs, _ = build(rows, NOW, probes)
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]["title"], "LLM Engineer")
+        self.assertFalse(jobs[0]["identity_conflict"])
+        self.assertEqual(len(jobs[0]["observations"]), 1)
+
     def test_review_index_preserves_generic_titles_and_unknown_locations(self):
         rows = [
             dict(source="freehire",market="SG",title="Software Engineer",company="A",location="Singapore",
