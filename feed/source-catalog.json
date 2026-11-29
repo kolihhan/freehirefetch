@@ -6,7 +6,7 @@
       "id": "clean-review",
       "mode": "current_projection",
       "index": "feed/clean/index.json",
-      "note": "25-row shards, exact deduplicated roles from latest firehose delta and available snapshots; observed markets are not work locations, verify source timestamps and JD references. Not a lossless journal. Use index.review_index.markets to read compact market pages before fetching exact detail shards; preserve unresolved locations and use stable ID + fingerprint for incremental review."
+      "note": "25-row shards, exact deduplicated roles from latest firehose delta, retained full-scan recovery leads and available snapshots; observed markets are not work locations, verify source timestamps and JD references. Not a lossless journal. Use index.review_index.markets to read compact market pages before fetching exact detail shards; preserve unresolved locations and use stable ID + fingerprint for incremental review."
     },
     {
       "id": "freehire",
@@ -15,7 +15,7 @@
       "fast_delta": "feed/candidates.json",
       "recovery": "feed/coldstart.json",
       "health": "health.json",
-      "note": "Use retained sequence pages for gaps; coldstart is large; fast delta is latest run only. Fast delta and coldstart keep shared IDs without explicit location once in unassigned_candidates; matched_markets are query facets, not confirmed locations. Review these through the clean projection or directly as unresolved."
+      "note": "Use retained sequence pages for gaps; coldstart is large; fast delta is latest run only. Fast delta and coldstart keep shared IDs without explicit location once in unassigned_candidates; matched_markets are query facets, not confirmed locations. The clean projection includes coldstart-only leads as RETAINED_UNVERIFIED; latest delta supersedes matching identities. Reverify old leads before promotion."
     },
     {
       "id": "official-ats",
