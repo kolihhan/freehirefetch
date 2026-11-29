@@ -390,8 +390,9 @@ def request_page(provider, market, query, page, fetch):
     return payload["jobs"], payload["has_next"], normalize_aidevboard
 
 
-def collect(market, *, fetch=get_json, max_pages=2):
-    if market not in MARKETS or max_pages < 1:
+def collect(market, *, fetch=get_json, max_pages=2, coverage_pages=None):
+    if (market not in MARKETS or max_pages < 1 or
+            (coverage_pages is not None and not max_pages <= coverage_pages <= 10)):
         raise ValueError("unsupported market or page budget")
     jobs = {}
     reports = {}
@@ -408,8 +409,14 @@ def collect(market, *, fetch=get_json, max_pages=2):
             rows_seen, truncated = 0, False
             before_query = set(seen_urls)
             previous_urls = set()
-            page_budget = (1 if provider == "freehire" and q in BROAD_RECOVERY
-                           else max_pages)
+            page_budget = max_pages
+            if provider == "freehire":
+                if q in BROAD_RECOVERY:
+                    page_budget = 1
+                elif market in ("SG", "MY") and coverage_pages is not None:
+                    page_budget = coverage_pages
+            tail_rows = 0
+            tail_new_urls = set()
             for page in range(1, page_budget+1):
                 try:
                     rows, has_next, converter = request_page(provider,market,q,page,fetch)
@@ -417,6 +424,8 @@ def collect(market, *, fetch=get_json, max_pages=2):
                     if provider == "freehire" and converter is normalize_freehire:
                         full_text_fallback_pages += 1
                     rows_seen += len(rows)
+                    if page > max_pages:
+                        tail_rows += len(rows)
                     # Raw IDs avoid declaring a repeated page merely because
                     # different pages have the same eligible subset.
                     signatures = {str(row.get("public_slug") or row.get("id") or row.get("url") or row.get("apply_url") or json.dumps(row, sort_keys=True))
@@ -428,6 +437,8 @@ def collect(market, *, fetch=get_json, max_pages=2):
                         cand = converter(row,market)
                         if cand:
                             jobs.setdefault(cand["url"], cand)
+                            if page > max_pages and cand["url"] not in seen_urls:
+                                tail_new_urls.add(cand["url"])
                             seen_urls.add(cand["url"])
                     if not has_next:
                         break
@@ -452,6 +463,8 @@ def collect(market, *, fetch=get_json, max_pages=2):
                 windows.append({"q":q,"rows":rows_seen,"truncated":truncated})
             windows[-1]["new_exact_urls"] = len(seen_urls - before_query)
             windows[-1]["page_budget"] = page_budget
+            windows[-1]["extra_rows"] = tail_rows
+            windows[-1]["extra_new_exact_urls"] = len(tail_new_urls)
             if errors and "HTTPError:HTTP Error 429" in errors[-1]:
                 break
         reports[provider] = {
@@ -463,17 +476,18 @@ def collect(market, *, fetch=get_json, max_pages=2):
             "successful_pages": successful_pages, "accepted_exact_urls": len(seen_urls),
             "page_size": FREEHIRE_LIMIT if provider == "freehire" else LIMIT,
             "max_pages_per_query": max_pages,
+            "coverage_pages": coverage_pages if provider == "freehire" and market in ("SG", "MY") else None,
             "queries": windows, "errors": errors,
         }
     return {"market":market,"jobs":list(jobs.values()),"providers":reports}
 
 
-def run(out_dir, *, fetch=get_json, max_pages=2):
+def run(out_dir, *, fetch=get_json, max_pages=2, coverage_pages=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     health = {}
     market_results = {}
     for market in MARKETS:
-        result = collect(market,fetch=fetch,max_pages=max_pages)
+        result = collect(market,fetch=fetch,max_pages=max_pages,coverage_pages=coverage_pages)
         market_results[market] = result
         health[market] = result["providers"]
         # A partial window is not evidence that an unseen role disappeared.
@@ -508,8 +522,12 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--out-dir",type=Path,required=True)
     p.add_argument("--max-pages",type=int,choices=range(1,11),default=3)
+    p.add_argument("--coverage-pages",type=int,choices=range(1,11),
+                   help="Opt-in bounded SG/MY precision-window page cap (broad and CN budgets unchanged)")
     args=p.parse_args()
-    run(args.out_dir,max_pages=args.max_pages)
+    if args.coverage_pages is not None and args.coverage_pages < args.max_pages:
+        p.error("--coverage-pages must be >= --max-pages")
+    run(args.out_dir,max_pages=args.max_pages,coverage_pages=args.coverage_pages)
 
 
 if __name__=="__main__":
