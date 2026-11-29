@@ -1,25 +1,9 @@
 name: CN Native Public Discovery
 
+# Legacy recovery only; routine discovery uses maintained aggregators.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'hydrate_cn_jobpro_jd.py'
-      - 'cn_source_retention.py'
-      - 'tests/test_cn_source_retention.py'
-      - 'test_hydrate_cn_jobpro_jd.py'
-      - '.github/workflows/cn-native-discovery.yml'
-  pull_request:
-    paths:
-      - 'hydrate_cn_jobpro_jd.py'
-      - 'cn_source_retention.py'
-      - 'tests/test_cn_source_retention.py'
-      - 'test_hydrate_cn_jobpro_jd.py'
-      - '.github/workflows/cn-native-discovery.yml'
-  schedule:
-    - cron: '05 1,13 * * *'
-    - cron: '05 4,7,10,16,19,22 * * *'
+
 permissions:
   contents: write
 

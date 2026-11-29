@@ -1,38 +1,9 @@
 name: ATS Discovery and Application Evidence
 
+# Legacy recovery only; routine discovery uses maintained aggregators.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'ats_discovery.py'
-      - 'application_probe.py'
-      - 'test_ats_discovery.py'
-      - 'tests/test_board_discovery.py'
-      - 'market_api_collect.py'
-      - 'test_market_api_collect.py'
-      - 'sg_research_collect.py'
-      - 'test_sg_research_collect.py'
-      - 'cn_platform_collect.py'
-      - 'test_cn_platform_collect.py'
-      - 'ats_boards.json'
-      - '.github/workflows/ats-discovery.yml'
-  pull_request:
-    paths:
-      - 'ats_discovery.py'
-      - 'application_probe.py'
-      - 'test_ats_discovery.py'
-      - 'tests/test_board_discovery.py'
-      - 'market_api_collect.py'
-      - 'test_market_api_collect.py'
-      - 'sg_research_collect.py'
-      - 'test_sg_research_collect.py'
-      - 'cn_platform_collect.py'
-      - 'test_cn_platform_collect.py'
-      - 'ats_boards.json'
-      - '.github/workflows/ats-discovery.yml'
-  schedule:
-    - cron: '37 1,5,9,13,17,21 * * *'
+
 permissions:
   contents: write
 
