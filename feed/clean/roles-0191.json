@@ -579,6 +579,79 @@
       "duplicate_review": []
     },
     {
+      "id": "job:449bff66bf21924d4b180669",
+      "title": "AI/大模型应用",
+      "company": "某大型融资租赁/保理公司",
+      "url": "https://www.liepin.com/a/79976061.shtml",
+      "locations": [
+        "深圳"
+      ],
+      "observed_markets": [
+        "CN"
+      ],
+      "location_markets": [
+        "CN"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
+      "identity_conflict": false,
+      "identity_quality": "UNVERIFIED_URL",
+      "fresh_full_jd": false,
+      "jd_ref": null,
+      "jd_checked_at": null,
+      "excerpt": "",
+      "observations": [
+        {
+          "source": "liepin",
+          "source_file": "feed/cn-native/liepin-raw.json",
+          "market": "CN",
+          "url": "https://www.liepin.com/a/79976061.shtml",
+          "observed_at": "2026-11-29T08:30:44.873Z",
+          "discovery_freshness": "UNKNOWN",
+          "source_run_status": "SOURCE_SAMPLE_COMPLETED",
+          "jd_kind": "listing_only",
+          "posted_at": "2026-11-20",
+          "salary": "35-50k",
+          "experience": "3年以上",
+          "education": "硕士",
+          "location": "深圳",
+          "company": "某大型融资租赁/保理公司",
+          "title": "AI/大模型应用"
+        }
+      ],
+      "application_evidence": [],
+      "role_tags": {
+        "role_family": "AI_ENGINEERING",
+        "ai_depth": "AI_TITLE_ONLY",
+        "seniority": "UNKNOWN",
+        "degree": "UNKNOWN",
+        "phd_preferred_signal": false,
+        "experience_min_mentions": [],
+        "employment": "UNKNOWN",
+        "graduation_cohorts": [],
+        "work_location_or_authorization_restriction": false,
+        "text_evidence_grade": "TITLE_ONLY",
+        "evidence": [
+          {
+            "field": "role_family",
+            "quote": "大模型",
+            "origin": "TITLE"
+          },
+          {
+            "field": "ai_depth",
+            "quote": "大模型",
+            "origin": "TITLE"
+          }
+        ],
+        "source_file": "feed/cn-native/liepin-raw.json",
+        "retained_jd_ref": null,
+        "source": "liepin",
+        "source_checked_at": "2026-11-29T08:30:44.873Z",
+        "identity_conflict": false
+      },
+      "content_fingerprint": "bfdf1d0ec0f3cd59b1f1435a54d205c27fce917596c80460f8d85b33e90f7f32",
+      "duplicate_review": []
+    },
+    {
       "id": "job:44822d5149ddd011ecf20074",
       "title": "运营开发",
       "company": "tencent",
@@ -819,25 +892,14 @@
           "discovery_freshness": "UNKNOWN",
           "source_run_status": "COMPLETE",
           "jd_kind": "listing_only",
-          "recruit_label": "全职",
-          "apply_url": "https://vrfi1sk8a0.jobs.feishu.cn/index/position/7637364748019583275/detail",
-          "location": "北京 / 上海",
-          "company": "minimax",
-          "title": "大模型评测研究员"
-        },
-        {
-          "source": "jobpro-detail",
-          "source_file": "feed/cn-native/jobpro-jd.json",
-          "market": "CN",
-          "url": "https://vrfi1sk8a0.jobs.feishu.cn/index/position/7637364748019583275/detail",
-          "job_id": "7637364748019583275",
-          "jd_kind": "full_jd",
           "jd_checked_at": "2026-11-28T05:20:57.073822Z",
-          "jd_ref": {
-            "path": "feed/cn-native/jobpro-jd.json",
-            "job_id": "7637364748019583275",
+          "retained_jd_ref": {
+            "path": "feed/cn-native/jobpro-jd-state.json",
+            "record_key": "minimax|7637364748019583275",
             "sha256": "fc1ecc08e758872c1e5b73898a71433bab379c316fac99359b338842b32469fc"
           },
+          "recruit_label": "全职",
+          "apply_url": "https://vrfi1sk8a0.jobs.feishu.cn/index/position/7637364748019583275/detail",
           "location": "北京 / 上海",
           "company": "minimax",
           "title": "大模型评测研究员"
@@ -860,10 +922,10 @@
         "degree": "BACHELOR_MIN_SIGNAL",
         "phd_preferred_signal": false,
         "experience_min_mentions": [],
-        "employment": "UNKNOWN",
+        "employment": "FULL_TIME_UNSPECIFIED_TERM",
         "graduation_cohorts": [],
         "work_location_or_authorization_restriction": false,
-        "text_evidence_grade": "FIRST_PARTY_FULL",
+        "text_evidence_grade": "FIRST_PARTY_RETAINED",
         "evidence": [
           {
             "field": "role_family",
@@ -878,16 +940,20 @@
           {
             "field": "degree",
             "quote": "本科及以上",
-            "origin": "FIRST_PARTY_FULL"
+            "origin": "FIRST_PARTY_RETAINED"
           }
         ],
-        "source_file": "feed/cn-native/jobpro-jd.json",
-        "retained_jd_ref": null,
-        "source": "jobpro-detail",
+        "source_file": "feed/cn-native/jobpro-jd-state.json",
+        "retained_jd_ref": {
+          "path": "feed/cn-native/jobpro-jd-state.json",
+          "record_key": "minimax|7637364748019583275",
+          "sha256": "fc1ecc08e758872c1e5b73898a71433bab379c316fac99359b338842b32469fc"
+        },
+        "source": "jobpro-list",
         "source_checked_at": "2026-11-28T05:20:57.073822Z",
         "identity_conflict": false
       },
-      "content_fingerprint": "beff1d3901bc597edd9a967ba86bc95e3c3c8c6f169f83600ce8d94595bf0dd0",
+      "content_fingerprint": "5bf8b097030b834414d76323a596ddb3d604c0b6ad8f5be98ed907687fa7c631",
       "duplicate_review": []
     },
     {
@@ -1189,74 +1255,6 @@
         "identity_conflict": false
       },
       "content_fingerprint": "e2dd46acf102b5fd7e7b5ef0e191f116b9f57cccbc8bb7c81d4e560cbe887ac7",
-      "duplicate_review": []
-    },
-    {
-      "id": "job:444b9ce12f6e4af6955ab781",
-      "title": "Statistical Programmer II 统计编程员",
-      "company": "百济神州",
-      "url": "https://www.liepin.com/job/1986060263.shtml",
-      "locations": [
-        "上海-黄浦区"
-      ],
-      "observed_markets": [
-        "CN"
-      ],
-      "location_markets": [
-        "CN"
-      ],
-      "location_status": "EXPLICIT_LOCATION_SIGNAL",
-      "identity_conflict": false,
-      "identity_quality": "EXACT_ROLE",
-      "fresh_full_jd": false,
-      "jd_ref": null,
-      "jd_checked_at": null,
-      "excerpt": "",
-      "observations": [
-        {
-          "source": "liepin",
-          "source_file": "feed/cn-native/liepin-raw.json",
-          "market": "CN",
-          "url": "https://www.liepin.com/job/1986060263.shtml",
-          "observed_at": "2026-11-28T22:27:09.160Z",
-          "discovery_freshness": "UNKNOWN",
-          "source_run_status": "SOURCE_SAMPLE_COMPLETED",
-          "jd_kind": "listing_only",
-          "posted_at": "2026-10-12",
-          "salary": "15-20k",
-          "experience": "1-3年",
-          "education": "硕士",
-          "location": "上海-黄浦区",
-          "company": "百济神州",
-          "title": "Statistical Programmer II 统计编程员"
-        }
-      ],
-      "application_evidence": [],
-      "role_tags": {
-        "role_family": "SOFTWARE_ENGINEERING",
-        "ai_depth": "UNKNOWN",
-        "seniority": "UNKNOWN",
-        "degree": "UNKNOWN",
-        "phd_preferred_signal": false,
-        "experience_min_mentions": [],
-        "employment": "UNKNOWN",
-        "graduation_cohorts": [],
-        "work_location_or_authorization_restriction": false,
-        "text_evidence_grade": "TITLE_ONLY",
-        "evidence": [
-          {
-            "field": "role_family",
-            "quote": "Programmer",
-            "origin": "TITLE"
-          }
-        ],
-        "source_file": "feed/cn-native/liepin-raw.json",
-        "retained_jd_ref": null,
-        "source": "liepin",
-        "source_checked_at": "2026-11-28T22:27:09.160Z",
-        "identity_conflict": false
-      },
-      "content_fingerprint": "6ece0c0f7ab7d154c8c364da9b080079a9052d2a4a30d4caf2534afb24c98f28",
       "duplicate_review": []
     },
     {

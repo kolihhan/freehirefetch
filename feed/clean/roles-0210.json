@@ -363,25 +363,14 @@
           "discovery_freshness": "UNKNOWN",
           "source_run_status": "COMPLETE",
           "jd_kind": "listing_only",
-          "recruit_label": "应届实习",
-          "apply_url": "https://join.qq.com/post_detail.html?postid=1212183856388912129",
-          "location": "深圳总部 北京 上海 广州",
-          "company": "tencent",
-          "title": "算法-机器学习方向"
-        },
-        {
-          "source": "jobpro-detail",
-          "source_file": "feed/cn-native/jobpro-jd.json",
-          "market": "CN",
-          "url": "https://join.qq.com/post_detail.html?postid=1212183856388912129",
-          "job_id": "1212183856388912129",
-          "jd_kind": "full_jd",
           "jd_checked_at": "2026-11-28T05:20:57.073822Z",
-          "jd_ref": {
-            "path": "feed/cn-native/jobpro-jd.json",
-            "job_id": "1212183856388912129",
+          "retained_jd_ref": {
+            "path": "feed/cn-native/jobpro-jd-state.json",
+            "record_key": "tencent|1212183856388912129",
             "sha256": "fce11401fe03d6cb181e9737617c37915d84be90645e4b25156053b1b889c711"
           },
+          "recruit_label": "应届实习",
+          "apply_url": "https://join.qq.com/post_detail.html?postid=1212183856388912129",
           "location": "深圳总部 北京 上海 广州",
           "company": "tencent",
           "title": "算法-机器学习方向"
@@ -391,14 +380,14 @@
       "role_tags": {
         "role_family": "AI_ENGINEERING",
         "ai_depth": "AI_TITLE_ONLY",
-        "seniority": "UNKNOWN",
+        "seniority": "EARLY_CAREER_TITLE",
         "degree": "UNKNOWN",
         "phd_preferred_signal": false,
         "experience_min_mentions": [],
-        "employment": "UNKNOWN",
+        "employment": "INTERNSHIP",
         "graduation_cohorts": [],
         "work_location_or_authorization_restriction": false,
-        "text_evidence_grade": "FIRST_PARTY_FULL",
+        "text_evidence_grade": "FIRST_PARTY_RETAINED",
         "evidence": [
           {
             "field": "role_family",
@@ -409,15 +398,29 @@
             "field": "ai_depth",
             "quote": "机器学习",
             "origin": "TITLE"
+          },
+          {
+            "field": "employment",
+            "quote": "实习",
+            "origin": "TITLE_OR_METADATA"
+          },
+          {
+            "field": "seniority",
+            "quote": "应届",
+            "origin": "TITLE_OR_METADATA"
           }
         ],
-        "source_file": "feed/cn-native/jobpro-jd.json",
-        "retained_jd_ref": null,
-        "source": "jobpro-detail",
+        "source_file": "feed/cn-native/jobpro-jd-state.json",
+        "retained_jd_ref": {
+          "path": "feed/cn-native/jobpro-jd-state.json",
+          "record_key": "tencent|1212183856388912129",
+          "sha256": "fce11401fe03d6cb181e9737617c37915d84be90645e4b25156053b1b889c711"
+        },
+        "source": "jobpro-list",
         "source_checked_at": "2026-11-28T05:20:57.073822Z",
         "identity_conflict": false
       },
-      "content_fingerprint": "170bfbefdbf058b1210370ac5a004ced790929a31a8f745e90f1ddf93030bb24",
+      "content_fingerprint": "d12a2b65d9b4d35f9df5d770fcf85ccb70138e5cb5b930ecde33974811492089",
       "duplicate_review": []
     },
     {
@@ -634,74 +637,6 @@
       "duplicate_review": []
     },
     {
-      "id": "job:2949346d5a777ef2ca27eca5",
-      "title": "C++ 软件开发工程师（医疗软件）",
-      "company": "医科达(上海)医疗器械有限公司",
-      "url": "https://www.liepin.com/job/1986862463.shtml",
-      "locations": [
-        "上海"
-      ],
-      "observed_markets": [
-        "CN"
-      ],
-      "location_markets": [
-        "CN"
-      ],
-      "location_status": "EXPLICIT_LOCATION_SIGNAL",
-      "identity_conflict": false,
-      "identity_quality": "EXACT_ROLE",
-      "fresh_full_jd": false,
-      "jd_ref": null,
-      "jd_checked_at": null,
-      "excerpt": "",
-      "observations": [
-        {
-          "source": "liepin",
-          "source_file": "feed/cn-native/liepin-raw.json",
-          "market": "CN",
-          "url": "https://www.liepin.com/job/1986862463.shtml",
-          "observed_at": "2026-11-28T22:27:09.160Z",
-          "discovery_freshness": "UNKNOWN",
-          "source_run_status": "SOURCE_SAMPLE_COMPLETED",
-          "jd_kind": "listing_only",
-          "posted_at": "2026-11-19",
-          "salary": "20-25k",
-          "experience": "3-5年",
-          "education": "统招本科",
-          "location": "上海",
-          "company": "医科达(上海)医疗器械有限公司",
-          "title": "C++ 软件开发工程师（医疗软件）"
-        }
-      ],
-      "application_evidence": [],
-      "role_tags": {
-        "role_family": "SOFTWARE_ENGINEERING",
-        "ai_depth": "UNKNOWN",
-        "seniority": "UNKNOWN",
-        "degree": "UNKNOWN",
-        "phd_preferred_signal": false,
-        "experience_min_mentions": [],
-        "employment": "UNKNOWN",
-        "graduation_cohorts": [],
-        "work_location_or_authorization_restriction": false,
-        "text_evidence_grade": "TITLE_ONLY",
-        "evidence": [
-          {
-            "field": "role_family",
-            "quote": "软件开发",
-            "origin": "TITLE"
-          }
-        ],
-        "source_file": "feed/cn-native/liepin-raw.json",
-        "retained_jd_ref": null,
-        "source": "liepin",
-        "source_checked_at": "2026-11-28T22:27:09.160Z",
-        "identity_conflict": false
-      },
-      "content_fingerprint": "b89f6a651f07a8ae27a7a2239875cc744cc9c1ae52d3a459011eb256c96c436c",
-      "duplicate_review": []
-    },
-    {
       "id": "job:293e939f17e2547222774ce2",
       "title": "Lead, Applied AI & Innovation",
       "company": "Lenovo",
@@ -868,77 +803,6 @@
         "identity_conflict": false
       },
       "content_fingerprint": "297520ef35690a6fe1cf1fa303c6050a808828e711eb1f592ed40f9f54a33e26",
-      "duplicate_review": []
-    },
-    {
-      "id": "job:2933a5a424a6db7dc59ef176",
-      "title": "【2027校招】Product Engineer-产品工程师（AI与全栈方向）-商业平台技术",
-      "company": "xiaohongshu",
-      "url": "https://job.xiaohongshu.com/campus/position/22026",
-      "locations": [
-        "北京市，上海市"
-      ],
-      "observed_markets": [
-        "CN"
-      ],
-      "location_markets": [
-        "CN"
-      ],
-      "location_status": "EXPLICIT_LOCATION_SIGNAL",
-      "identity_conflict": false,
-      "identity_quality": "EXACT_ROLE",
-      "fresh_full_jd": false,
-      "jd_ref": null,
-      "jd_checked_at": null,
-      "excerpt": "",
-      "observations": [
-        {
-          "source": "jobpro-list",
-          "source_file": "feed/cn-native/jobpro-backend.json",
-          "market": "CN",
-          "url": "https://job.xiaohongshu.com/campus/position/22026",
-          "job_id": "22026",
-          "discovery_freshness": "UNKNOWN",
-          "source_run_status": "PARTIAL",
-          "jd_kind": "listing_only",
-          "recruit_label": "",
-          "apply_url": "https://job.xiaohongshu.com/campus/position/22026",
-          "location": "北京市，上海市",
-          "company": "xiaohongshu",
-          "title": "【2027校招】Product Engineer-产品工程师（AI与全栈方向）-商业平台技术"
-        }
-      ],
-      "application_evidence": [],
-      "role_tags": {
-        "role_family": "SOFTWARE_ENGINEERING",
-        "ai_depth": "UNKNOWN",
-        "seniority": "EARLY_CAREER_TITLE",
-        "degree": "UNKNOWN",
-        "phd_preferred_signal": false,
-        "experience_min_mentions": [],
-        "employment": "UNKNOWN",
-        "graduation_cohorts": [],
-        "work_location_or_authorization_restriction": false,
-        "text_evidence_grade": "TITLE_ONLY",
-        "evidence": [
-          {
-            "field": "role_family",
-            "quote": "全栈",
-            "origin": "TITLE"
-          },
-          {
-            "field": "seniority",
-            "quote": "校招",
-            "origin": "TITLE_OR_METADATA"
-          }
-        ],
-        "source_file": "feed/cn-native/jobpro-backend.json",
-        "retained_jd_ref": null,
-        "source": "jobpro-list",
-        "source_checked_at": null,
-        "identity_conflict": false
-      },
-      "content_fingerprint": "07a8f717042f3bdb263812c548bfddd1f7ea44cdb34018530d043d47940d5175",
       "duplicate_review": []
     },
     {
@@ -1939,6 +1803,79 @@
       "duplicate_review": []
     },
     {
+      "id": "job:28b75a752681aa099caf540d",
+      "title": "AI工程师与基础平台经理 紧急",
+      "company": "某深圳知名互联网公司",
+      "url": "https://www.liepin.com/a/81097771.shtml",
+      "locations": [
+        "深圳-南山区"
+      ],
+      "observed_markets": [
+        "CN"
+      ],
+      "location_markets": [
+        "CN"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
+      "identity_conflict": false,
+      "identity_quality": "UNVERIFIED_URL",
+      "fresh_full_jd": false,
+      "jd_ref": null,
+      "jd_checked_at": null,
+      "excerpt": "",
+      "observations": [
+        {
+          "source": "liepin",
+          "source_file": "feed/cn-native/liepin-raw.json",
+          "market": "CN",
+          "url": "https://www.liepin.com/a/81097771.shtml",
+          "observed_at": "2026-11-29T08:30:44.873Z",
+          "discovery_freshness": "UNKNOWN",
+          "source_run_status": "SOURCE_SAMPLE_COMPLETED",
+          "jd_kind": "listing_only",
+          "posted_at": "2026-11-10",
+          "salary": "25-45k",
+          "experience": "5-10年",
+          "education": "统招本科",
+          "location": "深圳-南山区",
+          "company": "某深圳知名互联网公司",
+          "title": "AI工程师与基础平台经理 紧急"
+        }
+      ],
+      "application_evidence": [],
+      "role_tags": {
+        "role_family": "AI_ENGINEERING",
+        "ai_depth": "AI_TITLE_ONLY",
+        "seniority": "UNKNOWN",
+        "degree": "UNKNOWN",
+        "phd_preferred_signal": false,
+        "experience_min_mentions": [],
+        "employment": "UNKNOWN",
+        "graduation_cohorts": [],
+        "work_location_or_authorization_restriction": false,
+        "text_evidence_grade": "TITLE_ONLY",
+        "evidence": [
+          {
+            "field": "role_family",
+            "quote": "AI工程",
+            "origin": "TITLE"
+          },
+          {
+            "field": "ai_depth",
+            "quote": "AI工程",
+            "origin": "TITLE"
+          }
+        ],
+        "source_file": "feed/cn-native/liepin-raw.json",
+        "retained_jd_ref": null,
+        "source": "liepin",
+        "source_checked_at": "2026-11-29T08:30:44.873Z",
+        "identity_conflict": false
+      },
+      "content_fingerprint": "662ee436e6ecc954cb7ca80056cbc199afd0d2dee20159453da5e6c40b407fd5",
+      "duplicate_review": []
+    },
+    {
       "id": "job:28a4a74059202ddc685fd2ec",
       "title": "Senior AI/ML Engineer",
       "company": "Tech Mahindra",
@@ -2014,6 +1951,75 @@
         "identity_conflict": false
       },
       "content_fingerprint": "1bde241611befe878617e36b120dc482612708a7c5955aae948ed73799596fd1",
+      "duplicate_review": []
+    },
+    {
+      "id": "job:28924b6173e4131059ee5480",
+      "title": "Senior Data Scientist - AI, ML & Vision Innovation",
+      "company": "STMicroelectronics Sdn Bhd",
+      "url": "https://www.jobleads.com/my/job/senior-data-scientist-ai-ml-vision-innovation--johor--e5ad3063faf16a6c0d0c78f85bb954706?utm_source=freehire.me",
+      "locations": [
+        ", Johor"
+      ],
+      "observed_markets": [
+        "MY"
+      ],
+      "location_markets": [
+        "MY"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
+      "identity_conflict": false,
+      "identity_quality": "UNVERIFIED_URL",
+      "fresh_full_jd": false,
+      "jd_ref": null,
+      "jd_checked_at": null,
+      "excerpt": "STMicroelectronics Sdn Bhd is hiring a data science professional to design and deploy advanced ML/AI models across multiple domains. You will collaborate with global teams, translate business needs into technical solutions, and deliver scalable prototypes that create tangible value. Ideal candidates hold a quantitative degree and have proven production ML experience, strong statistics, and excellent communication to bridge technical and business stakeholders. Design and implement cutting-edge ML models and AI solutions across domains (ML, optimization, neural networks). Collaborat",
+      "observations": [
+        {
+          "source": "freehire",
+          "source_file": "feed/coldstart.json",
+          "market": "MY",
+          "source_url": "https://www.jobleads.com/my/job/senior-data-scientist-ai-ml-vision-innovation--johor--e5ad3063faf16a6c0d0c78f85bb954706?utm_source=freehire.me",
+          "observed_at": "2026-11-29T00:01:42.957888Z",
+          "discovery_freshness": "RETAINED_UNVERIFIED",
+          "source_run_status": "COLDSTART_RECOVERY",
+          "jd_kind": "listing_only",
+          "posted_at": "2026-11-18T23:00:00Z",
+          "location": ", Johor",
+          "company": "STMicroelectronics Sdn Bhd",
+          "title": "Senior Data Scientist - AI, ML & Vision Innovation",
+          "countries": [
+            "my"
+          ],
+          "work_mode": "onsite"
+        }
+      ],
+      "application_evidence": [],
+      "role_tags": {
+        "role_family": "UNKNOWN",
+        "ai_depth": "UNKNOWN",
+        "seniority": "SENIOR_TITLE",
+        "degree": "UNKNOWN",
+        "phd_preferred_signal": false,
+        "experience_min_mentions": [],
+        "employment": "UNKNOWN",
+        "graduation_cohorts": [],
+        "work_location_or_authorization_restriction": false,
+        "text_evidence_grade": "EXCERPT",
+        "evidence": [
+          {
+            "field": "seniority",
+            "quote": "Senior",
+            "origin": "TITLE_OR_METADATA"
+          }
+        ],
+        "source_file": "feed/coldstart.json",
+        "retained_jd_ref": null,
+        "source": "freehire",
+        "source_checked_at": "2026-11-29T00:01:42.957888Z",
+        "identity_conflict": false
+      },
+      "content_fingerprint": "a3778e6607abf36941270653b4f68b294164d39341bc556dcdf143cae3670ca1",
       "duplicate_review": []
     }
   ]
