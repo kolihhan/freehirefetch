@@ -6,7 +6,7 @@
       "id": "clean-review",
       "mode": "current_projection",
       "index": "feed/clean/index.json",
-      "note": "25-row shards, exact deduplicated roles from latest firehose delta and available snapshots; observed markets are not work locations, verify source timestamps and JD references. Not a lossless journal."
+      "note": "25-row shards, exact deduplicated roles from latest firehose delta and available snapshots; observed markets are not work locations, verify source timestamps and JD references. Not a lossless journal. Use index.review_index.markets to read compact market pages before fetching exact detail shards; preserve unresolved locations and use stable ID + fingerprint for incremental review."
     },
     {
       "id": "freehire",

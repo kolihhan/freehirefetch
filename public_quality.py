@@ -325,6 +325,59 @@ def collect(root):
             if isinstance(item,dict): probes.append({**item,"evidence_source":kind})
     return rows,health,run_health,probes
 
+REVIEW_PAGE_SIZE = 150
+REVIEW_COLUMNS = ("id","fingerprint","detail_path","company","title","url","locations",
+                  "location_markets","observed_markets","identity_quality","identity_conflict",
+                  "role_family","ai_depth","text_evidence_grade","seniority","degree",
+                  "experience_min_mentions","employment","work_location_or_authorization_restriction",
+                  "fresh_full_jd","source_states","route_statuses","evidence_quotes")
+
+def write_review_index(jobs, base, snapshot_id):
+    """Compact routing index, not an eligibility or liveness verdict.
+    Explicit-location roles appear in their indicated markets. Unresolved roles
+    remain discoverable in observed markets and a separate UNRESOLVED lane.
+    Stable id + fingerprint are the cursor; detail_path is snapshot-local.
+    """
+    buckets = {market: [] for market in ("SG", "MY", "CN", "UNRESOLVED")}
+    for i, job in enumerate(jobs):
+        tags = job["role_tags"]
+        locations = job["location_markets"]
+        markets = locations or job["observed_markets"]
+        row = [job["id"], job["content_fingerprint"], f"feed/clean/roles-{i//25:04d}.json",
+               job["company"], job["title"], job["url"], job["locations"],
+               locations, job["observed_markets"], job["identity_quality"], job["identity_conflict"],
+               tags.get("role_family"), tags.get("ai_depth"), tags.get("text_evidence_grade"),
+               tags.get("seniority"), tags.get("degree"), tags.get("experience_min_mentions", []),
+               tags.get("employment"), tags.get("work_location_or_authorization_restriction"),
+               job["fresh_full_jd"],
+               sorted({(o.get("source", ""), o.get("discovery_freshness") or "UNKNOWN")
+                       for o in job["observations"]}),
+               [[e["source"],e["status"],e["fresh"]] for e in job["application_evidence"]],
+               [[e["field"],e["quote"][:120]] for e in tags.get("evidence", [])
+                if e["field"] in {"ai_depth","role_family"}][:3]]
+        for market in markets:
+            if market in MARKETS: buckets[market].append(row)
+        if not locations: buckets["UNRESOLVED"].append(row)
+    result = {}
+    current = set()
+    for market, rows in buckets.items():
+        pages = []
+        for offset in range(0, len(rows), REVIEW_PAGE_SIZE):
+            name = f"review-{market}-{offset//REVIEW_PAGE_SIZE:03d}.json"
+            page = rows[offset:offset+REVIEW_PAGE_SIZE]
+            payload = json.dumps({"version":1,"snapshot_id":snapshot_id,"market":market,
+                                  "columns":REVIEW_COLUMNS,"rows":page},
+                                 ensure_ascii=False,separators=(",",":"))+"\n"
+            _atomic_write_text(base/name,payload)
+            current.add(name)
+            pages.append({"path":"feed/clean/"+name,"count":len(page),
+                          "sha256":hashlib.sha256(payload.encode()).hexdigest()})
+        result[market] = {"count":len(rows),"pages":pages}
+    for file in base.glob("review-*.json"):
+        if file.name not in current: file.unlink()
+    return {"version":1,"snapshot_id":snapshot_id,"page_size":REVIEW_PAGE_SIZE,
+            "markets":result,"scope":"Discovery routing only; unknown locations retained, no eligibility or liveness verdict. Compare stable ID and fingerprint across pinned snapshots."}
+
 def main():
     p=argparse.ArgumentParser(); p.add_argument("--root",type=Path,default=Path(".")); args=p.parse_args()
     start=time.monotonic()
@@ -342,6 +395,7 @@ def main():
         if "feed/clean/"+file.name not in {p["path"] for p in parts}: file.unlink()
     audit.update({"version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"file_reads":health,"source_run_health":run_health,"parts":parts,"snapshot_id":hashlib.sha256(json.dumps(parts,sort_keys=True).encode()).hexdigest(),"consumption":"Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
         "projection_seconds":round(time.monotonic()-start,3),"scope":"latest firehose delta + available source snapshots; not a lossless journal, location signals not work authorization, JD references not live routes"})
+    audit["review_index"] = write_review_index(jobs, base, audit["snapshot_id"])
     _atomic_write_text(base/"index.json",json.dumps(audit,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in audit.items() if k not in {"file_reads","source_run_health","parts"}},ensure_ascii=False))
 if __name__=="__main__": main()

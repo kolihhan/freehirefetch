@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from public_quality import build, clean_text, collect
+from public_quality import build, clean_text, collect, write_review_index, REVIEW_COLUMNS
 from tempfile import TemporaryDirectory
 from pathlib import Path
 import json
@@ -8,6 +8,37 @@ import json
 NOW = datetime(2026,11,28,tzinfo=timezone.utc)
 
 class QualityTests(unittest.TestCase):
+    def test_review_index_preserves_generic_titles_and_unknown_locations(self):
+        rows = [
+            dict(source="freehire",market="SG",title="Software Engineer",company="A",location="Singapore",
+                 url="https://freehire.me/jobs/alpha"),
+            dict(source="freehire",market="SG",title="Engineer",company="B",location="",
+                 url="https://freehire.me/jobs/beta"),
+            dict(source="freehire",market="SG",title="AI Engineer",company="C",location="Kuala Lumpur",
+                 url="https://freehire.me/jobs/gamma"),
+        ]
+        jobs,_=build(rows,NOW)
+        with TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            meta=write_review_index(jobs,base,"snapshot-a")
+            self.assertEqual(meta["markets"]["SG"]["count"],2)
+            self.assertEqual(meta["markets"]["MY"]["count"],1)
+            self.assertEqual(meta["markets"]["UNRESOLVED"]["count"],1)
+            page=json.loads((base/"review-SG-000.json").read_text())
+            self.assertEqual(page["snapshot_id"],"snapshot-a")
+            self.assertEqual(page["columns"],list(REVIEW_COLUMNS))
+            by_title={r[4]:r for r in page["rows"]}
+            self.assertIn("Software Engineer",by_title)
+            self.assertIn("Engineer",by_title)
+            self.assertEqual(by_title["Engineer"][7],[])
+            for r in page["rows"]:
+                job=next(j for j in jobs if j["id"]==r[0])
+                self.assertEqual(r[1],job["content_fingerprint"])
+                self.assertEqual(r[2],f"feed/clean/roles-{jobs.index(job)//25:04d}.json")
+            write_review_index([],base,"snapshot-b")
+            self.assertFalse(list(base.glob("review-*.json")))
+
+
     def test_duplicate_market_query_not_location_proof(self):
         rows=[dict(source="freehire", market=m, public_slug="job-123",
                    source_url="https://freehire.me/api/v1/go/job-123?src=web",

@@ -17,6 +17,7 @@ from urllib.error import HTTPError
 # Source-only exact-role normalization. No applicant / job-resources dependency.
 from urllib.parse import parse_qs
 from application_probe import identity as probe_identity
+from role_tags import tag_role
 
 def canonical(url, market):
     p = urlsplit(str(url or "").strip())
@@ -90,11 +91,13 @@ FREEHIRE_PRECISION = {
         'title:"research engineer" OR title:"research assistant" OR title:"applied scientist" OR title:"retrieval engineer"',
         'title:"AI harness" OR title:"agent platform" OR title:"language model" OR title:"agent runtime" OR title:"search relevance"',
         'title:"applied AI" OR title:"generative AI" OR title:"AI software engineer" OR title:"AI backend" OR title:"AI research"',
+        '"coding agent" OR "agent harness" OR "model evaluation" OR "tool calling" OR "retrieval augmented generation"',
     ),
     "MY": (
         'title:"LLM engineer" OR title:"NLP engineer" OR title:"RAG engineer" OR title:"agent engineer" OR title:"evaluation engineer"',
         'title:"AI product engineer" OR title:"applied AI" OR title:"agentic AI" OR title:"AI research" OR title:"generative AI"',
         'title:"research engineer" OR title:"applied scientist" OR title:"AI software engineer" OR title:"agent platform"',
+        '"coding agent" OR "agent harness" OR "model evaluation" OR "tool calling" OR "retrieval augmented generation"',
     ),
     # CN is supplementary; local-language providers remain independent.
     "CN": ("大模型研发工程师", "智能体算法工程师", "自然语言处理工程师",
@@ -103,10 +106,11 @@ FREEHIRE_PRECISION = {
 # Keep one-page broad recovery windows; do not let generic title matches
 # consume the same multi-page budget as precise queries.
 BROAD_RECOVERY = {"AI Engineer", "LLM", "NLP", "RAG", "Agent", "算法工程师",
-                  "大模型", "智能体", "Agentic AI", "Generative AI"}
+                  "大模型", "智能体", "Agentic AI", "Generative AI",
+                  '"coding agent" OR "agent harness" OR "model evaluation" OR "tool calling" OR "retrieval augmented generation"'}
 TITLE = re.compile(
     r"\b(?:AI|ML|LLM|NLP|RAG|agentic|agents?|machine learning|"
-    r"applied scientist|research engineer|research assistant|"
+    r"applied scientist|research scientist|AI researcher|language models?|genAI|search relevance|coding agents?|research engineer|research assistant|"
     r"research associate|data scientist|retrieval|ranking)\b"
     r"|人工智能|大模型|智能体|算法|机器学习|检索|研究工程师|自然语言处理|知识图谱|模型后训练", re.I | re.ASCII)
 LOCATIONS = {
@@ -227,8 +231,15 @@ def platform_coverage(results):
 
 
 def normalized(title, company, url, market, *, source, key, uid, location, excerpt):
-    if not (title and company and uid and TITLE.search(title)):
+    if not (title and company and uid):
         return None
+    # Generic engineering titles can own substantive AI systems. Preserve
+    # concrete duty evidence for downstream review, not a fit verdict.
+    if not TITLE.search(title):
+        tags = tag_role(title, excerpt if isinstance(excerpt, str) else "",
+                        "THIRD_PARTY_TEXT")
+        if tags["ai_depth"] not in {"MODEL_RESEARCH_OR_EVALUATION","AI_SYSTEM_DEVELOPMENT"}:
+            return None
     if conflicting_location(str(location or ""), market):
         return None
     if NONTECH_AGENT.search(title) and not TECH_TITLE.search(title):
