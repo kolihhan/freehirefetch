@@ -1,0 +1,54 @@
+name: Source quality attribution audit
+on:
+  push:
+    branches: [audit/source-quality-20261129]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aggregate published source evidence by market and source
+        run: |
+          python - <<'PY'
+          import json, pathlib, collections, re
+          from role_tags import tag_role
+          root=pathlib.Path('feed/clean')
+          index=json.loads((root/'index.json').read_text())
+          jobs=[j for p in sorted(root.glob('roles-*.json')) for j in json.loads(p.read_text())['jobs']]
+          assert len(jobs)==index['unique_roles'], (len(jobs),index['unique_roles'])
+          counts=collections.defaultdict(collections.Counter)
+          for j in jobs:
+              tags=j['role_tags']
+              core=tags['ai_depth'] in ('AI_SYSTEM_DEVELOPMENT','MODEL_RESEARCH_OR_EVALUATION')
+              early=tags['seniority']!='SENIOR_TITLE' and tags['degree']!='PHD_REQUIRED_SIGNAL' and not any(n>=3 for n in tags.get('experience_min_mentions',[])) and tags['employment'] not in ('INTERNSHIP','CONTRACT_SIGNAL') and not tags.get('work_location_or_authorization_restriction')
+              exact=j['identity_quality']=='EXACT_ROLE' and not j['identity_conflict']
+              live=any(e['source']=='browser' and e['status']=='LIVE_FORM' and e['fresh'] for e in j['application_evidence'])
+              sources=collections.defaultdict(list)
+              for o in j['observations']:
+                  src=o['source']
+                  if src=='market-api':
+                      k=str(o.get('key',''))
+                      src='market-api:'+('freehire' if k.startswith('freehire|') else 'aidevboard' if k.startswith('aidevboard|') else 'unknown')
+                  sources[src].append(o)
+              markets=j['location_markets'] or ['UNRESOLVED']
+              for m in ['ALL']+markets:
+                  for src,obs in [('ALL',j['observations'])]+list(sources.items()):
+                      s=counts[(m,src)]
+                      s['roles']+=1
+                      s['exclusive']+=len(sources)==1
+                      s['exact']+=exact
+                      s['core_any_evidence']+=core
+                      s['core_tag_from_source']+=core and (src=='ALL' or tags.get('source')==src or (src.startswith('market-api:') and tags.get('source')=='market-api' and len([k for k in sources if k.startswith('market-api:')])==1))
+                      s['fresh_full_jd_any_source']+=j['fresh_full_jd']
+                      s['own_full_jd_observation']+=any(o.get('jd_kind')=='full_jd' and o.get('discovery_freshness')!='RETAINED_UNVERIFIED' for o in obs)
+                      s['retained_only']+=all(o.get('discovery_freshness')=='RETAINED_UNVERIFIED' for o in obs)
+                      s['core_exact_full']+=core and exact and j['fresh_full_jd']
+                      s['core_exact_full_no_obvious_gate_signal']+=core and exact and j['fresh_full_jd'] and early
+                      s['core_exact_full_live']+=core and exact and j['fresh_full_jd'] and live
+          print('AUDIT_INDEX',index['generated_at'],index['unique_roles'])
+          for (m,src),c in sorted(counts.items()):
+              print('SOURCE_QUALITY',m,src,json.dumps(dict(c),sort_keys=True))
+          PY
