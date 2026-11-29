@@ -122,7 +122,7 @@
     }
   },
   "version": 1,
-  "generated_at": "2026-11-29T00:16:44.352354+00:00",
+  "generated_at": "2026-11-29T01:43:14.082368+00:00",
   "file_reads": {
     "feed/ats/health.json": "FILE_READ",
     "feed/market-api/health.json": "FILE_READ",
@@ -1119,6 +1119,134 @@
   ],
   "snapshot_id": "7ee0a2e9a58820a580fe9e04d91378ab210d9883f0e9474d0604f4c641e98a4c",
   "consumption": "Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
-  "projection_seconds": 2.658,
-  "scope": "latest firehose delta + available source snapshots; not a lossless journal, location signals not work authorization, JD references not live routes"
+  "projection_seconds": 5.009,
+  "scope": "latest firehose delta + available source snapshots; not a lossless journal, location signals not work authorization, JD references not live routes",
+  "review_index": {
+    "version": 1,
+    "snapshot_id": "7ee0a2e9a58820a580fe9e04d91378ab210d9883f0e9474d0604f4c641e98a4c",
+    "page_size": 150,
+    "markets": {
+      "SG": {
+        "count": 936,
+        "pages": [
+          {
+            "path": "feed/clean/review-SG-000.json",
+            "count": 150,
+            "sha256": "fbb8f6b919a2e3379119094af1a5cc3e9734e2412a508e4fd3bffc115a3a3023"
+          },
+          {
+            "path": "feed/clean/review-SG-001.json",
+            "count": 150,
+            "sha256": "a99ccf67f6ff3d8b2586314b9cd61b7fb3f6c06c2154f7fdfe59088c28b74233"
+          },
+          {
+            "path": "feed/clean/review-SG-002.json",
+            "count": 150,
+            "sha256": "41eb4e739de46ceddb4a19a9c0c9dad99dfbc366e7e9caf4fccc6cf45bf2e8b8"
+          },
+          {
+            "path": "feed/clean/review-SG-003.json",
+            "count": 150,
+            "sha256": "d608f214a05f79c3fbe2b6ce11c516b45e4614166e22f854e45b70800087740b"
+          },
+          {
+            "path": "feed/clean/review-SG-004.json",
+            "count": 150,
+            "sha256": "89265ac03ae4d49c92bc07ea1f1ad7f2704720fc44ff3f8163a71495b13a308f"
+          },
+          {
+            "path": "feed/clean/review-SG-005.json",
+            "count": 150,
+            "sha256": "15586bbbda3556b956576dfa8214e2a730c922a0bcdf9ff609719da028b45558"
+          },
+          {
+            "path": "feed/clean/review-SG-006.json",
+            "count": 36,
+            "sha256": "fd23918e66d902a6da1d72f7ffb90634209f27c6f27e005b2cbe54123648e42c"
+          }
+        ]
+      },
+      "MY": {
+        "count": 248,
+        "pages": [
+          {
+            "path": "feed/clean/review-MY-000.json",
+            "count": 150,
+            "sha256": "7d549efe8a3a0d10ea377dbfa747fe6893f8b1fbf08b967047eb4c803e79f558"
+          },
+          {
+            "path": "feed/clean/review-MY-001.json",
+            "count": 98,
+            "sha256": "aca3a21ac07ec10d4deb1575d87cb5a1127ca43bfcba5e60fcb10dc9e6aaf3aa"
+          }
+        ]
+      },
+      "CN": {
+        "count": 1225,
+        "pages": [
+          {
+            "path": "feed/clean/review-CN-000.json",
+            "count": 150,
+            "sha256": "1e43442ed7cba4061e92564551f67cb706f3d06a641cabff3e4c1323fb54c0d3"
+          },
+          {
+            "path": "feed/clean/review-CN-001.json",
+            "count": 150,
+            "sha256": "2bda31b98987a6702d2e44407d82bde8b14ed6ca1a35e7d97637396ffb950ab3"
+          },
+          {
+            "path": "feed/clean/review-CN-002.json",
+            "count": 150,
+            "sha256": "d0d2ed9485d1bb94c3c174b838b4f55070aed56093978b991fb12728d7afa62c"
+          },
+          {
+            "path": "feed/clean/review-CN-003.json",
+            "count": 150,
+            "sha256": "7938e4ea5c63df34145a3dc3d2a4bf57f93ccc65dd700fee5d5d6b86d45c31de"
+          },
+          {
+            "path": "feed/clean/review-CN-004.json",
+            "count": 150,
+            "sha256": "19f05c2ec587894db3822944dcea7b41c551bda75efdbc8095dd6a51ed88a1c5"
+          },
+          {
+            "path": "feed/clean/review-CN-005.json",
+            "count": 150,
+            "sha256": "e4f31f1aeef77b7fdfe636528b0ba2770728b85e9c9037d4d3d26689f5085fe0"
+          },
+          {
+            "path": "feed/clean/review-CN-006.json",
+            "count": 150,
+            "sha256": "d248d70e76b42d4fd3b2286759462bee7412c62cc35b69b20ea7681ea93d6653"
+          },
+          {
+            "path": "feed/clean/review-CN-007.json",
+            "count": 150,
+            "sha256": "80ccc7d6ae3e5e91b6bc158dfc54aa6dff88d199dd149a5bdcd87db9b9fd2640"
+          },
+          {
+            "path": "feed/clean/review-CN-008.json",
+            "count": 25,
+            "sha256": "017ca33464895a2e6040367af9de70c5006a09157a97f997a2d20b6579bfebf0"
+          }
+        ]
+      },
+      "UNRESOLVED": {
+        "count": 190,
+        "pages": [
+          {
+            "path": "feed/clean/review-UNRESOLVED-000.json",
+            "count": 150,
+            "sha256": "c11d7528b301ef1cb4dec5472edd9d35d626b93affac4d28119a32ab41ee86df"
+          },
+          {
+            "path": "feed/clean/review-UNRESOLVED-001.json",
+            "count": 40,
+            "sha256": "3f9fdd5c783abc05ddcd977f1e92cf6ef2c506f7a21f66649e74c48ca452b1b0"
+          }
+        ]
+      }
+    },
+    "scope": "Discovery routing only; unknown locations retained, no eligibility or liveness verdict. Compare stable ID and fingerprint across pinned snapshots."
+  }
 }
