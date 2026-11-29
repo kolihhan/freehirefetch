@@ -150,14 +150,18 @@ jobs:
                   return "HTTP_"+str(e.code)
               except (OSError,ValueError):
                   return "REQUEST_UNVERIFIED"
-          technical=re.compile(r"\\b(llm|nlp|rag|language models?|agentic|machine learning|deep learning|model evaluation|fine.tun(?:e|ing)|retrieval.augmented|transformers?)\\b|大模型|智能体|自然语言处理|模型评测|机器学习|检索增强",re.I)
+          technical=re.compile(r"\b(llm|nlp|rag|language models?|agentic|machine learning|deep learning|model evaluation|fine.tun(?:e|ing)|retrieval.augmented|transformers?)\b|大模型|智能体|自然语言处理|模型评测|机器学习|检索增强",re.I)
+          assert technical.search("Build LLM agents with RAG and model evaluation.")
+          assert technical.search("大模型评测")
+          assert not technical.search("Maintain billing and payroll systems.")
+          assert re.search(r"\b(senior|staff|principal|lead|manager|director)\b","Senior Engineer",re.I)
           for market in ("SG","CN","MY"):
-              terms=["LLM","Research Engineer","AI Engineer","NLP"] if market!="CN" else ["大模型","智能体","LLM","NLP"]
+              terms=[("title_advanced",'LLM OR NLP OR "language model" OR "research engineer" OR "applied scientist"'),("title_advanced",'"AI engineer" OR "agent engineer" OR "RAG engineer" OR "research assistant"'),("description_advanced",'(LLM OR RAG OR agentic) AND (evaluation OR retrieval OR inference OR training)')] if market!="CN" else [("title","大模型"),("title","智能体"),("title_advanced","LLM OR NLP"),("description_advanced","大模型 AND (评测 OR 推理 OR 检索)")]
               unique={}
               errors=[]
-              for term in terms:
+              for field,term in terms:
                   try:
-                      result=call("search_jobs",{"filters":{"country":market,"title":term,"active":True},"limit":10,"descriptions":"full"})
+                      result=call("search_jobs",{"filters":{"country":market,field:term,"active":True},"limit":10,"descriptions":"full"})
                       jobs=find_jobs(result)
                       if jobs is None:
                           print("RESPONSE_KEYS",market,sorted(result) if isinstance(result,dict) else type(result).__name__,flush=True)
@@ -183,9 +187,9 @@ jobs:
               matched=sum(bool(g & existing) for g in groups)
               linked=sum(bool(g) for g in groups)
               current= sum(str(j.get("currentness","")).lower()=="current" and not j.get("stale") for j in unique.values())
-              print("AUDIT",json.dumps({"market":market,"distinct":len(unique),"jobs_with_url":linked,"overlap_jobs":matched,"unmatched_jobs":linked-matched,"jobs_without_url":len(unique)-linked,"unique_posting_urls":len(known),"current_nonstale":current,"description_200_chars":sum(len(desc(j))>=200 for j in unique.values()),"senior_title_signal":sum(bool(re.search(r"\\b(senior|staff|principal|lead|manager|director)\\b|高级|资深|专家",t,re.I)) for t in titles),"errors":errors},ensure_ascii=False),flush=True)
+              print("AUDIT",json.dumps({"market":market,"distinct":len(unique),"jobs_with_url":linked,"overlap_jobs":matched,"unmatched_jobs":linked-matched,"jobs_without_url":len(unique)-linked,"unique_posting_urls":len(known),"current_nonstale":current,"description_200_chars":sum(len(desc(j))>=200 for j in unique.values()),"senior_title_signal":sum(bool(re.search(r"\b(senior|staff|principal|lead|manager|director)\b|高级|资深|专家",t,re.I)) for t in titles),"errors":errors},ensure_ascii=False),flush=True)
               novel=[j for j in unique.values() if urls_of(j) and not (urls_of(j) & existing)]
-              scoped=[j for j in novel if probe_url(j)]
+              scoped=[j for j in novel if technical.search(desc(j)) and probe_url(j)]
               checked=collections.Counter()
               for j in scoped[:8]:
                   state=original_check(j)
