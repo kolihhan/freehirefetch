@@ -1,0 +1,94 @@
+name: Alion one-off acceptance
+on:
+  push:
+    branches: [audit/alion-open-20261129]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read anonymous MCP, inspect SG and MY job evidence
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error, pathlib, re
+          from urllib.parse import urlsplit
+          endpoint="https://alion.io/mcp/open"
+          seq=0
+          def rpc(method,params):
+              global seq
+              seq+=1
+              q=urllib.request.Request(endpoint,data=json.dumps({"jsonrpc":"2.0","id":seq,"method":method,"params":params}).encode(),headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream"})
+              with urllib.request.urlopen(q,timeout=15) as r:
+                  s=r.read().decode()
+              if s.lstrip().startswith("{"): obj=json.loads(s)
+              else: obj=next(x for line in s.splitlines() if line.startswith("data:") for x in [json.loads(line[5:])] if x.get("id")==seq)
+              if "error" in obj:raise RuntimeError(str(obj["error"])[:200])
+              return obj["result"]
+          def call(name,args):
+              r=rpc("tools/call",{"name":name,"arguments":args})
+              if r.get("isError"):raise RuntimeError(str(r.get("content"))[:250])
+              if "structuredContent" in r:return r["structuredContent"]
+              for x in r.get("content",[]):
+                  if x.get("type")=="text":
+                      try:return json.loads(x["text"])
+                      except ValueError:pass
+              raise RuntimeError("No structured job result")
+          def rows(d):
+              if isinstance(d,list):return d
+              if isinstance(d,dict):
+                  for k in ("jobs","results","items","data","postings"):
+                      if k in d:
+                          v=rows(d[k])
+                          if v is not None:return v
+              return None
+          def norm(u):
+              if not isinstance(u,str) or not u.startswith("https://"):return None
+              p=urlsplit(u)
+              host=p.hostname or ""
+              if host in ("boards.greenhouse.io","job-boards.greenhouse.io","job-boards.eu.greenhouse.io"):host="greenhouse.io"
+              return (host,p.path.rstrip("/"),p.query if host not in ("greenhouse.io","jobs.ashbyhq.com","jobs.lever.co") else "",p.fragment)
+          existing={norm(j.get("url")) for p in pathlib.Path("feed/clean").glob("roles-*.json") for j in json.loads(p.read_text())["jobs"]}
+          tools=rpc("tools/list",{})["tools"]
+          schemas={x["name"]:x["inputSchema"] for x in tools}
+          for name in ("search_jobs","get_job"):print("SCHEMA",name,json.dumps(schemas.get(name))[:10000],flush=True)
+          props=schemas["search_jobs"]["properties"]
+          print("SEARCH_FIELDS",sorted(props),flush=True)
+          for market in ("SG","MY"):
+              for term in ("LLM","Research Engineer","AI Agent"):
+                  args={}
+                  for k in ("country","country_code","countries"):
+                      if k in props:
+                          args[k]=[market] if props[k].get("type")=="array" else market
+                          break
+                  for k in ("query","q","keyword","keywords","search","role","title"):
+                      if k in props:
+                          args[k]=[term] if props[k].get("type")=="array" else term
+                          break
+                  for k in ("limit","page_size","per_page"):
+                      if k in props:args[k]=10;break
+                  try:
+                      result=call("search_jobs",args)
+                      jobs=rows(result)
+                      if jobs is None:
+                          print("UNPARSED",market,term,sorted(result) if isinstance(result,dict) else type(result).__name__,flush=True)
+                          continue
+                      jobs=[j for j in jobs if isinstance(j,dict)]
+                      if jobs: print("FIELDS",market,sorted(jobs[0]),flush=True)
+                      def url(j):
+                          return next((j[k] for k in ("source_url","apply_url","application_url","original_url","external_url","url") if isinstance(j.get(k),str) and j[k].startswith("https://") and urlsplit(j[k]).hostname not in ("alion.io","www.alion.io")),None)
+                      links=[norm(url(j)) for j in jobs]
+                      print("AUDIT",json.dumps({"market":market,"term":term,"args":args,"rows":len(jobs),"external_urls":sum(bool(x) for x in links),"overlap":sum(x in existing for x in links if x),"unmatched":sum(x not in existing for x in links if x)},ensure_ascii=False),flush=True)
+                      if jobs:
+                          j=jobs[0]; dp=schemas.get("get_job",{}).get("properties",{})
+                          ident=next((j.get(k) for k in ("id","job_id","slug") if j.get(k)),None)
+                          dk=next((k for k in ("job_id","id","slug") if k in dp),None)
+                          if ident and dk:
+                              detail=call("get_job",{dk:ident})
+                              print("DETAIL",market,sorted(detail) if isinstance(detail,dict) else type(detail).__name__, "serialized_chars",len(json.dumps(detail)),flush=True)
+                  except Exception as e:
+                      print("ERROR",market,term,type(e).__name__,str(e)[:200],flush=True)
+                      if "429" in str(e) or "402" in str(e):raise
+          PY
