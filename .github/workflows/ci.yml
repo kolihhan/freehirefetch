@@ -10,6 +10,8 @@ on:
       - 'candidate_snapshot.py'
       - 'public_quality.py'
       - 'role_tags.py'
+      - 'market_api_collect.py'
+      - 'test_market_api_collect.py'
       - '.github/workflows/ci.yml'
       - 'tests/**'
   pull_request:
@@ -19,6 +21,8 @@ on:
       - 'candidate_snapshot.py'
       - 'public_quality.py'
       - 'role_tags.py'
+      - 'market_api_collect.py'
+      - 'test_market_api_collect.py'
       - '.github/workflows/ci.yml'
       - 'tests/**'
 
@@ -40,6 +44,9 @@ jobs:
 
       - name: Run tests
         run: python -m unittest discover -s tests -v
+
+      - name: Check public market API regressions
+        run: python -m unittest -v test_market_api_collect
 
       - name: Check CN detail hydration regressions
         run: python -m unittest -v test_hydrate_cn_jobpro_jd
