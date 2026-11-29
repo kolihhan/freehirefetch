@@ -4,6 +4,7 @@ on:
     branches: [audit/headcountlabs-keyless-20261129]
 permissions:
   contents: read
+  actions: read
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -84,20 +85,19 @@ jobs:
                           r=find_jobs(x)
                           if r is not None:return r
               return None
-          def url_of(j):
-              for k in ("posting_url","apply_url","job_url","url","source_url"):
-                  if isinstance(j.get(k),str) and key(j[k]):return j[k]
-              for k in ("posting","primary_posting","source","canonical_posting","postings"):
-                  sub=j.get(k)
-                  if isinstance(sub,dict):
-                      v=url_of(sub)
-                      if v:return v
-                  if isinstance(sub,list):
-                      for x in sub:
-                          if isinstance(x,dict):
-                              v=url_of(x)
-                              if v:return v
+          def field_value(x):
+              if isinstance(x, str): return x
+              if isinstance(x, dict): return field_value(x.get("value"))
               return None
+          def urls_of(j):
+              found=set()
+              for node in [j]+[p for p in j.get("postings",[]) if isinstance(p,dict)]:
+                  for name in ("posting_url","application_url","apply_url","job_url","url","source_url"):
+                      v=field_value(node.get(name))
+                      if v and key(v): found.add(key(v))
+              return found
+          assert urls_of({"postings":[{"posting_url":{"value":"https://example.com/job/123"}}]})
+          assert urls_of({"postings":[{"application_url":"https://example.com/job/456"}]})
           def desc(j):
               for k in ("description","description_text","description_html","job_description","full_description"):
                   v=j.get(k)
@@ -121,9 +121,13 @@ jobs:
                       if jobs is None:
                           print("RESPONSE_KEYS",market,sorted(result) if isinstance(result,dict) else type(result).__name__,flush=True)
                           raise RuntimeError("job list not found")
-                      if jobs: print("JOB_FIELDS",market,sorted(jobs[0]),flush=True)
+                      if jobs:
+                          print("JOB_FIELDS",market,sorted(jobs[0]),flush=True)
+                          p=jobs[0].get("postings") or []
+                          if p and isinstance(p[0],dict):
+                              print("POSTING_FIELD_TYPES",market,{k:type(v).__name__ for k,v in p[0].items()},flush=True)
                       for j in jobs:
-                          ident=j.get("job_id") or j.get("id") or url_of(j)
+                          ident=j.get("job_id") or j.get("id")
                           if ident:unique[str(ident)]=j
                       time.sleep(3.2)
                   except urllib.error.HTTPError as e:
@@ -132,9 +136,31 @@ jobs:
                   except Exception as e:
                       errors.append(type(e).__name__+":"+str(e)[:160])
                       if "rate_limited" in str(e):break
-              urls=[key(url_of(j)) for j in unique.values()]
-              known={k for k in urls if k}
+              groups=[urls_of(j) for j in unique.values()]
+              known=set().union(*groups) if groups else set()
               titles=[str(j.get("title","")) for j in unique.values()]
-              print("AUDIT",json.dumps({"market":market,"distinct":len(unique),"exact_url_count":len(known),"overlap_url":len(known & existing),"unmatched_url":len(known-existing),"description_200_chars":sum(len(desc(j))>=200 for j in unique.values()),"senior_title_signal":sum(bool(re.search(r"\b(senior|staff|principal|lead|manager|director)\b|高级|资深|专家",t,re.I)) for t in titles),"errors":errors},ensure_ascii=False),flush=True)
+              matched=sum(bool(g & existing) for g in groups)
+              linked=sum(bool(g) for g in groups)
+              current= sum(str(j.get("currentness","")).lower()=="current" and not j.get("stale") for j in unique.values())
+              print("AUDIT",json.dumps({"market":market,"distinct":len(unique),"jobs_with_url":linked,"overlap_jobs":matched,"unmatched_jobs":linked-matched,"jobs_without_url":len(unique)-linked,"unique_posting_urls":len(known),"current_nonstale":current,"description_200_chars":sum(len(desc(j))>=200 for j in unique.values()),"senior_title_signal":sum(bool(re.search(r"\\b(senior|staff|principal|lead|manager|director)\\b|高级|资深|专家",t,re.I)) for t in titles),"errors":errors},ensure_ascii=False),flush=True)
               if any("429" in e or "rate_limited" in e for e in errors):break
+          PY
+      - name: Read prior pagination trial marginal yield
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/pagination-trial
+          gh run download 46233676097 --dir /tmp/pagination-trial
+          python - <<'PY'
+          import pathlib,json
+          paths=list(pathlib.Path('/tmp/pagination-trial').rglob('health.json'))
+          for path in paths:
+              d=json.loads(path.read_text())
+              if not all(m in d for m in ('SG','MY','CN')): continue
+              if 'freehire' not in d['SG']: continue
+              for market in ('SG','MY','CN'):
+                  r=d[market]['freehire']
+                  print('PAGINATION',market,json.dumps({'status':r['status'],'urls':r['accepted_exact_urls'],'pages':r['successful_pages'],'extra_rows':sum(q.get('extra_rows',0) for q in r['queries']),'tail_unique_on_arrival':sum(q.get('extra_new_exact_urls',0) for q in r['queries']),'truncated':sum(q['truncated'] for q in r['queries'])}))
+              break
+          else: raise RuntimeError('market API health artifact missing')
           PY
