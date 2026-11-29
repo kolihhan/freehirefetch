@@ -1,24 +1,8 @@
 name: Public ATS Playwright Liveness
 
+# Legacy recovery only; routine discovery uses maintained aggregators.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'browser_liveness.py'
-      - 'browser_liveness_targets.json'
-      - 'test_browser_liveness.py'
-      - '.github/workflows/browser-liveness.yml'
-  pull_request:
-    paths:
-      - 'browser_liveness.py'
-      - 'browser_liveness_targets.json'
-      - 'test_browser_liveness.py'
-      - '.github/workflows/browser-liveness.yml'
-  schedule:
-    # Twice daily; bounded public-only checks. This is the source producer,
-    # not an applicant-side scheduler or employer contact.
-    - cron: '23 2,14 * * *'
 
 concurrency:
   group: browser-liveness-${{ github.ref }}
