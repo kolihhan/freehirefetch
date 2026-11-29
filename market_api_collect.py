@@ -237,7 +237,6 @@ def normalized(title, company, url, market, *, source, key, uid, location, excer
                         "THIRD_PARTY_TEXT")
         if tags["ai_depth"] not in {"MODEL_RESEARCH_OR_EVALUATION","AI_SYSTEM_DEVELOPMENT"}:
             return None
-        return None
     if conflicting_location(str(location or ""), market):
         return None
     if NONTECH_AGENT.search(title) and not TECH_TITLE.search(title):
