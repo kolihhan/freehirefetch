@@ -17,6 +17,7 @@ from urllib.error import HTTPError
 # Source-only exact-role normalization. No applicant / job-resources dependency.
 from urllib.parse import parse_qs
 from application_probe import identity as probe_identity
+from role_tags import tag_role
 
 def canonical(url, market):
     p = urlsplit(str(url or "").strip())
@@ -106,7 +107,7 @@ BROAD_RECOVERY = {"AI Engineer", "LLM", "NLP", "RAG", "Agent", "算法工程师"
                   "大模型", "智能体", "Agentic AI", "Generative AI"}
 TITLE = re.compile(
     r"\b(?:AI|ML|LLM|NLP|RAG|agentic|agents?|machine learning|"
-    r"applied scientist|research engineer|research assistant|"
+    r"applied scientist|research scientist|AI researcher|language models?|genAI|search relevance|coding agents?|research engineer|research assistant|"
     r"research associate|data scientist|retrieval|ranking)\b"
     r"|人工智能|大模型|智能体|算法|机器学习|检索|研究工程师|自然语言处理|知识图谱|模型后训练", re.I | re.ASCII)
 LOCATIONS = {
@@ -227,7 +228,15 @@ def platform_coverage(results):
 
 
 def normalized(title, company, url, market, *, source, key, uid, location, excerpt):
-    if not (title and company and uid and TITLE.search(title)):
+    if not (title and company and uid):
+        return None
+    # Generic engineering titles can own substantive AI systems. Preserve
+    # concrete duty evidence for downstream review, not a fit verdict.
+    if not TITLE.search(title):
+        tags = tag_role(title, excerpt if isinstance(excerpt, str) else "",
+                        "THIRD_PARTY_TEXT")
+        if tags["ai_depth"] not in {"MODEL_RESEARCH_OR_EVALUATION","AI_SYSTEM_DEVELOPMENT"}:
+            return None
         return None
     if conflicting_location(str(location or ""), market):
         return None

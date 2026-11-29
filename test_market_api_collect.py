@@ -40,6 +40,14 @@ def fake_api(url):
 
 
 class FreeJobAPIContractTests(unittest.TestCase):
+    def test_generic_title_with_ai_duties_survives(self):
+        row=dict(FREEHIRE,title="Software Engineer",
+                 description="Responsibilities: Build LLMs and evaluate model quality. Requirements: Python.")
+        self.assertIsNotNone(api.normalize_freehire(row,"SG"))
+        self.assertIsNone(api.normalize_freehire(dict(row,description="Maintain billing APIs."),"SG"))
+        self.assertIsNotNone(api.normalize_freehire(dict(row,title="Language Model Engineer",description=""),"SG"))
+
+
     def test_freehire_country_facet_not_text_location(self):
         self.assertEqual(api.normalize_freehire(FREEHIRE,"SG")["url"],URL)
         self.assertIsNone(api.normalize_freehire(FREEHIRE,"MY"))

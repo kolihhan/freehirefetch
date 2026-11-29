@@ -21,6 +21,7 @@ on:
       - 'publish_clean_feed.sh'
       - '.github/workflows/freehire.yml'
       - 'tests/test_clean_publication.py'
+      - 'tests/test_public_quality.py'
 
 permissions:
   contents: read
@@ -38,6 +39,7 @@ jobs:
       - run: |
           bash -n publish_clean_feed.sh
           python -m unittest discover -s tests -p test_clean_publication.py -v
+          python -m unittest discover -s tests -p test_public_quality.py -v
           python public_quality.py
 
   publish:
