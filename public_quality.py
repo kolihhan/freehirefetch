@@ -241,9 +241,33 @@ def collect(root):
             add(x,"devglobal",rel,market=market,job_id=uid,observed_at=d.get("observed_at"),
                 source_credit=d.get("source_credit"),source_run_status=report.get("coverage","UNKNOWN"),
                 discovery_freshness=freshness,jd_kind="listing_only")
+    # Delta is only the latest ingestion batch, not the current job universe.
+    # Retain full-scan leads for recovery without implying that they are open.
+    def freehire_rows(snapshot):
+        return (x for x in [*snapshot.get("candidates",[]), *snapshot.get("unassigned_candidates",[])]
+                if isinstance(x,dict))
+
+    def freehire_keys(row):
+        keys=set()
+        slug=str(row.get("public_slug") or "").strip().lower()
+        if slug: keys.add(("freehire-slug",slug))
+        key=role_identity(row)
+        if key: keys.add(key)
+        return keys
+
     rel="feed/candidates.json"; d=read(rel)
-    for x in [*d.get("candidates",[]), *d.get("unassigned_candidates",[])]:
+    delta_keys=set()
+    for x in freehire_rows(d):
+        delta_keys.update(freehire_keys(x))
         add(x,"freehire",rel,observed_at=d.get("generated_at"),excerpt=x.get("description_excerpt"))
+
+    rel="feed/coldstart.json"; snapshot=read(rel)
+    for x in freehire_rows(snapshot):
+        if freehire_keys(x) & delta_keys:
+            continue
+        add(x,"freehire",rel,observed_at=snapshot.get("generated_at"),
+            excerpt=x.get("description_excerpt"),discovery_freshness="RETAINED_UNVERIFIED",
+            source_run_status="COLDSTART_RECOVERY",jd_kind="listing_only")
     jd_index=read("feed/ats/jd/index.json")
     index={(x.get("key"),x.get("url"),norm(x.get("title"))):x for x in jd_index.get("jobs",[]) if isinstance(x,dict)}
     jd_parts={}
@@ -394,7 +418,7 @@ def main():
     for file in base.glob("roles-*.json"):
         if "feed/clean/"+file.name not in {p["path"] for p in parts}: file.unlink()
     audit.update({"version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"file_reads":health,"source_run_health":run_health,"parts":parts,"snapshot_id":hashlib.sha256(json.dumps(parts,sort_keys=True).encode()).hexdigest(),"consumption":"Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
-        "projection_seconds":round(time.monotonic()-start,3),"scope":"latest firehose delta + available source snapshots; not a lossless journal, location signals not work authorization, JD references not live routes"})
+        "projection_seconds":round(time.monotonic()-start,3),"scope":"latest firehose delta + retained coldstart recovery + available source snapshots; not a lossless journal, location signals not work authorization, JD references not live routes"})
     audit["review_index"] = write_review_index(jobs, base, audit["snapshot_id"])
     _atomic_write_text(base/"index.json",json.dumps(audit,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in audit.items() if k not in {"file_reads","source_run_health","parts"}},ensure_ascii=False))
