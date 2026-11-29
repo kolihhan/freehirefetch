@@ -3,10 +3,11 @@
     "ashby:0g": {
       "candidates": 2,
       "detail_requests": {},
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 0,
       "rows_read": 7,
       "scope": "whole_board",
-      "status": "COMPLETE"
+      "status": "DEFERRED_ROTATION"
     },
     "ashby:abound": {
       "candidates": 1,
@@ -44,27 +45,21 @@
       "candidates": 7,
       "detail_requests": {},
       "full_jds_hydrated": 0,
-      "rows_read": 301,
+      "rows_read": 299,
       "scope": "whole_board",
       "status": "COMPLETE"
     },
     "ashby:cognition": {
       "candidates": 3,
       "detail_requests": {},
-      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 0,
       "rows_read": 120,
       "scope": "whole_board",
-      "status": "DEFERRED_ROTATION"
+      "status": "COMPLETE"
     },
     "ashby:cygnify": {
-      "candidates": 8,
-      "detail_requests": {},
-      "error": "Not scanned in this bounded run; previous records retained",
-      "full_jds_hydrated": 0,
-      "rows_read": 57,
-      "scope": "whole_board",
-      "status": "DEFERRED_ROTATION"
+      "error": "HTTPError: HTTP Error 404: Not Found",
+      "status": "FAILED"
     },
     "ashby:exa": {
       "candidates": 3,
@@ -93,29 +88,26 @@
     "ashby:hellyeah": {
       "candidates": 1,
       "detail_requests": {},
-      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 0,
       "rows_read": 7,
       "scope": "whole_board",
-      "status": "DEFERRED_ROTATION"
+      "status": "COMPLETE"
     },
     "ashby:kirin": {
       "candidates": 1,
       "detail_requests": {},
-      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 0,
       "rows_read": 28,
       "scope": "whole_board",
-      "status": "DEFERRED_ROTATION"
+      "status": "COMPLETE"
     },
     "ashby:kong": {
       "candidates": 5,
       "detail_requests": {},
-      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 0,
       "rows_read": 121,
       "scope": "whole_board",
-      "status": "DEFERRED_ROTATION"
+      "status": "COMPLETE"
     },
     "ashby:lilt-production": {
       "candidates": 4,
@@ -253,6 +245,14 @@
       "detail_requests": {},
       "full_jds_hydrated": 0,
       "rows_read": 20,
+      "scope": "whole_board",
+      "status": "COMPLETE"
+    },
+    "greenhouse:axq": {
+      "candidates": 5,
+      "detail_requests": {},
+      "full_jds_hydrated": 0,
+      "rows_read": 16,
       "scope": "whole_board",
       "status": "COMPLETE"
     },
@@ -475,12 +475,12 @@
       "status": "DEFERRED_ROTATION"
     },
     "smartrecruiters:boschgroup": {
-      "candidates": 105,
+      "candidates": 110,
       "detail_requests": {
         "attempted": 10,
-        "cooldown_skipped": 50,
-        "deferred_budget": 71,
-        "due": 81,
+        "cooldown_skipped": 40,
+        "deferred_budget": 81,
+        "due": 91,
         "eligible": 131,
         "failed": 0
       },
@@ -504,6 +504,21 @@
       "rows_read": 79,
       "scope": "whole_board",
       "status": "DEFERRED_ROTATION"
+    },
+    "smartrecruiters:continental": {
+      "candidates": 0,
+      "detail_requests": {
+        "attempted": 0,
+        "cooldown_skipped": 0,
+        "deferred_budget": 0,
+        "due": 0,
+        "eligible": 0,
+        "failed": 0
+      },
+      "full_jds_hydrated": 0,
+      "rows_read": 546,
+      "scope": "whole_board",
+      "status": "COMPLETE"
     },
     "smartrecruiters:deliveryhero": {
       "candidates": 1,
@@ -547,22 +562,23 @@
         "eligible": 2,
         "failed": 0
       },
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 2,
       "rows_read": 413,
       "scope": "whole_board",
-      "status": "COMPLETE"
+      "status": "DEFERRED_ROTATION"
     },
     "smartrecruiters:grab": {
       "candidates": 25,
       "detail_requests": {
-        "attempted": 8,
-        "cooldown_skipped": 19,
+        "attempted": 2,
+        "cooldown_skipped": 25,
         "deferred_budget": 0,
-        "due": 8,
+        "due": 2,
         "eligible": 27,
         "failed": 0
       },
-      "full_jds_hydrated": 8,
+      "full_jds_hydrated": 2,
       "rows_read": 448,
       "scope": "whole_board",
       "status": "COMPLETE"
@@ -577,18 +593,19 @@
         "eligible": 1,
         "failed": 0
       },
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 1,
       "rows_read": 10,
       "scope": "whole_board",
-      "status": "COMPLETE"
+      "status": "DEFERRED_ROTATION"
     },
     "smartrecruiters:ncs3": {
       "candidates": 48,
       "detail_requests": {
         "attempted": 10,
-        "cooldown_skipped": 50,
-        "deferred_budget": 3,
-        "due": 13,
+        "cooldown_skipped": 40,
+        "deferred_budget": 13,
+        "due": 23,
         "eligible": 63,
         "failed": 0
       },
@@ -600,15 +617,15 @@
     "smartrecruiters:nielseniq": {
       "candidates": 5,
       "detail_requests": {
-        "attempted": 5,
-        "cooldown_skipped": 1,
+        "attempted": 1,
+        "cooldown_skipped": 5,
         "deferred_budget": 0,
-        "due": 5,
+        "due": 1,
         "eligible": 6,
         "failed": 0
       },
-      "full_jds_hydrated": 5,
-      "rows_read": 413,
+      "full_jds_hydrated": 1,
+      "rows_read": 410,
       "scope": "whole_board",
       "status": "COMPLETE"
     },
@@ -622,10 +639,11 @@
         "eligible": 1,
         "failed": 0
       },
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 1,
       "rows_read": 750,
       "scope": "whole_board",
-      "status": "COMPLETE"
+      "status": "DEFERRED_ROTATION"
     },
     "smartrecruiters:renesaselectronics": {
       "candidates": 2,
@@ -637,10 +655,11 @@
         "eligible": 3,
         "failed": 0
       },
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 3,
       "rows_read": 956,
       "scope": "whole_board",
-      "status": "COMPLETE"
+      "status": "DEFERRED_ROTATION"
     },
     "smartrecruiters:sapitbusinesssysteme": {
       "candidates": 10,
@@ -652,8 +671,24 @@
         "eligible": 28,
         "failed": 0
       },
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 10,
       "rows_read": 1165,
+      "scope": "whole_board",
+      "status": "DEFERRED_ROTATION"
+    },
+    "smartrecruiters:seekatechnology": {
+      "candidates": 0,
+      "detail_requests": {
+        "attempted": 0,
+        "cooldown_skipped": 0,
+        "deferred_budget": 0,
+        "due": 0,
+        "eligible": 0,
+        "failed": 0
+      },
+      "full_jds_hydrated": 0,
+      "rows_read": 10,
       "scope": "whole_board",
       "status": "COMPLETE"
     },
@@ -667,10 +702,11 @@
         "eligible": 1,
         "failed": 0
       },
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 1,
       "rows_read": 7,
       "scope": "whole_board",
-      "status": "COMPLETE"
+      "status": "DEFERRED_ROTATION"
     },
     "smartrecruiters:vitol": {
       "candidates": 0,
@@ -682,22 +718,23 @@
         "eligible": 0,
         "failed": 0
       },
+      "error": "Not scanned in this bounded run; previous records retained",
       "full_jds_hydrated": 0,
       "rows_read": 31,
       "scope": "whole_board",
-      "status": "COMPLETE"
+      "status": "DEFERRED_ROTATION"
     },
     "smartrecruiters:westerndigital": {
       "candidates": 1,
       "detail_requests": {
-        "attempted": 1,
-        "cooldown_skipped": 0,
+        "attempted": 0,
+        "cooldown_skipped": 1,
         "deferred_budget": 0,
-        "due": 1,
+        "due": 0,
         "eligible": 1,
         "failed": 0
       },
-      "full_jds_hydrated": 1,
+      "full_jds_hydrated": 0,
       "rows_read": 334,
       "scope": "whole_board",
       "status": "COMPLETE"
@@ -745,42 +782,42 @@
       "status": "PAUSED_POLICY"
     }
   },
-  "complete": true,
+  "complete": false,
   "coverage_scope": "active attempted boards only",
   "discovery": {
-    "deferred": 31,
-    "registered": 39,
+    "deferred": 34,
+    "registered": 42,
     "seed_reads": {
       "feed/candidates.json": {
-        "rows": 2,
+        "rows": 103,
         "status": "READ"
       },
       "feed/coldstart.json": {
-        "rows": 4032,
+        "rows": 3966,
         "status": "READ"
       },
       "feed/market-api/CN.json": {
-        "rows": 105,
+        "rows": 108,
         "status": "READ"
       },
       "feed/market-api/MY.json": {
-        "rows": 169,
+        "rows": 173,
         "status": "READ"
       },
       "feed/market-api/SG.json": {
-        "rows": 486,
+        "rows": 567,
         "status": "READ"
       }
     },
     "selected": [
-      "smartrecruiters:experian",
-      "smartrecruiters:httpwwwlomotifcomabouthtml",
-      "smartrecruiters:qima",
-      "smartrecruiters:renesaselectronics",
-      "smartrecruiters:sapitbusinesssysteme",
-      "smartrecruiters:thirdbridge",
-      "smartrecruiters:vitol",
-      "ashby:0g"
+      "greenhouse:axq",
+      "smartrecruiters:continental",
+      "smartrecruiters:seekatechnology",
+      "ashby:cognition",
+      "ashby:cygnify",
+      "ashby:hellyeah",
+      "ashby:kirin",
+      "ashby:kong"
     ]
   },
   "paused_boards": 7,
