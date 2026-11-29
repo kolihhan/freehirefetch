@@ -618,7 +618,7 @@
           "source": "browser",
           "status": "APPLY_CONTROL_ONLY",
           "checked_at": "2026-11-28T09:27:58+00:00",
-          "fresh": true,
+          "fresh": false,
           "apply_url": null,
           "title_match": true
         }
@@ -665,7 +665,129 @@
         "source_checked_at": null,
         "identity_conflict": false
       },
-      "content_fingerprint": "d0eadd97911c4239e2384bb1119e4713d71b4cb57a23159079608de93d557d10",
+      "content_fingerprint": "eb2773b7f738a20bdd394934f88f80d13f438b7efe78c149c433d1e3e691f2c2",
+      "duplicate_review": []
+    },
+    {
+      "id": "job:04b598acd5c6f2d8ef81f3fc",
+      "title": "Forward Deployed AI Engineer",
+      "company": "zerooneai",
+      "url": "https://01ai.jobs.feishu.cn/index/position/7523168732886812978/detail",
+      "locations": [
+        "Beijing",
+        "北京"
+      ],
+      "observed_markets": [
+        "CN"
+      ],
+      "location_markets": [
+        "CN"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
+      "identity_conflict": false,
+      "identity_quality": "EXACT_ROLE",
+      "fresh_full_jd": false,
+      "jd_ref": null,
+      "jd_checked_at": null,
+      "excerpt": "",
+      "observations": [
+        {
+          "source": "jobpro-list",
+          "source_file": "feed/cn-native/jobpro-ai.json",
+          "market": "CN",
+          "url": "https://01ai.jobs.feishu.cn/index/position/7523168732886812978/detail",
+          "job_id": "7523168732886812978",
+          "discovery_freshness": "UNKNOWN",
+          "source_run_status": "COMPLETE",
+          "jd_kind": "listing_only",
+          "recruit_label": "全职",
+          "apply_url": "https://01ai.jobs.feishu.cn/index/position/7523168732886812978/detail",
+          "location": "北京",
+          "company": "zerooneai",
+          "title": "Forward Deployed AI Engineer"
+        },
+        {
+          "source": "jobpro-detail",
+          "source_file": "feed/cn-native/jobpro-jd.json",
+          "market": "CN",
+          "url": "https://01ai.jobs.feishu.cn/index/position/7523168732886812978/detail",
+          "job_id": "7523168732886812978",
+          "jd_kind": "full_jd",
+          "jd_checked_at": "2026-11-28T11:56:00.200685Z",
+          "jd_ref": {
+            "path": "feed/cn-native/jobpro-jd.json",
+            "job_id": "7523168732886812978",
+            "sha256": "af4076d1cf9e325a851f1646d6c9b252448b06d011a38f38fa53146c3f7909de"
+          },
+          "location": "北京",
+          "company": "zerooneai",
+          "title": "Forward Deployed AI Engineer"
+        },
+        {
+          "source": "freehire",
+          "source_file": "feed/coldstart.json",
+          "market": "CN",
+          "source_url": "https://01ai.jobs.feishu.cn/index/position/7523168732886812978/detail?utm_source=freehire.me",
+          "observed_at": "2026-11-29T00:01:42.957888Z",
+          "discovery_freshness": "RETAINED_UNVERIFIED",
+          "source_run_status": "COLDSTART_RECOVERY",
+          "jd_kind": "listing_only",
+          "posted_at": "2025-07-04T10:20:22Z",
+          "location": "Beijing",
+          "company": "01.AI",
+          "title": "Forward Deployed AI Engineer",
+          "countries": [
+            "cn"
+          ]
+        }
+      ],
+      "application_evidence": [
+        {
+          "source": "browser",
+          "status": "JD_ONLY",
+          "checked_at": "2026-11-29T07:13:16+00:00",
+          "fresh": true,
+          "apply_url": null,
+          "title_match": true
+        }
+      ],
+      "role_tags": {
+        "role_family": "AI_ENGINEERING",
+        "ai_depth": "AI_SYSTEM_DEVELOPMENT",
+        "seniority": "UNKNOWN",
+        "degree": "UNKNOWN",
+        "phd_preferred_signal": false,
+        "experience_min_mentions": [
+          4
+        ],
+        "employment": "UNKNOWN",
+        "graduation_cohorts": [],
+        "work_location_or_authorization_restriction": false,
+        "text_evidence_grade": "FIRST_PARTY_FULL",
+        "evidence": [
+          {
+            "field": "role_family",
+            "quote": "AI Engineer",
+            "origin": "TITLE"
+          },
+          {
+            "field": "ai_depth",
+            "quote": "build real solutions using LLMs",
+            "origin": "FIRST_PARTY_FULL"
+          },
+          {
+            "field": "experience_min_mentions",
+            "quote": "At least 4 years",
+            "origin": "FIRST_PARTY_FULL"
+          }
+        ],
+        "source_file": "feed/cn-native/jobpro-jd.json",
+        "retained_jd_ref": null,
+        "source": "jobpro-detail",
+        "source_checked_at": "2026-11-28T11:56:00.200685Z",
+        "identity_conflict": false
+      },
+      "content_fingerprint": "ee3604479ec6a13586d9cf39d2cedc17bbff807114b3a4fc94c0adac5f544050",
       "duplicate_review": []
     },
     {
@@ -1703,7 +1825,7 @@
           "source": "browser",
           "status": "BLOCKED",
           "checked_at": "2026-11-28T09:27:58+00:00",
-          "fresh": true,
+          "fresh": false,
           "apply_url": null,
           "title_match": false
         }
@@ -1737,7 +1859,7 @@
         "source_checked_at": null,
         "identity_conflict": false
       },
-      "content_fingerprint": "af57035c2126bec7647d29036f8235824cdc9a562b56c2aabcc3918862150464",
+      "content_fingerprint": "36e8c80b553fb7669c186cfc8ca4ed9880395451e7e9091cfe3465fe77347019",
       "duplicate_review": []
     },
     {
@@ -2113,137 +2235,6 @@
         "identity_conflict": false
       },
       "content_fingerprint": "10a416c05b6d9a6e76fea287d9133d6e5108734c3716d9974c7f188186916ea7",
-      "duplicate_review": []
-    },
-    {
-      "id": "job:fe84c73bbfb0478a05c94897",
-      "title": "财经线培训生-AI应用开发",
-      "company": "tencent",
-      "url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-      "locations": [
-        "深圳总部"
-      ],
-      "observed_markets": [
-        "CN"
-      ],
-      "location_markets": [
-        "CN"
-      ],
-      "location_status": "EXPLICIT_LOCATION_SIGNAL",
-      "identity_conflict": false,
-      "identity_quality": "EXACT_ROLE",
-      "fresh_full_jd": true,
-      "jd_ref": {
-        "path": "feed/cn-native/jobpro-jd.json",
-        "job_id": "1284634302709277696",
-        "sha256": "cafcc317f92cb98e3fd494d779ebbeb2ff1cc120d28b835b27b50ce97f3527e2"
-      },
-      "jd_checked_at": "2026-11-28T20:49:37.785189Z",
-      "excerpt": "",
-      "observations": [
-        {
-          "source": "jobpro-list",
-          "source_file": "feed/cn-native/jobpro-ai.json",
-          "market": "CN",
-          "url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-          "job_id": "1284634302709277696",
-          "discovery_freshness": "UNKNOWN",
-          "source_run_status": "COMPLETE",
-          "jd_kind": "listing_only",
-          "recruit_label": "应届毕业生",
-          "apply_url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-          "location": "深圳总部",
-          "company": "tencent",
-          "title": "财经线培训生-AI应用开发"
-        },
-        {
-          "source": "jobpro-list",
-          "source_file": "feed/cn-native/jobpro-nlp.json",
-          "market": "CN",
-          "url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-          "job_id": "1284634302709277696",
-          "discovery_freshness": "UNKNOWN",
-          "source_run_status": "COMPLETE",
-          "jd_kind": "listing_only",
-          "recruit_label": "应届毕业生",
-          "apply_url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-          "location": "深圳总部",
-          "company": "tencent",
-          "title": "财经线培训生-AI应用开发"
-        },
-        {
-          "source": "jobpro-list",
-          "source_file": "feed/cn-native/jobpro-backend.json",
-          "market": "CN",
-          "url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-          "job_id": "1284634302709277696",
-          "discovery_freshness": "UNKNOWN",
-          "source_run_status": "PARTIAL",
-          "jd_kind": "listing_only",
-          "recruit_label": "应届毕业生",
-          "apply_url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-          "location": "深圳总部",
-          "company": "tencent",
-          "title": "财经线培训生-AI应用开发"
-        },
-        {
-          "source": "jobpro-detail",
-          "source_file": "feed/cn-native/jobpro-jd.json",
-          "market": "CN",
-          "url": "https://join.qq.com/post_detail.html?postid=1284634302709277696",
-          "job_id": "1284634302709277696",
-          "jd_kind": "full_jd",
-          "jd_checked_at": "2026-11-28T20:49:37.785189Z",
-          "jd_ref": {
-            "path": "feed/cn-native/jobpro-jd.json",
-            "job_id": "1284634302709277696",
-            "sha256": "cafcc317f92cb98e3fd494d779ebbeb2ff1cc120d28b835b27b50ce97f3527e2"
-          },
-          "location": "深圳总部",
-          "company": "tencent",
-          "title": "财经线培训生-AI应用开发"
-        }
-      ],
-      "application_evidence": [
-        {
-          "source": "browser",
-          "status": "APPLY_CONTROL_ONLY",
-          "checked_at": "2026-11-29T07:12:47+00:00",
-          "fresh": true,
-          "apply_url": null,
-          "title_match": true
-        }
-      ],
-      "role_tags": {
-        "role_family": "AI_ENGINEERING",
-        "ai_depth": "AI_TITLE_ONLY",
-        "seniority": "UNKNOWN",
-        "degree": "UNKNOWN",
-        "phd_preferred_signal": false,
-        "experience_min_mentions": [],
-        "employment": "UNKNOWN",
-        "graduation_cohorts": [],
-        "work_location_or_authorization_restriction": false,
-        "text_evidence_grade": "FIRST_PARTY_FULL",
-        "evidence": [
-          {
-            "field": "role_family",
-            "quote": "AI应用",
-            "origin": "TITLE"
-          },
-          {
-            "field": "ai_depth",
-            "quote": "AI应用",
-            "origin": "TITLE"
-          }
-        ],
-        "source_file": "feed/cn-native/jobpro-jd.json",
-        "retained_jd_ref": null,
-        "source": "jobpro-detail",
-        "source_checked_at": "2026-11-28T20:49:37.785189Z",
-        "identity_conflict": false
-      },
-      "content_fingerprint": "b63696208ca5118b96c5bcb8404b358c84de2448b66604e4db0abdf9368dc727",
       "duplicate_review": []
     }
   ]
