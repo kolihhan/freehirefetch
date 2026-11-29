@@ -4,16 +4,16 @@ Native/platform-wide scans are not performed by this Action. All source hits bel
 
 | Market | Named platform | API-proxy exact links | Native verified here | Status |
 |---|---|---:|---:|---|
-| SG | LinkedIn | 97 | 0 | API_PROXY_ONLY |
-| SG | JobStreet | 142 | 0 | API_PROXY_ONLY |
+| SG | LinkedIn | 112 | 0 | API_PROXY_ONLY |
+| SG | JobStreet | 169 | 0 | API_PROXY_ONLY |
 | SG | Indeed | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | SG | MyCareersFuture | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
-| SG | Employer ATS / other | 200 | 0 | API_PROXY_ONLY |
+| SG | Employer ATS / other | 240 | 0 | API_PROXY_ONLY |
 | MY | LinkedIn | 36 | 0 | API_PROXY_ONLY |
-| MY | JobStreet | 82 | 0 | API_PROXY_ONLY |
+| MY | JobStreet | 100 | 0 | API_PROXY_ONLY |
 | MY | Indeed | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | MY | Hiredly | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
-| MY | Employer ATS / other | 23 | 0 | API_PROXY_ONLY |
+| MY | Employer ATS / other | 46 | 0 | API_PROXY_ONLY |
 | CN | BOSS直聘 | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | CN | 牛客 | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | CN | 猎聘 | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
