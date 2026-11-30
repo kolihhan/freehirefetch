@@ -54,54 +54,15 @@ jobs:
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
 
-      - name: One-off independent public feed feasibility audit
+      - name: One-off detail identity and overlap audit
         if: github.event_name == 'pull_request' && github.head_ref == 'audit/independent-feeds-20261201'
         run: |
           python - <<'PY'
           import json
-          from urllib.request import Request,urlopen
-          from urllib.error import HTTPError
-          def get(label,url):
-              try:
-                  req=Request(url,headers={"User-Agent":"freehirefetch-readonly-source-audit/1.0","Accept":"application/json"})
-                  with urlopen(req,timeout=20) as r:
-                      data=json.load(r)
-                  print("SOURCE_OK",label,"keys",list(data) if isinstance(data,dict) else type(data).__name__)
-                  return data
-              except Exception as e:
-                  print("SOURCE_ERROR",label,type(e).__name__,str(e)[:200])
-                  return {}
-          meta=get("XZB_META","https://xiaozhaobao.com.cn/api/open/v1/meta")
-          print("XZB_META",json.dumps(meta,ensure_ascii=False)[:12000])
-          index=get("JEH_INDEX","https://jobseveryhour.com/api/v1/index.json")
-          locations=[f for f in index.get("feeds",[]) if "/locations/" in str(f.get("feed",""))]
-          print("JEH_TARGET_LOCATIONS",json.dumps([f for f in locations if any(x in str(f).lower() for x in ("singapore","china","malaysia","beijing","shanghai","shenzhen","kuala-lumpur"))],ensure_ascii=False)[:10000])
-          for country in ("singapore","china","malaysia"):
-              feed=get("JEH_"+country,"https://jobseveryhour.com/api/v1/locations/"+country+".json")
-              jobs=feed.get("jobs",[])
-              print("JEH_COUNTRY",json.dumps({"country":country,"reported_total":feed.get("total"),"updated":feed.get("updated"),"returned":len(jobs),"examples":[{k:j.get(k) for k in ("title","company","location","posted","url")} for j in jobs[:5]],"ai_title_examples":[{k:j.get(k) for k in ("title","company","location","posted","url")} for j in jobs if any(t in str(j.get("title","")).lower() for t in ("machine learning","ai engineer","research engineer","data scientist","llm"))][:8]},ensure_ascii=False))
-          PY
-
-      - name: One-off targeted MCP and campus API audit
-        if: github.event_name == 'pull_request' && github.head_ref == 'audit/independent-feeds-20261201'
-        run: |
-          python - <<'PY'
-          import json
-          from urllib.parse import urlencode, quote
+          from pathlib import Path
           from urllib.request import Request, urlopen
-          from urllib.error import HTTPError
-          def get(url):
-              req=Request(url,headers={"User-Agent":"freehirefetch-readonly-source-audit/1.0","Accept":"application/json"})
-              with urlopen(req,timeout=30) as r: return json.load(r)
-          root="https://xiaozhaobao.com.cn/api/open/v1"
-          try:
-              s=get(root+"/stats")
-              print("XZB_STATS",json.dumps(s,ensure_ascii=False)[:3000])
-              for q in ("大模型","自然语言处理","智能体"):
-                  d=get(root+"/jobs?"+urlencode({"q":q,"size":5,"page":1,"sort":"latest"}))
-                  print("XZB_QUERY",q,json.dumps(d,ensure_ascii=False)[:4500])
-          except Exception as e:
-              print("XZB_QUERY_ERROR",type(e).__name__,str(e)[:200])
+          from urllib.parse import urlsplit
+          from public_quality import collect,role_identity,norm,location_markets
           endpoint="https://jobseveryhour.com/mcp"
           session=None
           protocol="2025-03-26"
@@ -127,28 +88,47 @@ jobs:
                               if d.get("id")==serial: return d
                       raise ValueError("No matching JSON-RPC response")
                   return json.load(r)
-          try:
-              init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
-              print("JEH_MCP_INIT",json.dumps({k:v for k,v in init.get("result",{}).items() if k in ("protocolVersion","serverInfo","capabilities")}))
-              if "error" in init: raise ValueError(str(init["error"]))
-              protocol=init["result"]["protocolVersion"]
-              rpc("notifications/initialized",notify=True)
-              listing=rpc("tools/list",{})
-              ts=listing.get("result",{}).get("tools",[])
-              print("JEH_MCP_TOOLS",json.dumps([{"name":t["name"],"inputSchema":t.get("inputSchema")} for t in ts],ensure_ascii=False)[:14000])
-              search=next((t for t in ts if t["name"]=="search_jobs"),None)
-              if search:
-                  schema=search.get("inputSchema",{})
-                  props=schema.get("properties",{})
-                  qkey=next((k for k in ("query","q","search","keyword") if props.get(k,{}).get("type")=="string"),None)
-                  if qkey and set(schema.get("required",[]))<={qkey,"limit"}:
-                      for q in ("AI Engineer Singapore","Research Engineer Singapore","Machine Learning Engineer Singapore","AI Engineer China","AI Engineer Malaysia"):
-                          args={qkey:q}
-                          if "limit" in props: args["limit"]=min(5,props["limit"].get("maximum",5))
-                          result=rpc("tools/call",{"name":"search_jobs","arguments":args})
-                          print("JEH_MCP_QUERY",q,json.dumps(result,ensure_ascii=False)[:6000])
-                  else:
-                      print("JEH_MCP_QUERY_SKIPPED","unsupported required schema; inspect tools/list first")
-          except Exception as e:
-              print("JEH_MCP_ERROR",type(e).__name__,str(e)[:300])
+          init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
+          protocol=init["result"]["protocolVersion"]
+          rpc("notifications/initialized",notify=True)
+          current,_,_,_=collect(Path("."))
+          current_keys={k for x in current if (k:=role_identity(x)) and k[0]=="exact"}
+          titles={(norm(x.get("company")),norm(x.get("title"))) for x in current}
+          slugs=[
+              "research-engineer-synthetic-data-singapore-time-pragmatike",
+              "research-engineer-privacy-and-anonymization-singapore-time-pragmatike",
+              "research-engineer-sonar",
+              "research-engineer-heygen",
+              "member-of-technical-staff-applied-machine-learning-engineer-fireworks",
+              "machine-learning-engineer-speech-audio-singapore-plaud",
+              "machine-learning-engineer-julius-baer",
+              "machine-learning-engineer-julius-baer-2",
+              "ai-support-engineer-singapore-openai",
+              "partner-engineer-voice-ai-solutions-automotive-china-soundhound-ai",
+              "agentic-ai-specialist-based-in-malaysia-abeam-consulting",
+              "senior-ai-engineer-ai-engineer-new-era-technology",
+          ]
+          stats={"details":0,"external_urls":0,"canonical_ids":0,"known_exact":0,"absent_exact":0,"title_company_overlap":0}
+          for slug in slugs:
+              try:
+                  payload=rpc("tools/call",{"name":"get_job","arguments":{"job":slug}}).get("result",{})
+                  d=payload.get("structuredContent")
+                  if not isinstance(d,dict) or payload.get("isError"):
+                      print("DETAIL_UNSTRUCTURED",slug,list(payload))
+                      continue
+                  if isinstance(d.get("job"),dict): d=d["job"]
+                  stats["details"]+=1
+                  urls={k:v for k,v in d.items() if isinstance(v,str) and v.startswith("https://") and urlsplit(v).hostname not in {"jobseveryhour.com","www.jobseveryhour.com"} and len(v)<1000}
+                  ids={key for u in urls.values() if (key:=role_identity({"url":u})) and key[0]=="exact"}
+                  known=ids&current_keys
+                  overlap=(norm(d.get("company")),norm(d.get("title"))) in titles
+                  stats["external_urls"]+=bool(urls)
+                  stats["canonical_ids"]+=bool(ids)
+                  stats["known_exact"]+=bool(known)
+                  stats["absent_exact"]+=bool(ids) and not bool(known)
+                  stats["title_company_overlap"]+=overlap
+                  print("DETAIL",json.dumps({"slug":slug,"keys":list(d),"title":d.get("title"),"company":d.get("company"),"location":d.get("location"),"posted":d.get("posted"),"last_checked":d.get("last_checked"),"external_urls":urls,"recognized_identity":bool(ids),"known_exact":bool(known),"title_company_overlap":overlap},ensure_ascii=False))
+              except Exception as e:
+                  print("DETAIL_ERROR",slug,type(e).__name__,str(e)[:200])
+          print("DETAIL_AUDIT_TOTALS",json.dumps(stats))
           PY
