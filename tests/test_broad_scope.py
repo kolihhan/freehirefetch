@@ -41,7 +41,7 @@ class BroadScopeTests(unittest.TestCase):
             "network_engineering",
         }
         self.assertEqual(set(worker.DEFAULT_CATEGORIES), required)
-        self.assertEqual(len(worker.MARKET_CATEGORY_SHARDS["SG"]), 4)
+        self.assertEqual(len(worker.MARKET_CATEGORY_SHARDS["SG"]), 5)
         shard_union = {
             category
             for shard in worker.MARKET_CATEGORY_SHARDS["SG"]
@@ -52,6 +52,24 @@ class BroadScopeTests(unittest.TestCase):
         self.assertEqual(set(params["category"].split(",")), required)
         self.assertNotIn("developer_relations", required)
         self.assertNotIn("technical_writing", required)
+
+    def test_sg_and_my_use_disjoint_category_windows_without_scope_expansion(self):
+        firehose.configure_worker()
+        for market in ("SG", "MY"):
+            shards = worker.MARKET_CATEGORY_SHARDS[market]
+            flat = [category for shard in shards for category in shard]
+            self.assertEqual(len(flat), len(set(flat)))
+            self.assertEqual(set(flat), set(worker.DEFAULT_CATEGORIES))
+            self.assertIn(("software_engineering", "backend"), shards)
+            self.assertIn(("frontend", "fullstack", "mobile"), shards)
+            calls = []
+            def fake(params):
+                calls.append(params)
+                return {"data": [{"public_slug": "shared"}], "meta": {"total": 1}}
+            rows = worker.fetch_market(fake, market, "full")
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(len([p for p in calls if "category" in p]), 5)
+            self.assertTrue(all("open_within_days" not in p for p in calls))
 
     def test_cn_ai_has_independent_capped_window(self):
         firehose.configure_worker()

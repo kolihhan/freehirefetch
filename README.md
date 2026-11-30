@@ -16,20 +16,21 @@ python firehose_fetch.py --mode full
 
 `firehose_fetch.py` reuses the tested `freehire_fetch.py` worker while widening its search scope to broad early-career engineering categories: generic software engineering, backend, frontend, fullstack, mobile, data engineering/science/analytics, ML/AI, QA, security, solutions engineering, DevOps, SRE, and network engineering. Developer-relations and technical-writing categories are intentionally excluded so they do not consume engineering search capacity.
 
-Singapore is split into four category windows so one 10,000-row API window cannot crowd out other engineering lanes:
+Singapore and Malaysia use five category windows so one 10,000-row API window cannot crowd out other engineering lanes:
 
-1. SWE — software engineering / backend / frontend / fullstack / mobile;
+1. SWE — software engineering / backend;
 2. AI + data — data engineering/science/analytics / ML / AI engineering;
 3. QA — QA/test roles;
-4. infra — security / solutions engineering / DevOps / SRE / network engineering.
+4. infra — security / solutions engineering / DevOps / SRE / network engineering;
+5. frontend / fullstack / mobile.
 
-Each SG shard may scan up to FreeHire's 10,000-row window. Results are unioned and exact-deduplicated by job identity before event classification. CN retains two engineering category windows and adds a bounded category-independent Chinese AI title recovery window (`title:大模型 OR title:智能体 OR title:自然语言处理`). SG additionally has two category-independent title recovery windows: research (Research Engineer, Research Assistant, Research Associate, Research Scientist and Applied Scientist) and AI engineering (AI Engineer, LLM Engineer, Agent Engineer, NLP Engineer). The provider matches all quoted words in any order; these windows are discovery hints, not exact title phrases or applicant eligibility. The existing candidate evidence score and exact deduplication remain in force. MY retains its existing broad engineering window. The CN recovery window addresses observed upstream classification gaps; it is not an exhaustive market scan or a fit verdict. Chinese candidate scoring reuses the existing role evidence classifier when the English-only score falls below the threshold.
+Each SG/MY shard may scan up to FreeHire's 10,000-row window. Results are unioned and exact-deduplicated by job identity before event classification. CN retains two engineering category windows and adds a bounded category-independent Chinese AI title recovery window (`title:大模型 OR title:智能体 OR title:自然语言处理`). SG additionally has two category-independent title recovery windows: research (Research Engineer, Research Assistant, Research Associate, Research Scientist and Applied Scientist) and AI engineering (AI Engineer, LLM Engineer, Agent Engineer, NLP Engineer). The provider matches all quoted words in any order; these windows are discovery hints, not exact title phrases or applicant eligibility. The existing candidate evidence score and exact deduplication remain in force. MY uses the same disjoint category windows without changing its covered categories. The split addresses observed uncapped totals of 10,783 for the former SG SWE window and 12,209 for the former MY broad window; totals can change. The CN recovery window addresses observed upstream classification gaps; it is not an exhaustive market scan or a fit verdict. Chinese candidate scoring reuses the existing role evidence classifier when the English-only score falls below the threshold.
 
 - `bootstrap`: max-page SG + CN + MY scan; seeds fetched identities and emits initial `NEW` events for jobs FreeHire first saw within 30 days under the firehose scope.
 - `delta`: hourly path using `open_within_days=2` overlap. If the last successful ingestion was at least 36 hours ago, the same invocation uses the existing bounded full scan and refreshes coldstart. Health records the requested/effective mode, reason and previous-success gap; this is recovery on the next trigger, not a scheduling guarantee or proof that transient closed roles were recovered.
 - `full`: max-page daily backstop/state refresh; newly discovered broad-scope jobs still use the 30-day initial-event window. A full run also refreshes `feed/coldstart.json` from the complete jobs/JD text seen in that scan.
 
-FreeHire's public search window is capped at 10,000 rows **per query window**, 100 rows per request. Sharding improves Singapore coverage but still does not imply exhaustive market coverage.
+FreeHire's public search window is capped at 10,000 rows **per query window**, 100 rows per request. Sharding improves Singapore and Malaysia coverage but still does not imply exhaustive market coverage.
 
 ## Public ATS discovery (browserless)
 

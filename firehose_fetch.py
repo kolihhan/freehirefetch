@@ -13,9 +13,6 @@ SG_CATEGORY_SHARDS = (
     (
         "software_engineering",
         "backend",
-        "frontend",
-        "fullstack",
-        "mobile",
     ),
     (
         "data_engineering",
@@ -32,6 +29,7 @@ SG_CATEGORY_SHARDS = (
         "sre",
         "network_engineering",
     ),
+    ("frontend", "fullstack", "mobile"),
 )
 BROAD_CATEGORIES = tuple(
     category
@@ -194,7 +192,11 @@ def _run_with_candidate_snapshot(
 
 def configure_worker() -> None:
     worker.DEFAULT_CATEGORIES = BROAD_CATEGORIES
-    worker.MARKET_CATEGORY_SHARDS = {"SG": SG_CATEGORY_SHARDS, "CN": CN_CATEGORY_SHARDS}
+    worker.MARKET_CATEGORY_SHARDS = {
+        "SG": SG_CATEGORY_SHARDS,
+        "CN": CN_CATEGORY_SHARDS,
+        "MY": SG_CATEGORY_SHARDS,
+    }
     worker.MARKET_TITLE_QUERIES = {"CN": CN_TITLE_QUERIES, "SG": SG_TITLE_QUERIES}
     worker.BOOTSTRAP_EMIT_DAYS = BOOTSTRAP_EMIT_DAYS
     worker.fetch_market = _capturing_fetch_market

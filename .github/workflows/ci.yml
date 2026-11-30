@@ -53,3 +53,31 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off REST full-window cap audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/full-window-cap-20261201'
+        run: |
+          python - <<'PY'
+          import json
+          import firehose_fetch as f
+          import freehire_fetch as w
+          f.configure_worker()
+          def probe(market, categories=None, query=None):
+              params=w.build_params(market,"full",0,1,categories=categories,query=query)
+              result=w.http_fetch(params)
+              meta=result["meta"]
+              assert not meta.get("ignored_params"),meta
+              assert type(meta.get("total")) is int,meta
+              return meta["total"]
+          old_sg=f.SG_CATEGORY_SHARDS[0]+f.SG_CATEGORY_SHARDS[-1]
+          print("OLD_WINDOW",json.dumps({"SG_SWE":probe("SG",old_sg),"MY_ALL":probe("MY",f.BROAD_CATEGORIES)}))
+          for market in ("SG","CN","MY"):
+              for i,cats in enumerate(w.MARKET_CATEGORY_SHARDS[market]):
+                  total=probe(market,cats)
+                  print("NEW_WINDOW",json.dumps({"market":market,"index":i,"categories":cats,"total":total,"capped":total>w.API_MAX_ROWS}))
+                  assert total<=w.API_MAX_ROWS,(market,cats,total)
+              for query in w.MARKET_TITLE_QUERIES.get(market,()):
+                  total=probe(market,query=query)
+                  print("TITLE_WINDOW",json.dumps({"market":market,"query":query,"total":total,"capped":total>w.API_MAX_ROWS},ensure_ascii=False))
+                  assert total<=w.API_MAX_ROWS,(market,query,total)
+          PY

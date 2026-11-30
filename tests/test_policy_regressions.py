@@ -45,12 +45,12 @@ class PolicyRegressionTests(unittest.TestCase):
                 self.assertTrue(hard_drop)
                 self.assertIn("title_hard_drop", flags)
 
-    def test_firehose_configures_four_sg_engineering_shards(self):
+    def test_firehose_configures_five_sg_engineering_shards(self):
         firehose.configure_worker()
 
         self.assertTrue(hasattr(worker, "MARKET_CATEGORY_SHARDS"))
         shards = worker.MARKET_CATEGORY_SHARDS["SG"]
-        self.assertEqual(len(shards), 4)
+        self.assertEqual(len(shards), 5)
         union = {category for shard in shards for category in shard}
         self.assertEqual(union, set(firehose.BROAD_CATEGORIES))
         self.assertNotIn("developer_relations", union)
