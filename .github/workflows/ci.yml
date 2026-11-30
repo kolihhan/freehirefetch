@@ -54,21 +54,15 @@ jobs:
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
 
-      - name: One-off OJCP provider feasibility audit
+      - name: One-off OJCP paging and exact identity audit
         if: github.event_name == 'pull_request' && github.head_ref == 'audit/startupjobs-ojcp-20261201'
         run: |
           python - <<'PY'
           import json,time
           from urllib.request import Request,urlopen
           from pathlib import Path
+          from urllib.parse import urlsplit
           from public_quality import collect,role_identity,norm
-          manifest="https://www.startupjobs.sg/.well-known/ojcp.json"
-          try:
-              with urlopen(Request(manifest,headers={"User-Agent":"freehirefetch-readonly-source-audit/1.0"}),timeout=25) as res:
-                  d=json.load(res)
-              print("OJCP_MANIFEST",json.dumps(d,ensure_ascii=False)[:8000])
-          except Exception as e:
-              print("OJCP_MANIFEST_ERROR",type(e).__name__,str(e)[:200])
           endpoint="https://www.startupjobs.sg/ojcp/mcp"
           session=None
           protocol="2025-03-26"
@@ -95,26 +89,47 @@ jobs:
                               if d.get("id")==serial: return d
                       raise ValueError("No matching JSON-RPC response")
                   return json.load(r)
-          try:
-              init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
-              print("OJCP_INIT",json.dumps(init,ensure_ascii=False)[:3000])
-              protocol=init["result"]["protocolVersion"]
-              rpc("notifications/initialized",notify=True)
-              tools=rpc("tools/list",{}).get("result",{}).get("tools",[])
-              print("OJCP_TOOLS",json.dumps([{"name":t["name"],"inputSchema":t.get("inputSchema")} for t in tools],ensure_ascii=False)[:18000])
-              s=next(t for t in tools if t["name"]=="search_jobs")
-              schema=s.get("inputSchema",{})
-              props=schema.get("properties",{})
-              qkey=next((k for k in ("query","keywords","keyword","q","search") if props.get(k,{}).get("type")=="string"),None)
-              if qkey and set(schema.get("required",[]))<={qkey,"limit","page_size"}:
-                  for q in ("AI Engineer","Research Engineer","Machine Learning"):
-                      args={qkey:q}
-                      for k in ("limit","page_size"):
-                          if k in props: args[k]=min(5,props[k].get("maximum",5))
-                      result=rpc("tools/call",{"name":"search_jobs","arguments":args}).get("result",{})
-                      print("OJCP_SEARCH",q,json.dumps(result,ensure_ascii=False)[:12000])
+          init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
+          protocol=init["result"]["protocolVersion"]
+          rpc("notifications/initialized",notify=True)
+          def call(name,args):
+              r=rpc("tools/call",{"name":name,"arguments":args}).get("result",{})
+              if r.get("isError"): raise ValueError(str(r)[:300])
+              return r.get("structuredContent",{})
+          def search(q,offset=0,limit=5,filters=None):
+              a={"query":q,"location":{"country":"SG"},"pagination":{"limit":limit,"offset":offset}}
+              if filters: a["filters"]=filters
+              return call("search_jobs",a)
+          current,_,_,_=collect(Path("."))
+          exact={k for x in current if (k:=role_identity(x)) and k[0]=="exact"}
+          names={(norm(x.get("company")),norm(x.get("title"))) for x in current}
+          all_jobs={}
+          for q in ("","LLM","Generative AI","Artificial Intelligence","NLP","AI","Data Scientist"):
+              d=search(q,limit=10)
+              jobs=d.get("jobs",[])
+              print("OJCP_SCOPE",json.dumps({"query":q,"total":d.get("total_results"),"returned":len(jobs),"offset":d.get("offset"),"ids":[j.get("ojcp_id") for j in jobs],"titles":[j.get("title") for j in jobs]},ensure_ascii=False))
+              if q:
+                  for j in jobs: all_jobs[j["ojcp_id"]]=j
               else:
-                  print("OJCP_SEARCH_SKIPPED","inspect advertised schema before choosing arguments")
-          except Exception as e:
-              print("OJCP_ERROR",type(e).__name__,str(e)[:300])
+                  page=search("",offset=10,limit=10)
+                  ids={j["ojcp_id"] for j in jobs}
+                  nxt={j["ojcp_id"] for j in page.get("jobs",[])}
+                  print("OJCP_PAGING",json.dumps({"first":len(ids),"next":len(nxt),"overlap":len(ids&nxt),"offset":page.get("offset"),"reported_total":page.get("total_results")}))
+          fresh=search("",filters={"posted_within_days":7},limit=10)
+          print("OJCP_FRESH",json.dumps({"total":fresh.get("total_results"),"dates":[j.get("datePosted") for j in fresh.get("jobs",[])]}))
+          totals={"details":0,"external_exact":0,"known_exact":0,"title_overlap":0}
+          # Only use the documented detail tool. No redirect following, application,
+          # login, or provider-side state changes.
+          for key in ("startupjobs.sg:17708","startupjobs.sg:9717","startupjobs.sg:3093","startupjobs.sg:5072"):
+              d=call("get_job_detail",{"job_id":key,"include_employer_context":False})
+              j=d.get("job",d)
+              urls=[p.get("url") for p in j.get("apply_paths",[]) if isinstance(p,dict) and isinstance(p.get("url"),str)]
+              ids={k for url in urls if (k:=role_identity({"url":url})) and k[0]=="exact"}
+              overlap=(norm((j.get("employer") or {}).get("name")),norm(j.get("title"))) in names
+              totals["details"]+=1
+              totals["external_exact"]+=bool(ids)
+              totals["known_exact"]+=bool(ids&exact)
+              totals["title_overlap"]+=overlap
+              print("OJCP_DETAIL",json.dumps({"id":key,"keys":list(j),"title":j.get("title"),"company":(j.get("employer") or {}).get("name"),"apply_paths":urls,"recognized_exact":bool(ids),"known_exact":bool(ids&exact),"title_overlap":overlap,"description_present":bool(j.get("description") or j.get("jobDescription"))},ensure_ascii=False))
+          print("OJCP_DETAIL_TOTALS",json.dumps(totals))
           PY
