@@ -19,6 +19,8 @@ API_URL = "https://freehire.me/api/v1/jobs/search"
 API_MAX_ROWS = 10_000
 API_MAX_PAGE_SIZE = 100
 DELTA_OPEN_WITHIN_DAYS = 2
+# Recover before a missed schedule exceeds the two-day delta overlap.
+DELTA_CATCHUP_HOURS = 36
 BOOTSTRAP_EMIT_DAYS = 7
 RETENTION_DAYS = 30
 VISA_EVIDENCE_FINGERPRINT_VERSION = 1
@@ -517,6 +519,14 @@ def run(
     now_iso = _iso(now)
     previous_seen, previous_events, previous_health = load_public_state(root)
     previous_events = [_compact_event(event) for event in previous_events]
+    requested_mode = mode
+    previous_success = _parse_iso(previous_health.get("last_success"))
+    gap_hours = ((now - previous_success).total_seconds() / 3600
+                 if previous_success is not None and previous_success <= now else None)
+    mode_reason = "REQUESTED"
+    if mode == "delta" and gap_hours is not None and gap_hours >= DELTA_CATCHUP_HOURS:
+        mode = "full"
+        mode_reason = "DELTA_GAP_CATCHUP"
 
     scan_windows: list[dict] = []
     market_jobs = {
@@ -561,6 +571,9 @@ def run(
     health = {
         "last_success": now_iso,
         "mode": mode,
+        "requested_mode": requested_mode,
+        "mode_reason": mode_reason,
+        "previous_success_gap_hours": round(gap_hours, 3) if gap_hours is not None else None,
         "markets": market_stats,
         "scan_windows": scan_windows,
         "coverage_status": ("REPORTED_WINDOWS_COMPLETE" if scan_windows and all(
