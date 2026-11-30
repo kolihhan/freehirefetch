@@ -33,6 +33,7 @@ DEFAULT_CATEGORIES = (
     "sre",
 )
 MARKET_CATEGORY_SHARDS: dict[str, tuple[tuple[str, ...], ...]] = {}
+MARKET_TITLE_QUERIES: dict[str, tuple[str, ...]] = {}
 
 _TITLE_HARD_DROP = re.compile(
     r"\b(staff|principal|lead|director|manager|intern|internship)\b|\bhead\s+of\b",
@@ -104,15 +105,20 @@ def build_params(
     offset: int,
     page_size: int = API_MAX_PAGE_SIZE,
     categories: tuple[str, ...] | None = None,
+    query: str | None = None,
 ) -> dict[str, object]:
     params: dict[str, object] = {
         "countries": country.upper(),
-        "category": ",".join(categories or DEFAULT_CATEGORIES),
         "sort": "created_at",
         "order": "desc",
         "limit": page_size,
         "offset": offset,
     }
+    if query:
+        # Independent title recovery: upstream category may be wrong or missing.
+        params["q"] = query
+    else:
+        params["category"] = ",".join(categories or DEFAULT_CATEGORIES)
     if mode == "delta":
         params["open_within_days"] = DELTA_OPEN_WITHIN_DAYS
     elif mode not in {"bootstrap", "full"}:
@@ -144,10 +150,12 @@ def _fetch_category_window(
     categories: tuple[str, ...],
     max_rows: int,
     page_size: int,
+    query: str | None = None,
 ) -> list[dict]:
     jobs: list[dict] = []
     for offset in page_offsets(max_rows=max_rows, page_size=page_size):
-        payload = fetch_json(build_params(country, mode, offset, page_size, categories=categories))
+        payload = fetch_json(build_params(country, mode, offset, page_size,
+                                          categories=categories, query=query))
         if not isinstance(payload, dict):
             raise RuntimeError("FreeHire returned malformed payload")
         meta = payload.get("meta")
@@ -174,7 +182,8 @@ def fetch_market(
 ) -> list[dict]:
     country = country.upper()
     shards = MARKET_CATEGORY_SHARDS.get(country)
-    if not shards:
+    title_queries = MARKET_TITLE_QUERIES.get(country, ())
+    if not shards and not title_queries:
         return _fetch_category_window(
             fetch_json,
             country,
@@ -186,7 +195,9 @@ def fetch_market(
 
     jobs: list[dict] = []
     seen_identities: set[str] = set()
-    for categories in shards:
+    windows = [(categories, None) for categories in (shards or (DEFAULT_CATEGORIES,))]
+    windows.extend(((), query) for query in title_queries)
+    for categories, query in windows:
         shard_jobs = _fetch_category_window(
             fetch_json,
             country,
@@ -194,6 +205,7 @@ def fetch_market(
             categories,
             max_rows,
             page_size,
+            query=query,
         )
         for job in shard_jobs:
             identity = job_identity(job)

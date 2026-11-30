@@ -44,6 +44,7 @@ CN_CATEGORY_SHARDS = (
     SG_CATEGORY_SHARDS[1],
     tuple(c for c in BROAD_CATEGORIES if c not in SG_CATEGORY_SHARDS[1]),
 )
+CN_TITLE_QUERIES = ("title:大模型 OR title:智能体 OR title:自然语言处理",)
 BOOTSTRAP_EMIT_DAYS = 30
 
 AI_CANDIDATE_MIN_SCORE = candidate_snapshot.AI_CANDIDATE_MIN_SCORE
@@ -166,6 +167,7 @@ def _run_with_candidate_snapshot(
 def configure_worker() -> None:
     worker.DEFAULT_CATEGORIES = BROAD_CATEGORIES
     worker.MARKET_CATEGORY_SHARDS = {"SG": SG_CATEGORY_SHARDS, "CN": CN_CATEGORY_SHARDS}
+    worker.MARKET_TITLE_QUERIES = {"CN": CN_TITLE_QUERIES}
     worker.BOOTSTRAP_EMIT_DAYS = BOOTSTRAP_EMIT_DAYS
     worker.fetch_market = _capturing_fetch_market
     worker.run = _run_with_candidate_snapshot
