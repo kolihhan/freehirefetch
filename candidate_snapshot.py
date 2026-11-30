@@ -8,6 +8,8 @@ import re
 import tempfile
 from pathlib import Path
 
+from role_tags import tag_role
+
 AI_CANDIDATE_MIN_SCORE = 4
 AI_CANDIDATE_LIMIT_PER_MARKET = None
 AI_CANDIDATE_EXCERPT_CHARS = 600
@@ -86,6 +88,13 @@ def ai_relevance(job: dict) -> tuple[int, list[str]]:
             jd_hits += 1
             signals.append(f"jd:{name}")
     score += min(jd_hits, 6)
+    # The English score alone misses Chinese titles with incorrect API categories.
+    # Reuse the shared evidence classifier; do not turn title hints into JD proof.
+    if score < AI_CANDIDATE_MIN_SCORE and re.search(r"[\u3400-\u9fff]", title):
+        tags = tag_role(title, description, "THIRD_PARTY_TEXT")
+        if tags["role_family"] in {"AI_ENGINEERING", "AI_RESEARCH"}:
+            score = AI_CANDIDATE_MIN_SCORE
+            signals.append("multilingual:" + tags["role_family"].lower())
     return score, signals
 
 
