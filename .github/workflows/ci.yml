@@ -53,3 +53,39 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off latest code against checked-out production state
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/live-production-state-20261201'
+        run: |
+          python - <<'PY'
+          import json
+          import tempfile
+          import shutil
+          from pathlib import Path
+          from datetime import datetime,timezone,timedelta
+          import firehose_fetch as f
+          import freehire_fetch as w
+          from public_quality import collect,role_identity
+          f.configure_worker()
+          source=Path(".")
+          old=json.loads((source/"health.json").read_text())
+          with tempfile.TemporaryDirectory() as t:
+              root=Path(t)
+              for rel in ("state","feed"):
+                  shutil.copytree(source/rel,root/rel)
+              shutil.copy2(source/"health.json",root/"health.json")
+              now=datetime.now(timezone.utc)
+              # Run the current worker against an exact private temporary copy
+              # of the checked-out PUBLIC state. No publish or git mutation.
+              before,_,_,_=collect(root,now=now)
+              old_ids={role_identity(x) for x in before if x.get("source")=="freehire"}
+              health=w.run("delta",root,now=now)
+              after,_,rh,_=collect(root,now=now)
+              new_ids={role_identity(x) for x in after if x.get("source")=="freehire"}
+              snap=json.loads((root/"feed/candidates.json").read_text())
+              print("LIVE_STATE_AUDIT",json.dumps({"prior_success":old.get("last_success"),"mode":health["mode"],"requested_mode":health.get("requested_mode"),"mode_reason":health.get("mode_reason"),"gap_hours":health.get("previous_success_gap_hours"),"markets":health["markets"],"new":health["new"],"changed":health["changed"],"coverage":health.get("coverage_status"),"windows":health.get("scan_windows"),"candidate_count":snap.get("count"),"candidate_unassigned":snap.get("unassigned_count"),"before_freehire_exact_or_literal_ids":len(old_ids-{None}),"after_freehire_exact_or_literal_ids":len(new_ids-{None}),"new_projection_ids":len(new_ids-old_ids-{None}),"event_recovery":rh["freehire"].get("event_recovery"),"alignment":rh["freehire"].get("snapshot_alignment")},ensure_ascii=False))
+              assert rh["freehire"]["snapshot_alignment"]=="MATCHED"
+              assert len(health["scan_windows"])==15,health
+              assert health["coverage_status"]=="REPORTED_WINDOWS_COMPLETE",health["scan_windows"]
+              assert snap["generated_at"]==health["last_success"]
+          PY
