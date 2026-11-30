@@ -17,6 +17,7 @@ class BroadScopeTests(unittest.TestCase):
             "sre",
         )
         worker.MARKET_CATEGORY_SHARDS = {}
+        worker.MARKET_TITLE_QUERIES = {}
         worker.BOOTSTRAP_EMIT_DAYS = 7
 
     def test_firehose_enables_broad_early_career_engineering_categories(self):
@@ -62,12 +63,15 @@ class BroadScopeTests(unittest.TestCase):
         self.assertFalse(set(shards[0]) & set(shards[1]))
         calls = []
         def fake(params):
-            calls.append(params["category"])
-            data = [{"public_slug": "overlap"}, {"public_slug": "ai-only" if "ml_ai" in params["category"] else "swe-only"}]
+            calls.append(dict(params))
+            category = params.get("category", "")
+            slug = "title-only" if params.get("q") else "ai-only" if "ml_ai" in category else "swe-only"
+            data = [{"public_slug": "overlap"}, {"public_slug": slug}]
             return {"data": data, "meta": {"total": 2}}
         jobs = worker.fetch_market(fake, "CN", "full", max_rows=2, page_size=2)
-        self.assertEqual(len(calls), 2)
-        self.assertEqual({j["public_slug"] for j in jobs}, {"overlap", "ai-only", "swe-only"})
+        self.assertEqual(len(calls), 3)
+        self.assertNotIn("category", calls[2])
+        self.assertEqual({j["public_slug"] for j in jobs}, {"overlap", "ai-only", "swe-only", "title-only"})
 
     def test_firehose_bootstrap_surfaces_30_days_of_new_scope(self):
         firehose.configure_worker()
