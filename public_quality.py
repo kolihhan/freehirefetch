@@ -62,14 +62,19 @@ def role_identity(row):
     # Unknown sites may use query/fragment as identity. Do not strip them.
     return ("literal",url)
 
-def location_markets(value):
+def location_markets(value, source_url=""):
     text=clean_text(value)
     result=[]
     for market,pattern in (
       ("SG",r"\bSingapore\b|新加坡"),
-      ("MY",r"\b(?:Malaysia|Kuala Lumpur|Penang|Selangor|Johor|Cyberjaya|Putrajaya)\b|马来西亚|吉隆坡|槟城"),
-      ("CN",r"\b(?:China|Beijing|Shanghai|Shenzhen|Guangzhou|Hangzhou|Chengdu|Nanjing|Suzhou|Wuhan|Xi.an|Chongqing|Tianjin|Ningbo|Xiamen|Fuzhou|Hefei)\b|中国大陆|中国|北京|上海|深圳|广州|杭州|成都|南京|苏州|武汉|西安|重庆|天津|宁波|厦门|福州|合肥")):
+      ("MY",r"\b(?:Malaysia|Kuala Lumpur|Penang|Selangor|Johor|Cyberjaya|Putrajaya|Petaling Jaya|Kelantan|Malacca|Melaka|Sarawak|Kuching)\b|马来西亚|吉隆坡|槟城|八打灵再也|吉兰丹|马六甲|砂拉越|古晋"),
+      ("CN",r"\b(?:China|Beijing|Shanghai|Shenzhen|Guangzhou|Hangzhou|Chengdu|Nanjing|Suzhou|Wuhan|Xi.an|Chongqing|Tianjin|Ningbo|Xiamen|Fuzhou|Hefei|Wuxi|Jiangsu)\b|中国大陆|中国|北京|上海|深圳|广州|杭州|成都|南京|苏州|武汉|西安|重庆|天津|宁波|厦门|福州|合肥|无锡|江苏")):
         if re.search(pattern,text,re.I): result.append(market)
+    # JobStreet SG uses local administrative region labels without a country.
+    # Never infer location from a market query facet or an aggregator URL.
+    if not result and urlsplit(source_url).hostname == "sg.jobstreet.com":
+        if re.fullmatch(r"(?:[A-Za-z][A-Za-z .'\-]*,\s*)?(?:Central|West|East|North|North-East) Region(?: \(City Area\))?", text, re.I):
+            result.append("SG")
     return result
 
 def norm(value):
@@ -157,7 +162,8 @@ def build(rows,now,probes=()):
                 "key","job_id","event_seq","observed_at","discovery_freshness","source_run_status","jd_kind","jd_checked_at","jd_ref","retained_jd_ref","posted_at","salary","salary_summary","salary_components","experience","education","employment_type","recruit_label","apply_url","location","company","title","matched_markets","countries","work_mode","source_credit") if x.get(k) is not None})
         markets=sorted({m for x in items for m in [x.get("market"), *(x.get("matched_markets") or [])] if m in MARKETS})
         locations=sorted({clean_text(x.get("location")) for x in items if clean_text(x.get("location"))})
-        loc_markets=sorted({m for loc in locations for m in location_markets(loc)})
+        loc_markets=sorted({m for x in items for m in location_markets(x.get("location"),
+                           x.get("url") or x.get("source_url") or x.get("freehire_url") or "")})
         full=[x for x in items if x.get("jd_kind")=="full_jd" and x.get("jd_ref") and fresh(x.get("jd_checked_at"),now) and x.get("discovery_freshness")!="RETAINED_UNVERIFIED"]
         jd=max(full,key=lambda x:timestamp(x["jd_checked_at"])) if full and not conflict else None
         routes=[]

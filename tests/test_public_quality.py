@@ -9,6 +9,35 @@ NOW = datetime(2026,11,28,tzinfo=timezone.utc)
 
 class QualityTests(unittest.TestCase):
 
+    def test_explicit_local_place_names_recover_market_without_query_facets(self):
+        cases = [("Wuxi, Jiangsu, cn", ["CN"]), ("无锡", ["CN"]),
+                 ("Petaling Jaya, my", ["MY"]), ("Kota Bharu, Kelantan", ["MY"]),
+                 ("Kuching, Sarawak", ["MY"]), ("Malacca City, Malacca", ["MY"]),
+                 ("Hong Kong, Hong Kong, cn", []), ("Remote, Any Location, IN", []),
+                 ("", [])]
+        for i, (location, expected) in enumerate(cases):
+            with self.subTest(location=location):
+                jobs, _ = build([dict(source="freehire", market="SG",
+                    title="AI Engineer", company="Example", location=location,
+                    url=f"https://freehire.me/jobs/location-{i}")], NOW)
+                self.assertEqual(jobs[0]["location_markets"], expected)
+                self.assertEqual(jobs[0]["observed_markets"], ["SG"])
+
+    def test_sg_jobstreet_region_requires_matching_native_source(self):
+        cases = [("https://sg.jobstreet.com/job/123", "Queenstown, Central Region", ["SG"]),
+                 ("https://sg.jobstreet.com/job/124", "West Region", ["SG"]),
+                 ("https://sg.jobstreet.com/job/125", "Central Region (City Area)", ["SG"]),
+                 ("https://freehire.me/jobs/unknown-region", "Central Region", []),
+                 ("https://my.jobstreet.com/job/126", "Central Region", []),
+                 ("https://sg.jobstreet.com/job/127", "Limassol, Cyprus", []),
+                 ("https://sg.jobstreet.com/job/128", "Central Region, India", [])]
+        for url, location, expected in cases:
+            with self.subTest(url=url, location=location):
+                jobs, _ = build([dict(source="market-api", market="SG",
+                    title="AI Engineer", company="Example", location=location,
+                    url=url)], NOW)
+                self.assertEqual(jobs[0]["location_markets"], expected)
+
     def test_coldstart_recovery_survives_empty_delta_without_freshness_claim(self):
         old = dict(public_slug="old", source_url="https://freehire.me/jobs/old",
                    title="LLM Engineer", company="Example", location="Singapore",
