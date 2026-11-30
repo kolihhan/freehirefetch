@@ -35,6 +35,26 @@ class QualityTests(unittest.TestCase):
         self.assertFalse(jobs[0]["fresh_full_jd"])
         self.assertIsNone(jobs[0]["jd_ref"])
 
+    def test_provider_tags_never_override_first_party_or_conflicting_title(self):
+        from candidate_snapshot import build_candidate_snapshot
+        url="https://jobs.ashbyhq.com/example/12345678-1234-1234-1234-123456789abc"
+        snapshot=build_candidate_snapshot({"SG":[dict(public_slug="provider-ai",
+            title="AI Engineer",company_name="Example",url=url,
+            description="Overview. "*70+"Responsibilities: Develop LLM agents. Requirements: 3+ years of experience.")]},
+            generated_at="2026-11-28T00:00:00Z",mode="full")
+        provider=dict(snapshot["candidates"][0], source="freehire",
+                      excerpt=snapshot["candidates"][0]["description_excerpt"])
+        for title in ("AI Engineer","Software Engineer"):
+            with self.subTest(title=title):
+                official=dict(source="official-ats",title=title,company="Example",url=url,
+                              _tag_grade="FIRST_PARTY_FULL",_tag_text="Maintain ordinary APIs.")
+                jobs,_=build([provider,official],NOW)
+                self.assertEqual(len(jobs),1)
+                tags=jobs[0]["role_tags"]
+                self.assertEqual(tags["text_evidence_grade"],"FIRST_PARTY_FULL")
+                self.assertEqual(tags["experience_min_mentions"],[])
+                self.assertNotEqual(tags["ai_depth"],"AI_SYSTEM_DEVELOPMENT")
+
     def test_explicit_local_place_names_recover_market_without_query_facets(self):
         cases = [("Wuxi, Jiangsu, cn", ["CN"]), ("无锡", ["CN"]),
                  ("Petaling Jaya, my", ["MY"]), ("Kota Bharu, Kelantan", ["MY"]),
