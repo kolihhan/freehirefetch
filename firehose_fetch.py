@@ -131,14 +131,14 @@ def _read_object(path: Path) -> dict:
         return {}
 
 
-def _record_candidate_evidence(root: Path, events: list[dict], snapshot: dict, *, dirty: bool = False) -> None:
+def _record_candidate_evidence(root: Path, events: list[dict], snapshot: dict, *, dirty: bool = False, emitted_range: tuple[int, int] | None = None) -> None:
     """Retain the actual scored candidate rows on their existing event sequence."""
     by_seq: dict[int, list[dict]] = {}
     for row in [*snapshot.get("candidates", []), *snapshot.get("unassigned_candidates", [])]:
         seq = row.get("event_seq")
         if isinstance(seq, int) and not isinstance(seq, bool):
             by_seq.setdefault(seq, []).append(row)
-    if not by_seq and not dirty:
+    if not by_seq and not dirty and emitted_range is None:
         return
     missing = set(by_seq)
     for event in events:
@@ -146,6 +146,12 @@ def _record_candidate_evidence(root: Path, events: list[dict], snapshot: dict, *
         if seq in by_seq:
             event["candidate_rows"] = by_seq[seq]
             missing.discard(seq)
+        elif (emitted_range is not None and type(seq) is int
+              and emitted_range[0] <= seq <= emitted_range[1]
+              and event.get("kind") in {"NEW", "CHANGED"}):
+            # Empty means this emitted sequence has no row in the selected
+            # snapshot, not that its job is closed or personally ineligible.
+            event["candidate_rows"] = []
     if missing:
         raise ValueError("Candidate evidence references missing event sequences")
     worker._atomic_write_text(root / "feed" / "events.jsonl", worker._events_jsonl(events))
@@ -219,7 +225,11 @@ def _run_with_candidate_snapshot(
         mode=mode,
     )
     restored = _restore_previous_evidence(events, previous_snapshot, previous_success)
-    _record_candidate_evidence(root, events, snapshot, dirty=bool(restored))
+    emitted = int(health.get("new") or 0) + int(health.get("changed") or 0)
+    last_seq = int(health.get("last_seq") or 0)
+    emitted_range = (last_seq - emitted + 1, last_seq) if emitted else None
+    _record_candidate_evidence(root, events, snapshot, dirty=bool(restored),
+                               emitted_range=emitted_range)
     candidate_snapshot.write_candidate_snapshot(root, snapshot)
 
     if mode == "full":
