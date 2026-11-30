@@ -111,6 +111,31 @@ class FreeHireWorkerTests(unittest.TestCase):
         self.assertEqual(events[0]["visa_signal"], "none")
         self.assertEqual(events[0]["visa_evidence"], [])
 
+    def test_category_only_change_reopens_candidate_discovery(self):
+        from candidate_snapshot import build_candidate_snapshot
+        old = dict(public_slug="category-transition", title="Backend Engineer",
+                   company_name="Example", location="Singapore",
+                   url="https://freehire.me/api/v1/go/category-transition",
+                   description="Build LLM and RAG systems.", category="software_engineering")
+        new = dict(old, category="ai_engineering")
+        ts="2026-11-30T00:00:00Z"
+        self.assertEqual(build_candidate_snapshot({"SG":[old]},ts,"delta")["count"],0)
+        self.assertEqual(build_candidate_snapshot({"SG":[new]},ts,"delta")["count"],1)
+        _, seen = mod.classify_events([old], {}, ts, bootstrap=False)
+        events, next_seen = mod.classify_events([new], seen, "2026-11-30T01:00:00Z", bootstrap=False)
+        self.assertEqual([(e["identity"],e["kind"]) for e in events],[("category-transition","CHANGED")])
+        events, _ = mod.classify_events([new], next_seen, "2026-11-30T02:00:00Z", bootstrap=False)
+        self.assertEqual(events,[])
+
+    def test_legacy_seen_category_baseline_does_not_replay_unchanged_jobs(self):
+        job=dict(public_slug="legacy",title="AI Engineer",category="ai_engineering")
+        seen={"legacy":{"fingerprint":mod.content_fingerprint(job),"last_seen":"2026-11-29T00:00:00Z"}}
+        events, next_seen=mod.classify_events([job],seen,"2026-11-30T00:00:00Z",bootstrap=False)
+        self.assertEqual(events,[])
+        events, _=mod.classify_events([dict(job,category="ml_ai")],next_seen,
+                                     "2026-11-30T01:00:00Z",bootstrap=False)
+        self.assertEqual([e["kind"] for e in events],["CHANGED"])
+
     def test_same_identity_same_fingerprint_emits_nothing(self):
         job = {"public_slug": "abc", "title": "AI Engineer", "company_name": "Acme", "location": "Singapore"}
         seen = {"abc": {"fingerprint": mod.content_fingerprint(job), "last_seen": "2026-10-08T00:00:00Z"}}
