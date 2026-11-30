@@ -54,37 +54,36 @@ jobs:
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
 
-      - name: Isolated YubHub public API contract and market audit
+
+      - name: YubHub documented country facet control and market coverage
         if: github.event_name == 'pull_request' && github.head_ref == 'audit/yubhub-public-api-20261201'
         run: |
           python - <<'PY'
           import json
-          from urllib.parse import urlencode
           from urllib.request import Request, urlopen
-          def fetch(path, params):
-              url = "https://api.yubhub.co" + path + "?" + urlencode(params)
-              with urlopen(Request(url, headers={"User-Agent": "freehirefetch-source-audit/1.0", "Accept": "application/json"}), timeout=20) as response:
-                  return json.load(response)
-          def shape(obj, depth=0):
-              if depth >= 4: return type(obj).__name__
-              if isinstance(obj, dict): return {k: shape(v, depth+1) for k,v in obj.items()}
-              if isinstance(obj,list): return {"length": len(obj), "item": shape(obj[0],depth+1) if obj else None}
-              return obj if isinstance(obj,(int,bool)) else type(obj).__name__
-          def lists(obj, path=""):
-              if isinstance(obj, dict):
-                  for k,v in obj.items(): yield from lists(v,path+"/"+k)
-              elif isinstance(obj,list):
-                  if obj and isinstance(obj[0],dict) and any("title" in k.lower() for k in obj[0]): yield path,obj
-          for country in ("SG","Singapore","CN","China"):
-              for q in ("AI Engineer","Research Engineer"):
-                  try:
-                      payload = fetch("/search",{"q":q,"country":country,"page":1,"perPage":20})
-                      found = list(lists(payload))
-                      examples = []
-                      for path,rows in found:
-                          for row in rows[:3]:
-                              examples.append({k:str(v)[:200] for k,v in row.items() if any(w in k.lower() for w in ("title","location","country","city","company","apply","url","id","date","seen")) and not isinstance(v,(dict,list))})
-                      print("YUBHUB_SCHEMA",json.dumps({"country":country,"query":q,"shape":shape(payload),"job_lists":[[p,len(a)] for p,a in found],"examples":examples},ensure_ascii=False))
-                  except Exception as e:
-                      print("YUBHUB_ERROR",country,q,type(e).__name__,str(e)[:180])
+          from urllib.parse import urlencode
+          def fetch(host,path,params={}):
+              url = host + path + ("?" + urlencode(params) if params else "")
+              with urlopen(Request(url, headers={"User-Agent":"freehirefetch-source-audit/1.0","Accept":"application/json"}),timeout=20) as res:
+                  return json.load(res)
+          api="https://api.yubhub.co"
+          def show(label,obj):
+              if isinstance(obj,dict):
+                  d=obj.get("data",obj)
+              else: d=obj
+              if isinstance(d,dict):
+                  rows=d.get("jobs",d.get("values",d.get("facets",d.get("items",[]))))
+                  print(label,json.dumps({"keys":list(d),"meta":{k:v for k,v in d.items() if isinstance(v,(int,str)) or k=="filters"},"rows_count":len(rows) if isinstance(rows,list) else None,"rows":rows[:3] if isinstance(rows,list) else [],"countries":d.get("facets",{}).get("countries") if isinstance(d.get("facets"),dict) else None},ensure_ascii=False,default=str)[:8500])
+              elif isinstance(d,list):
+                  print(label,json.dumps({"count":len(d),"rows":d[:30]},ensure_ascii=False)[:8500])
+              else: print(label,type(d).__name__)
+          def run(label,host,path,params={}):
+              try: show(label,fetch(host,path,params))
+              except Exception as e: print(label,type(e).__name__,str(e)[:180])
+          run("FACET_COUNTRY",api,"/stats/facets/country")
+          run("CONTROL_GB",api,"/search",{"q":"engineer","country":"GB","perPage":5})
+          for country in ("SG","CN","sg","cn"):
+              run("BY_FACET_"+country,api,"/stats/by-facet/country/"+country,{"page":1,"perPage":5})
+          for slug in ("singapore","china"):
+              run("FEED_"+slug,"https://feeds.yubhub.co","/facet/country/"+slug+".json")
           PY
