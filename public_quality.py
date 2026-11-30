@@ -284,7 +284,8 @@ def collect(root, now=None):
         if d.get("market")!=market: continue
         observed=timestamp(d.get("observed_at"))
         checked=timestamp(report.get("observed_at"))
-        current=observed is not None and checked is not None and observed==checked and bool(report.get("pages"))
+        current=(observed is not None and checked is not None and observed==checked
+                 and bool(report.get("pages")) and fresh(d.get("observed_at"),now))
         freshness="OBSERVED_THIS_RUN" if current else "RETAINED_UNVERIFIED"
         for x in d.get("items",[]):
             if not isinstance(x,dict) or x.get("market")!=market: continue
