@@ -53,3 +53,42 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off retained event gap audit against actual public state
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/clean-delta-gap-20261201'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          from public_quality import timestamp, role_identity, collect
+          from candidate_snapshot import ai_relevance, AI_CANDIDATE_MIN_SCORE
+          from role_tags import tag_role
+          root=Path(".")
+          def read(p): return json.loads((root/p).read_text())
+          delta=read("feed/candidates.json")
+          cold=read("feed/coldstart.json")
+          cutoff=timestamp(cold["generated_at"])
+          end=timestamp(delta["generated_at"])
+          assert cutoff and end and cutoff<=end
+          rows,_,_,_=collect(root)
+          current_slugs={str(x.get("public_slug")).lower() for x in rows if x.get("public_slug")}
+          current_keys={k for x in rows if (k:=role_identity(x))}
+          latest={}
+          for line in (root/"feed/events.jsonl").open():
+              e=json.loads(line)
+              seen=timestamp(e.get("detected_at"))
+              if seen and cutoff<seen<=end and e.get("kind") in {"NEW","CHANGED"} and e.get("identity"):
+                  key=e["identity"]
+                  if key not in latest or e["seq"]>latest[key]["seq"]: latest[key]=e
+          missing=[]
+          for e in latest.values():
+              slug=str(e.get("public_slug") or "").lower()
+              if (slug and slug in current_slugs) or role_identity(e) in current_keys: continue
+              if not role_identity(e) or not e.get("title"): continue
+              score,_=ai_relevance(e)
+              tags=tag_role(e["title"],"","TITLE_ONLY",e)
+              if score>=AI_CANDIDATE_MIN_SCORE or tags["role_family"] in {"AI_ENGINEERING","AI_RESEARCH"}:
+                  missing.append(e)
+          print("DELTA_GAP_AUDIT",json.dumps({"coldstart":cold["generated_at"],"latest_delta":delta["generated_at"],"latest_delta_count":delta["count"],"coldstart_count":cold["count"],"intervening_event_ids":len(latest),"absent_ai_title_or_category_signals":len(missing),"markets":dict(Counter(str(e.get("market")) for e in missing)),"examples":[{k:e.get(k) for k in ("seq","detected_at","title","company","public_slug","market")} for e in sorted(missing,key=lambda x:x["seq"],reverse=True)[:12]]},ensure_ascii=False))
+          PY
