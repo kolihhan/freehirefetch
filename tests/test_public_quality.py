@@ -135,6 +135,32 @@ class QualityTests(unittest.TestCase):
             self.assertEqual(obs["source_credit"], "Powered by Dev Global Jobs")
             self.assertEqual(health["devglobal"]["SG"]["pages"], 0)
 
+    def test_devglobal_aligned_snapshot_requires_recent_observation(self):
+        for observed, expected in (
+            ("2026-11-27T23:00:00+00:00", "OBSERVED_THIS_RUN"),
+            ("2026-11-27T00:00:00+00:00", "OBSERVED_THIS_RUN"),
+            ("2026-11-26T23:59:59+00:00", "RETAINED_UNVERIFIED"),
+            ("2026-11-28T01:00:00+00:00", "RETAINED_UNVERIFIED"),
+        ):
+            with self.subTest(observed=observed), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                base = root / "feed/devglobal"
+                base.mkdir(parents=True)
+                item = dict(market="SG", source_id="123",
+                            url="https://devglobaljobs.com/jobs/detail/123",
+                            title="AI Engineer", company="Example", location="Singapore")
+                (base / "devglobal-sg-candidates.json").write_text(json.dumps(
+                    dict(market="SG", observed_at=observed, items=[item])))
+                (base / "health.json").write_text(json.dumps(
+                    dict(SG=dict(coverage="BOUNDED_SOURCE_END", pages=2,
+                                 observed_at=observed))))
+                rows, _, _, probes = collect(root, now=NOW)
+                jobs, _ = build(rows, NOW, probes)
+                self.assertEqual(len(jobs), 1)
+                self.assertEqual(jobs[0]["observations"][0]["discovery_freshness"], expected)
+                self.assertFalse(jobs[0]["fresh_full_jd"])
+                self.assertEqual(jobs[0]["application_evidence"], [])
+
     def test_exact_query_identity_and_aliases(self):
         base="https://zhaopin.meituan.com/web/position/detail?jobUnionId="
         rows=[dict(source="ats",market="CN",url=base+i,title="AI Engineer",company="Meituan")
