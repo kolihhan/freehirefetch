@@ -184,14 +184,23 @@ def build(rows,now,probes=()):
         # Choose one attributable text observation; never blend conflicting titles.
         # Full/retained first-party text beats unverified API and excerpts.
         tag_rows=[x for x in items if norm(x.get("title"))==norm(primary.get("title"))]
+        def provider_tags(row):
+            tags=row.get("provider_role_tags")
+            if (row.get("source")=="freehire" and isinstance(tags,dict)
+                    and tags.get("text_evidence_grade")=="THIRD_PARTY_TEXT"):
+                return tags
+            return None
         tag_source=max(tag_rows,key=lambda x:(
-            {"FIRST_PARTY_FULL":4,"FIRST_PARTY_RETAINED":3,"FIRST_PARTY_PARTIAL":2,"THIRD_PARTY_TEXT":1,"EXCERPT":0}.get(x.get("_tag_grade"),-1),
+            {"FIRST_PARTY_FULL":4,"FIRST_PARTY_RETAINED":3,"FIRST_PARTY_PARTIAL":2,"THIRD_PARTY_TEXT":1,"EXCERPT":0}.get(
+                x.get("_tag_grade") or ("THIRD_PARTY_TEXT" if provider_tags(x) else None),-1),
             len(str(x.get("_tag_text") or ""))))
         tag_text=clean_text(tag_source.get("_tag_text") or tag_source.get("excerpt"))
         grade=tag_source.get("_tag_grade") or ("EXCERPT" if tag_text else "TITLE_ONLY")
-        if grade in {"FIRST_PARTY_FULL","FIRST_PARTY_RETAINED","THIRD_PARTY_TEXT"} and len(tag_text)>=500:
+        saved_tags=provider_tags(tag_source)
+        # Compact evidence is not a full body for similarity or JD verification.
+        if not saved_tags and grade in {"FIRST_PARTY_FULL","FIRST_PARTY_RETAINED","THIRD_PARTY_TEXT"} and len(tag_text)>=500:
             bodies[job["id"]]=tag_text
-        job["role_tags"]=tag_role(job["title"],tag_text,grade,tag_source)
+        job["role_tags"]=dict(saved_tags) if saved_tags else tag_role(job["title"],tag_text,grade,tag_source)
         job["role_tags"]["source_file"]=(tag_source.get("retained_jd_ref") or {}).get("path") or tag_source.get("source_file")
         job["role_tags"]["retained_jd_ref"]=tag_source.get("retained_jd_ref")
         job["role_tags"]["source"]=tag_source.get("source")

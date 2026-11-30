@@ -160,6 +160,12 @@ def _candidate(job: dict, market: str, score: int, signals: list[str]) -> dict:
         "ai_score": score,
         "ai_signals": signals,
         "description_excerpt": description[:AI_CANDIDATE_EXCERPT_CHARS],
+        # Extract bounded evidence before the public excerpt loses the JD tail.
+        # Provider text may itself be incomplete; never label it first-party.
+        "provider_role_tags": tag_role(job.get("title"), description,
+                                       "THIRD_PARTY_TEXT",
+                                       {"employment_type": _employment_type(job)})
+        if len(description) > AI_CANDIDATE_EXCERPT_CHARS else None,
     }
 
 
