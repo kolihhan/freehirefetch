@@ -151,10 +151,15 @@ def _fetch_category_window(
     max_rows: int,
     page_size: int,
     query: str | None = None,
+    coverage: list[dict] | None = None,
 ) -> list[dict]:
+    cap = max(0, min(max_rows, API_MAX_ROWS))
     jobs: list[dict] = []
-    for offset in page_offsets(max_rows=max_rows, page_size=page_size):
-        payload = fetch_json(build_params(country, mode, offset, page_size,
+    totals: list[int] = []
+    identities: set[str] = set()
+    for offset in page_offsets(max_rows=cap, page_size=page_size):
+        limit = min(page_size, cap - offset)
+        payload = fetch_json(build_params(country, mode, offset, limit,
                                           categories=categories, query=query))
         if not isinstance(payload, dict):
             raise RuntimeError("FreeHire returned malformed payload")
@@ -165,12 +170,39 @@ def _fetch_category_window(
         ignored = meta.get("ignored_params") or []
         if ignored:
             raise RuntimeError(f"FreeHire ignored requested params: {', '.join(map(str, ignored))}")
-        clean_page = [item for item in data if isinstance(item, dict)]
-        jobs.extend(clean_page)
-        total = int(meta.get("total", len(jobs)))
-        if not data or len(jobs) >= total or len(jobs) >= max_rows:
+        if not isinstance(meta.get("total"), int) or isinstance(meta["total"], bool) or meta["total"] < 0:
+            raise RuntimeError("FreeHire response missing or invalid total")
+        total = meta["total"]
+        if len(data) > limit or any(not isinstance(item, dict) for item in data):
+            raise RuntimeError("FreeHire returned invalid page rows")
+        if len(data) < limit and offset + len(data) < total:
+            raise RuntimeError(f"FreeHire short nonterminal page: {country} offset={offset}, rows={len(data)}, total={total}")
+        totals.append(total)
+        jobs.extend(data)
+        identities.update(job_identity(job) for job in data)
+        if offset + len(data) >= total or len(jobs) >= cap:
             break
-    return jobs[:max_rows]
+
+    duplicate_rows = len(jobs) - len(identities)
+    if not totals:
+        status = "NOT_SCANNED"
+    elif duplicate_rows or len(set(totals)) > 1 or len(jobs) > totals[-1]:
+        status = "UNSTABLE"
+    elif len(jobs) < totals[-1]:
+        status = "CAPPED"
+    else:
+        status = "REPORTED_WINDOW_COMPLETE"
+    if coverage is not None:
+        coverage.append({
+            "country": country, "query": query,
+            "categories": list(categories) if not query else [],
+            "pages": len(totals), "row_cap": cap,
+            "reported_total_first": totals[0] if totals else None,
+            "reported_total_last": totals[-1] if totals else None,
+            "rows": len(jobs), "unique_rows": len(identities),
+            "duplicate_rows": duplicate_rows, "status": status,
+        })
+    return jobs
 
 
 def fetch_market(
@@ -179,6 +211,7 @@ def fetch_market(
     mode: str,
     max_rows: int = API_MAX_ROWS,
     page_size: int = API_MAX_PAGE_SIZE,
+    coverage: list[dict] | None = None,
 ) -> list[dict]:
     country = country.upper()
     shards = MARKET_CATEGORY_SHARDS.get(country)
@@ -191,6 +224,7 @@ def fetch_market(
             DEFAULT_CATEGORIES,
             max_rows,
             page_size,
+            coverage=coverage,
         )
 
     jobs: list[dict] = []
@@ -206,6 +240,7 @@ def fetch_market(
             max_rows,
             page_size,
             query=query,
+            coverage=coverage,
         )
         for job in shard_jobs:
             identity = job_identity(job)
@@ -483,10 +518,10 @@ def run(
     previous_seen, previous_events, previous_health = load_public_state(root)
     previous_events = [_compact_event(event) for event in previous_events]
 
+    scan_windows: list[dict] = []
     market_jobs = {
-        "SG": fetch_market(fetch_json, "SG", mode),
-        "CN": fetch_market(fetch_json, "CN", mode),
-        "MY": fetch_market(fetch_json, "MY", mode),
+        market: fetch_market(fetch_json, market, mode, coverage=scan_windows)
+        for market in ("SG", "CN", "MY")
     }
 
     next_seen = {key: dict(value) for key, value in previous_seen.items()}
@@ -527,6 +562,10 @@ def run(
         "last_success": now_iso,
         "mode": mode,
         "markets": market_stats,
+        "scan_windows": scan_windows,
+        "coverage_status": ("REPORTED_WINDOWS_COMPLETE" if scan_windows and all(
+            w["status"] == "REPORTED_WINDOW_COMPLETE" for w in scan_windows
+        ) else "PARTIAL_OR_UNSTABLE"),
         "new": new_count,
         "changed": changed_count,
         "first_seq": first_seq,
