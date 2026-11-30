@@ -44,7 +44,10 @@ CN_CATEGORY_SHARDS = (
     SG_CATEGORY_SHARDS[1],
     tuple(c for c in BROAD_CATEGORIES if c not in SG_CATEGORY_SHARDS[1]),
 )
-SG_TITLE_QUERIES = ('title:"research engineer" OR title:"research assistant" OR title:"applied scientist" OR title:"research associate" OR title:"research scientist"',)
+SG_TITLE_QUERIES = (
+    'title:"research engineer" OR title:"research assistant" OR title:"applied scientist" OR title:"research associate" OR title:"research scientist"',
+    'title:"LLM engineer" OR title:"AI engineer" OR title:"agent engineer" OR title:"NLP engineer"',
+)
 CN_TITLE_QUERIES = ("title:大模型 OR title:智能体 OR title:自然语言处理",)
 BOOTSTRAP_EMIT_DAYS = 30
 
