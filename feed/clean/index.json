@@ -122,7 +122,7 @@
     }
   },
   "version": 1,
-  "generated_at": "2026-11-30T17:28:44.022201+00:00",
+  "generated_at": "2026-11-30T17:37:36.121436+00:00",
   "file_reads": {
     "feed/ats/health.json": "FILE_READ",
     "feed/market-api/health.json": "FILE_READ",
@@ -133,6 +133,7 @@
     "feed/candidates.json": "FILE_READ",
     "health.json": "FILE_READ",
     "feed/coldstart.json": "FILE_READ",
+    "feed/events.jsonl": "SCANNED_RETAINED_LOG",
     "feed/ats/jd/index.json": "FILE_READ",
     "feed/ats/markets/CN.json": "FILE_READ",
     "feed/ats/jd/CN-000.json": "FILE_READ",
@@ -690,7 +691,14 @@
       "candidate_generated_at": "2026-11-30T15:40:35.799114Z",
       "snapshot_alignment": "MATCHED",
       "ingestion_recency": "RECENT",
-      "recency_threshold_hours": 3
+      "recency_threshold_hours": 3,
+      "event_recovery": {
+        "status": "SCANNED_RETAINED_LOG",
+        "events_without_evidence": 26,
+        "recovered_rows": 0,
+        "invalid_evidence_rows": 0,
+        "latest_event_identities": 501
+      }
     }
   },
   "parts": [
@@ -2037,8 +2045,8 @@
   ],
   "snapshot_id": "24c6de27d0fba34d962a7dd69a4117d365c52946309ba86e53cb50e521fb8f5f",
   "consumption": "Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
-  "projection_seconds": 5.228,
-  "scope": "latest firehose delta + retained coldstart recovery + available source snapshots; not a lossless journal, location signals not work authorization, JD references not live routes",
+  "projection_seconds": 5.405,
+  "scope": "latest firehose delta + retained scored event recovery + coldstart recovery + available source snapshots; legacy event evidence may be absent, location signals not work authorization, JD references not live routes",
   "review_index": {
     "version": 1,
     "snapshot_id": "24c6de27d0fba34d962a7dd69a4117d365c52946309ba86e53cb50e521fb8f5f",
