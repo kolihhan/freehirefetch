@@ -8,6 +8,7 @@ class PolicyRegressionTests(unittest.TestCase):
     def tearDown(self):
         if hasattr(worker, "MARKET_CATEGORY_SHARDS"):
             worker.MARKET_CATEGORY_SHARDS = {}
+        worker.MARKET_TITLE_QUERIES = {}
         worker.DEFAULT_CATEGORIES = (
             "backend",
             "fullstack",
@@ -62,6 +63,7 @@ class PolicyRegressionTests(unittest.TestCase):
                 ("qa",),
             )
         }
+        worker.MARKET_TITLE_QUERIES = {}
         calls = []
 
         def fake_fetch(params):

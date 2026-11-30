@@ -1,0 +1,41 @@
+"""Regression coverage for category-independent SG research discovery."""
+import unittest
+from unittest.mock import patch
+
+import candidate_snapshot as snapshot
+import firehose_fetch as firehose
+import freehire_fetch as worker
+
+
+class SGResearchRecoveryTests(unittest.TestCase):
+    def test_production_title_window(self):
+        self.assertIn('title:"research assistant"', firehose.SG_TITLE_QUERIES[0])
+
+    def test_research_recovery_preserves_existing_results(self):
+        query = firehose.SG_TITLE_QUERIES[0]
+        shared = {"public_slug": "shared", "title": "AI Engineer"}
+        ai = {"public_slug": "ai-research", "title": "Research Assistant",
+              "description": "Develop and evaluate LLMs and RAG systems.",
+              "category": "other"}
+        lab = {"public_slug": "lab", "title": "Research Assistant",
+               "description": "Perform chemical synthesis and laboratory assays."}
+        calls = []
+        def fetch(params):
+            calls.append(params)
+            rows = [shared, ai, lab] if params.get("q") else [shared]
+            return {"data": rows, "meta": {"total": len(rows)}}
+
+        with patch.dict(worker.MARKET_CATEGORY_SHARDS, {"SG": (("ml_ai",),)}, clear=True), \
+             patch.dict(worker.MARKET_TITLE_QUERIES, {"SG": (query,)}, clear=True):
+            rows = worker.fetch_market(fetch, "SG", "delta")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(calls), 2)
+        self.assertNotIn("category", calls[1])
+        self.assertEqual(calls[1]["open_within_days"], worker.DELTA_OPEN_WITHIN_DAYS)
+        feed = snapshot.build_candidate_snapshot({"SG": rows}, "2026-12-01", "delta")
+        self.assertEqual({j["public_slug"] for j in feed["candidates"]},
+                         {"shared", "ai-research"})
+
+
+if __name__ == "__main__":
+    unittest.main()
