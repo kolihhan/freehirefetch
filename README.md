@@ -32,12 +32,14 @@ Each SG/MY shard may scan up to FreeHire's 10,000-row window. Results are unione
 
 FreeHire's public search window is capped at 10,000 rows **per query window**, 100 rows per request. Sharding improves Singapore and Malaysia coverage but still does not imply exhaustive market coverage.
 
-## Public ATS discovery (browserless)
+## Legacy public ATS discovery (manual recovery only)
+
+Routine collection uses maintained aggregators. PR [#59](https://github.com/kolihhan/freehirefetch/pull/59) disabled automatic ATS, browser-liveness and CN-native workflows; their retained public snapshots are historical/unverified until explicitly checked.
 
 Separate from FreeHire, `ats_discovery.py` scans a **configured set of first-party employer ATS boards**, using public HTTP JSON endpoints only: **Ashby, Greenhouse, Lever, SmartRecruiters, and Workday CXS**. No Playwright, browser cookies, login, API key or candidate data.
 
 - Config: `ats_boards.json` (SG/MY/CN official career-board owners).
-- GitHub Actions: `.github/workflows/ats-discovery.yml` (every four hours and on relevant code/config pushes).
+- GitHub Actions: `.github/workflows/ats-discovery.yml` (explicit manual dispatch only).
 - Live public machine artifacts: `feed/ats/current.json` (snapshot), `feed/ats/changes.json` (ephemeral latest-run delta), `feed/ats/health.json` (per-board complete/error status).
 - **Always consume `current.json` for review recovery.** `changes.json` is overwritten and is not a lossless downstream event journal.
 - Ashby roles without API `jobs[].id` are recovered using the exact employer-owned role UUID in `jobUrl`; public `isListed=false` records remain `DIRECT_LINK_ONLY` and are **not** assumed to be application-ready. Public salary summary/components, employment type and direct `applyUrl` are preserved in the source feed when supplied by the employer. These are evidence, not salary/visa/permanence or prior-application verdicts.
@@ -47,14 +49,14 @@ Separate from FreeHire, `ats_discovery.py` scans a **configured set of first-par
 
 Offline tests: `python -m unittest -v test_ats_discovery`. New boards should use verified official board URLs and have their source/geography and paging checked. In particular, a board with many irrelevant AI-branded but generic roles is *not* high eligible-role yield.
 
-## Public batch ownership (2026-11-10)
+## Public batch ownership (legacy paths, manual recovery)
 
 All **public, profile-agnostic source batches** run here, not in `job-resources`.
 
 - `ats_discovery.py` pulls employer-controlled ATS boards and publishes `feed/ats/markets/{SG,MY,CN}.json` for exact IDs. Full employer-published JDs stay in `feed/ats/jd/{market}-{shard}.json`; `feed/ats/jd/index.json` **v2** maps exact canonical job URL and title to its shard and last successful source check time.
 - `market_api_collect.py` uses the public FreeHire/AI Dev Jobs APIs to produce `feed/market-api/{SG,MY,CN}.json`, `health.json` and `platform-coverage.md`. API aliases are not native-board scans. When an entire market's API sources fail, keep the last usable public snapshot and report the outage explicitly.
-- The scheduled `.github/workflows/ats-discovery.yml` owns both public collection paths. Source identity, JD text, freshness, provider failures and generic technical title signals are public **evidence**, never applicant fit, eligibility, Gmail dedupe, APPLY/CHECK or permission to contact an employer.
-- CN native public sources: `.github/workflows/cn-native-discovery.yml` runs bounded rotating Liepin public JSON queries and three official-company discovery queries through pinned `@ha7ch/job-pro@1.2.1`. It publishes `feed/cn-native/liepin-raw.json`, `jobpro-{ai,backend,swe}.json` and `health.json`. This is **not** exhaustive China/BOSS/牛客 market coverage, and the 164 sampled Liepin jobs in the first verified run are not qualified applications. Public run: https://github.com/kolihhan/freehirefetch/actions/runs/42822277162.
+- The manual-only `.github/workflows/ats-discovery.yml` owns both legacy public collection paths. Source identity, JD text, freshness, provider failures and generic technical title signals are public **evidence**, never applicant fit, eligibility, Gmail dedupe, APPLY/CHECK or permission to contact an employer.
+- CN native public sources: `.github/workflows/cn-native-discovery.yml` may run on explicit dispatch only, using bounded rotating Liepin public JSON queries and three official-company discovery queries through pinned `@ha7ch/job-pro@1.2.1`. It publishes `feed/cn-native/liepin-raw.json`, `jobpro-{ai,backend,swe}.json` and `health.json`. This is **not** exhaustive China/BOSS/牛客 market coverage, and the 164 sampled Liepin jobs in the first verified run are not qualified applications. Public run: https://github.com/kolihhan/freehirefetch/actions/runs/42822277162.
 - `kolihhan/job-resources` consumes these **already-published** artifacts. It does not repeat ATS/API batch collection; the user's private matching rules, lifecycle, evidence decisions, application and all outbound communication belong exclusively there. A full JD here is never proof an application is already submitted.
 
 ## Candidate feeds
@@ -69,7 +71,7 @@ The snapshot contains only AI/ML/research jobs that emitted a `NEW` or `CHANGED`
 
 Every `full` scan also writes `feed/coldstart.json`. Unlike the incremental feed, it is built from **all current jobs captured by the full API scan**, including unchanged jobs. It exists so downstream private consumers can perform a one-time/history-aware cold start without asking an LLM to replay the compact event log one sequence at a time.
 
-The cold-start feed deliberately does **not** contain personal application history and does not decide whether a candidate has already been reviewed. That private dedupe belongs downstream. `feed/events.jsonl` remains the audit/recovery event log; it is not the preferred normal review queue. Newly emitted candidate events retain the original compact scored `candidate_rows` (including the existing bounded excerpt). Clean Feed recovers evidence-backed intervening candidates since the last coldstart, dedupes by existing source identity, and gives the latest delta precedence. Recovered observations are retained/unverified, not fresh openings. Legacy events without this evidence are not rescored or backfilled; `source_run_health.freehire.event_recovery` exposes retained-log diagnostics. Retention remains 30 days; no new queue or scheduler.
+The cold-start feed deliberately does **not** contain personal application history and does not decide whether a candidate has already been reviewed. That private dedupe belongs downstream. `feed/events.jsonl` remains the audit/recovery event log; it is not the preferred normal review queue. Newly emitted candidate events retain the original compact scored `candidate_rows` (including the existing bounded excerpt). Clean Feed recovers evidence-backed intervening candidates since the last coldstart, dedupes by existing source identity, and gives the latest delta precedence. Recovered observations are retained/unverified, not fresh openings. Legacy events without this evidence are not rescored or inferred. The preceding aligned candidate snapshot may restore its exact retained event evidence on the first upgraded ingestion (#78). New evaluated events with no selected candidate row explicitly record an empty array (#79), which is not proof of closure or ineligibility; `source_run_health.freehire.event_recovery` exposes retained-log diagnostics. Retention remains 30 days; no new queue or scheduler.
 
 Material AI relevance in both candidate feeds is scored from title, FreeHire category and public JD text. Strong AI titles can pass directly; generic SWE/backend/full-stack titles only pass when the JD contains several concrete AI signals such as LLMs, agents, RAG, retrieval, model training or evaluation. A single casual AI mention is intentionally not enough.
 
@@ -80,6 +82,22 @@ The candidate feeds are **not capped per market**. SG contract/fixed-term ordina
 `feed/clean/index.json` exposes this evidence under `source_run_health.freehire`, including the ingestion timestamp, candidate snapshot alignment and per-window statistics. A matched ingestion at most three hours old is recent; missing/legacy health stays unknown, and mismatched or stale candidate snapshots never claim a current observation. Recent partial windows remain explicitly partial. This is discovery evidence, not vacancy liveness or applicant eligibility.
 
 `health.json` records `scan_windows` with page counts, provider totals, unique and duplicate rows, and coverage status. `REPORTED_WINDOW_COMPLETE` means the observed rows reconcile with the provider-reported total, not that the whole market is covered. `CAPPED`, `UNSTABLE`, and `NOT_SCANNED` are explicitly partial; short nonterminal pages, malformed rows, and missing totals fail the run before replacing existing public state. The existing window caps and schedule are unchanged.
+
+## Maintained external source decisions (2026-12-01 MYT)
+
+Bounded read-only audits, not exhaustive market or applicant eligibility checks. Do not restart legacy scheduled crawlers or promote raw reported counts to usable vacancies.
+
+| Source | Verified decision | Evidence |
+| --- | --- | --- |
+| FreeHire | Active ingestion; 15 live windows complete in controlled delta. | [#77](https://github.com/kolihhan/freehirefetch/pull/77), [#78](https://github.com/kolihhan/freehirefetch/pull/78) |
+| Jobs Every Hour | Supplemental lookup only: no search pagination, 8/10 recognized exact ATS identities already present in the 12-detail sample. | [#73](https://github.com/kolihhan/freehirefetch/pull/73) |
+| Xiaozhaobao | No bulk ingestion: jobs endpoint 429 in probe, original source URL withheld, redistribution restrictions. | [#73](https://github.com/kolihhan/freehirefetch/pull/73) |
+| YubHub | Not selected: no verified SG/CN/MY country catalogue coverage. | [#63](https://github.com/kolihhan/freehirefetch/pull/63) |
+| StartupJobs Singapore | Low-priority supplemental lookup: 261 reported SG listings, nine posted in seven days, four sampled details expose only provider redirect routes. | [#74](https://github.com/kolihhan/freehirefetch/pull/74) |
+| Finder Jobs | UNVERIFIED_TIMEOUT at MCP initialization; do not report zero jobs. | [#75](https://github.com/kolihhan/freehirefetch/pull/75) |
+| Job Seek | Supplemental lookup only: no pagination; 10 details returned provider URLs rather than exact employer ATS IDs; CC BY-NC data restrictions. | [#76](https://github.com/kolihhan/freehirefetch/pull/76) |
+
+Future source adoption requires verified target-country coverage, usable identifiers and employer routes, freshness, compliant reuse, and incremental value after exact-source deduplication. Keep applicant matching and all applications outside this repository.
 
 ## Automation
 
