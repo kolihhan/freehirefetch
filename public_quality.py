@@ -486,7 +486,7 @@ REVIEW_COLUMNS = ("id","fingerprint","detail_path","company","title","url","loca
                   "location_markets","observed_markets","identity_quality","identity_conflict",
                   "role_family","ai_depth","text_evidence_grade","seniority","degree",
                   "experience_min_mentions","employment","work_location_or_authorization_restriction",
-                  "fresh_full_jd","source_states","route_statuses","evidence_quotes")
+                  "fresh_full_jd","source_states","route_statuses","evidence_quotes","provider_identities")
 
 def write_review_index(jobs, base, snapshot_id):
     """Compact routing index, not an eligibility or liveness verdict.
@@ -510,7 +510,12 @@ def write_review_index(jobs, base, snapshot_id):
                        for o in job["observations"]}),
                [[e["source"],e["status"],e["fresh"]] for e in job["application_evidence"]],
                [[e["field"],e["quote"][:120]] for e in tags.get("evidence", [])
-                if e["field"] in {"ai_depth","role_family"}][:3]]
+                if e["field"] in {"ai_depth","role_family"}][:3],
+               sorted({(o["provider_source"], o["external_id"])
+                       for o in job["observations"]
+                       if o.get("source")=="freehire"
+                       and isinstance(o.get("provider_source"),str) and o["provider_source"].strip()
+                       and isinstance(o.get("external_id"),str) and o["external_id"].strip()})]
         for market in markets:
             if market in MARKETS: buckets[market].append(row)
         if not locations: buckets["UNRESOLVED"].append(row)
