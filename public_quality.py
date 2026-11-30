@@ -208,7 +208,7 @@ def recover_freehire_events(root, after, through):
     """Recover original scored evidence, never re-score legacy compact events."""
     rel="feed/events.jsonl"
     audit={"status":"NOT_SCANNED","events_without_evidence":0,
-           "recovered_rows":0,"invalid_evidence_rows":0}
+           "recovered_rows":0,"invalid_evidence_rows":0,"events_with_empty_evidence":0}
     if through is None or (after is not None and after>=through):
         return [],audit
     latest={}
@@ -241,6 +241,8 @@ def recover_freehire_events(root, after, through):
         if not isinstance(evidence,list):
             audit["events_without_evidence"]+=1
             continue
+        if not evidence:
+            audit["events_with_empty_evidence"]+=1
         for row in evidence:
             if (not isinstance(row,dict) or row.get("event_seq")!=event["seq"] or
                 (event.get("public_slug") and row.get("public_slug")!=event["public_slug"]) or
