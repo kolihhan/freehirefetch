@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from public_quality import collect
+from unittest.mock import patch
+import freehire_fetch as worker
 import firehose_fetch as firehose
 
 START="2026-12-01T00:00:00Z"
@@ -64,6 +66,31 @@ class RecoveryTests(unittest.TestCase):
             rows,_,h,_=self.fixture(Path(tmp),[e])
             self.assertFalse(rows)
             self.assertEqual(h["freehire"]["event_recovery"]["events_without_evidence"],1)
+
+    def test_two_real_ingestion_calls_preserve_first_candidate(self):
+        with TemporaryDirectory() as tmp, patch.multiple(
+                worker, fetch_market=worker.fetch_market, run=worker.run,
+                DEFAULT_CATEGORIES=worker.DEFAULT_CATEGORIES,
+                MARKET_CATEGORY_SHARDS=worker.MARKET_CATEGORY_SHARDS,
+                MARKET_TITLE_QUERIES=worker.MARKET_TITLE_QUERIES,
+                BOOTSTRAP_EMIT_DAYS=worker.BOOTSTRAP_EMIT_DAYS):
+            root=Path(tmp)
+            firehose.configure_worker()
+            def run(slug, hour):
+                job={"public_slug":slug,"title":"Software Engineer",
+                     "company_name":"Example","location":"Singapore",
+                     "source_url":"https://freehire.me/jobs/"+slug,
+                     "description":"Develop LLM agents, RAG retrieval and model evaluation using PyTorch.",
+                     "created_at":START}
+                def fetch(params):
+                    rows=[job] if params["countries"]=="SG" else []
+                    return {"data":rows,"meta":{"total":len(rows)}}
+                worker.run("delta",root,fetch,now=datetime(2026,12,1,hour,tzinfo=timezone.utc))
+            run("a",1)
+            run("b",2)
+            rows,_,h,_=collect(root,now=NOW)
+            self.assertEqual({r["public_slug"] for r in rows},{"a","b"})
+            self.assertEqual(h["freehire"]["event_recovery"]["recovered_rows"],1)
 
     def test_journal_annotation_keeps_multi_market_rows_and_other_events(self):
         with TemporaryDirectory() as tmp:
