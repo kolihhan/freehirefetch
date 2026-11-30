@@ -53,24 +53,3 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
-
-      - name: One-off live pagination coverage and delta ingestion
-        if: github.event_name == 'pull_request' && github.head_ref == 'fix/pagination-coverage-20261201'
-        run: |
-          python - <<'PY'
-          import json
-          import tempfile
-          from pathlib import Path
-          import firehose_fetch as firehose
-          import freehire_fetch as worker
-          firehose.configure_worker()
-          with tempfile.TemporaryDirectory() as tmp:
-              health = worker.run("delta", Path(tmp))
-              print("PAGINATION_LIVE_AUDIT", json.dumps(health, ensure_ascii=False))
-              assert len(health["scan_windows"]) == sum(len(worker.MARKET_CATEGORY_SHARDS.get(m, (worker.DEFAULT_CATEGORIES,))) + len(worker.MARKET_TITLE_QUERIES.get(m, ())) for m in ("SG", "CN", "MY"))
-              assert all(w["pages"] > 0 for w in health["scan_windows"])
-              assert all(w["rows"] >= w["unique_rows"] for w in health["scan_windows"])
-              assert (Path(tmp) / "feed" / "candidates.json").is_file()
-              assert (Path(tmp) / "health.json").is_file()
-              assert any('title:"LLM engineer"' in str(w["query"]) for w in health["scan_windows"]), "SG AI window missing from merged CI checkout"
-          PY
