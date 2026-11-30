@@ -165,6 +165,32 @@ class QualityTests(unittest.TestCase):
         self.assertFalse(jobs[0]["identity_conflict"])
         self.assertEqual(len(jobs[0]["observations"]), 1)
 
+    def test_review_index_exposes_attributed_provider_ids_without_rekeying(self):
+        rows=[dict(source="freehire",provider_source="linkedin",external_id="4495907441",
+                   public_slug="provider-role", title="AI Engineer", company="Example",
+                   market="SG",location="Singapore",source_url="https://freehire.me/api/v1/go/provider-role"),
+              dict(source="freehire",provider_source="linkedin",external_id="4495907441",
+                   public_slug="provider-role", title="AI Engineer", company="Example",
+                   market="SG",location="Singapore",source_url="https://freehire.me/api/v1/go/provider-role"),
+              dict(source="freehire",external_id="unattributed",
+                   public_slug="provider-role", title="AI Engineer", company="Example",
+                   market="SG",location="Singapore",source_url="https://freehire.me/api/v1/go/provider-role")]
+        jobs,_=build(rows,NOW)
+        stripped=[{k:v for k,v in row.items() if k not in {"provider_source","external_id"}} for row in rows]
+        old,_=build(stripped,NOW)
+        self.assertEqual(len(jobs),1)
+        self.assertEqual(jobs[0]["id"],old[0]["id"])
+        self.assertEqual(jobs[0]["content_fingerprint"],old[0]["content_fingerprint"])
+        with TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            write_review_index(jobs,base,"test")
+            page=json.loads((base/"review-SG-000.json").read_text())
+            self.assertEqual(page["version"],1)
+            self.assertEqual(page["columns"][-1],"provider_identities")
+            row=dict(zip(page["columns"],page["rows"][0]))
+            self.assertEqual(row["provider_identities"],[["linkedin","4495907441"]])
+            self.assertEqual(row["identity_quality"],"AGGREGATOR_ID")
+
     def test_review_index_preserves_generic_titles_and_unknown_locations(self):
         rows = [
             dict(source="freehire",market="SG",title="Software Engineer",company="A",location="Singapore",
