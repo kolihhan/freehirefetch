@@ -78,7 +78,7 @@ jobs:
           for line in (root/"feed/events.jsonl").open():
               e=json.loads(line)
               seen=timestamp(e.get("detected_at"))
-              if seen and cutoff<seen<=end and e.get("kind") in {"NEW","CHANGED"} and e.get("identity"):
+              if seen and cutoff<seen<end and e.get("kind") in {"NEW","CHANGED"} and e.get("identity"):
                   key=e["identity"]
                   if key not in latest or e["seq"]>latest[key]["seq"]: latest[key]=e
           missing=[]
@@ -90,5 +90,31 @@ jobs:
               tags=tag_role(e["title"],"","TITLE_ONLY",e)
               if score>=AI_CANDIDATE_MIN_SCORE or tags["role_family"] in {"AI_ENGINEERING","AI_RESEARCH"}:
                   missing.append(e)
-          print("DELTA_GAP_AUDIT",json.dumps({"coldstart":cold["generated_at"],"latest_delta":delta["generated_at"],"latest_delta_count":delta["count"],"coldstart_count":cold["count"],"intervening_event_ids":len(latest),"absent_ai_title_or_category_signals":len(missing),"markets":dict(Counter(str(e.get("market")) for e in missing)),"examples":[{k:e.get(k) for k in ("seq","detected_at","title","company","public_slug","market")} for e in sorted(missing,key=lambda x:x["seq"],reverse=True)[:12]]},ensure_ascii=False))
+          print("STRICT_INTERVENING_EVENT_AUDIT",json.dumps({"coldstart":cold["generated_at"],"latest_delta":delta["generated_at"],"latest_delta_count":delta["count"],"coldstart_count":cold["count"],"intervening_event_ids":len(latest),"absent_ai_title_or_category_signals":len(missing),"markets":dict(Counter(str(e.get("market")) for e in missing)),"examples":[{k:e.get(k) for k in ("seq","detected_at","title","company","public_slug","market")} for e in sorted(missing,key=lambda x:x["seq"],reverse=True)[:12]]},ensure_ascii=False))
+          PY
+
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          from public_quality import collect, role_identity, timestamp
+          refs=["fd0f9e39699553f2b24d221eaac900a2169a48f5","bd2b1342642db19b25cd4ef53f9008eb96a982da"]
+          root=Path(".")
+          current,_,_,_=collect(root)
+          keys={k for x in current if (k:=role_identity(x))}
+          slugs={str(x["public_slug"]).lower() for x in current if x.get("public_slug")}
+          cold=json.loads((root/"feed/coldstart.json").read_text())
+          latest=json.loads((root/"feed/candidates.json").read_text())
+          seen={}
+          for ref in refs:
+              subprocess.run(["git","fetch","--depth=1","origin",ref],check=True)
+              snapshot=json.loads(subprocess.check_output(["git","show",ref+":feed/candidates.json"]))
+              t=timestamp(snapshot.get("generated_at"))
+              rows=[*snapshot.get("candidates",[]),*snapshot.get("unassigned_candidates",[])]
+              print("HISTORICAL_BATCH",ref,snapshot.get("generated_at"),len(rows))
+              if not timestamp(cold["generated_at"])<t<timestamp(latest["generated_at"]): continue
+              for row in rows:
+                  key=row.get("identity") or row.get("public_slug")
+                  if key: seen[key]=row
+          missing=[x for x in seen.values() if str(x.get("public_slug") or "").lower() not in slugs and role_identity(x) not in keys]
+          print("HISTORICAL_CANDIDATE_GAP",json.dumps({"prior_candidate_ids":len(seen),"absent_candidate_ids":len(missing),"examples":[{k:x.get(k) for k in ("public_slug","title","company","market","event_seq")} for x in missing[:20]]},ensure_ascii=False))
           PY
