@@ -325,6 +325,8 @@ def collect(root, now=None):
             coverage="PARTIAL_OR_UNSTABLE"
     run_health["freehire"]={
         "last_success":ingestion.get("last_success"),"mode":ingestion.get("mode"),
+        "requested_mode":ingestion.get("requested_mode"),"mode_reason":ingestion.get("mode_reason"),
+        "previous_success_gap_hours":ingestion.get("previous_success_gap_hours"),
         "coverage_status":coverage,"scan_windows":windows,
         "markets":ingestion.get("markets"),"candidate_generated_at":d.get("generated_at"),
         "snapshot_alignment":alignment,"ingestion_recency":recency,
