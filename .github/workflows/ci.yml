@@ -53,3 +53,31 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off independent public feed feasibility audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/independent-feeds-20261201'
+        run: |
+          python - <<'PY'
+          import json
+          from urllib.request import Request,urlopen
+          from urllib.error import HTTPError
+          def get(label,url):
+              try:
+                  req=Request(url,headers={"User-Agent":"freehirefetch-readonly-source-audit/1.0","Accept":"application/json"})
+                  with urlopen(req,timeout=20) as r:
+                      data=json.load(r)
+                  print("SOURCE_OK",label,"keys",list(data) if isinstance(data,dict) else type(data).__name__)
+                  return data
+              except Exception as e:
+                  print("SOURCE_ERROR",label,type(e).__name__,str(e)[:200])
+                  return {}
+          meta=get("XZB_META","https://xiaozhaobao.com.cn/api/open/v1/meta")
+          print("XZB_META",json.dumps(meta,ensure_ascii=False)[:12000])
+          index=get("JEH_INDEX","https://jobseveryhour.com/api/v1/index.json")
+          locations=[f for f in index.get("feeds",[]) if "/locations/" in str(f.get("feed",""))]
+          print("JEH_TARGET_LOCATIONS",json.dumps([f for f in locations if any(x in str(f).lower() for x in ("singapore","china","malaysia","beijing","shanghai","shenzhen","kuala-lumpur"))],ensure_ascii=False)[:10000])
+          for country in ("singapore","china","malaysia"):
+              feed=get("JEH_"+country,"https://jobseveryhour.com/api/v1/locations/"+country+".json")
+              jobs=feed.get("jobs",[])
+              print("JEH_COUNTRY",json.dumps({"country":country,"reported_total":feed.get("total"),"updated":feed.get("updated"),"returned":len(jobs),"examples":[{k:j.get(k) for k in ("title","company","location","posted","url")} for j in jobs[:5]],"ai_title_examples":[{k:j.get(k) for k in ("title","company","location","posted","url")} for j in jobs if any(t in str(j.get("title","")).lower() for t in ("machine learning","ai engineer","research engineer","data scientist","llm"))][:8]},ensure_ascii=False))
+          PY
