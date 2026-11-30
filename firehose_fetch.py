@@ -82,14 +82,13 @@ def _capturing_fetch_market(
     return jobs
 
 
-def _latest_run_events(root: Path, health: dict) -> dict[str, dict]:
+def _latest_run_events(health: dict, events: list[dict]) -> dict[str, dict]:
     emitted = int(health.get("new") or 0) + int(health.get("changed") or 0)
     if emitted <= 0:
         return {}
 
     last_seq = int(health.get("last_seq") or 0)
     first_seq = last_seq - emitted + 1
-    _, events, _ = worker.load_public_state(root)
     latest: dict[str, dict] = {}
     for event in events:
         seq = int(event.get("seq") or 0)
@@ -97,6 +96,26 @@ def _latest_run_events(root: Path, health: dict) -> dict[str, dict]:
         if first_seq <= seq <= last_seq and identity and event.get("kind") in {"NEW", "CHANGED"}:
             latest[identity] = event
     return latest
+
+
+def _record_candidate_evidence(root: Path, events: list[dict], snapshot: dict) -> None:
+    """Retain the actual scored candidate rows on their existing event sequence."""
+    by_seq: dict[int, list[dict]] = {}
+    for row in [*snapshot.get("candidates", []), *snapshot.get("unassigned_candidates", [])]:
+        seq = row.get("event_seq")
+        if isinstance(seq, int) and not isinstance(seq, bool):
+            by_seq.setdefault(seq, []).append(row)
+    if not by_seq:
+        return
+    missing = set(by_seq)
+    for event in events:
+        seq = event.get("seq")
+        if seq in by_seq:
+            event["candidate_rows"] = by_seq[seq]
+            missing.discard(seq)
+    if missing:
+        raise ValueError("Candidate evidence references missing event sequences")
+    worker._atomic_write_text(root / "feed" / "events.jsonl", worker._events_jsonl(events))
 
 
 def _prepare_jobs_for_snapshot(*, latest_events: dict[str, dict] | None) -> tuple[dict[str, list[dict]], dict[str, int], dict[str, int]]:
@@ -154,7 +173,8 @@ def _run_with_candidate_snapshot(
     root = Path(root)
     _CAPTURED_JOBS.clear()
     health = _ORIGINAL_RUN(mode, root, fetch_json=fetch_json, now=now)
-    latest_events = _latest_run_events(root, health)
+    _, events, _ = worker.load_public_state(root)
+    latest_events = _latest_run_events(health, events)
 
     eligible_jobs, _, _ = _prepare_jobs_for_snapshot(latest_events=latest_events)
     snapshot = candidate_snapshot.build_candidate_snapshot(
@@ -162,6 +182,7 @@ def _run_with_candidate_snapshot(
         generated_at=str(health.get("last_success") or ""),
         mode=mode,
     )
+    _record_candidate_evidence(root, events, snapshot)
     candidate_snapshot.write_candidate_snapshot(root, snapshot)
 
     if mode == "full":
