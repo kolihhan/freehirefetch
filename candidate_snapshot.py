@@ -114,9 +114,14 @@ def _employment_type(job: dict) -> str:
     return _norm(enrichment.get("employment_type") or job.get("employment_type"))
 
 
-def _is_explicitly_non_permanent(job: dict) -> bool:
+def _is_explicitly_non_permanent(job: dict, market: str) -> bool:
     employment_type = _employment_type(job)
     if not employment_type or not _NON_PERMANENT.search(employment_type):
+        return False
+    # SG fixed-term postings may be substantive employee roles. Provider
+    # metadata alone cannot distinguish direct hire from staffing.
+    # Do not discard these before downstream review.
+    if market == "SG" and re.search(r"\b(?:contract|fixed[-_ ]term)\b", employment_type, re.I) and not re.search(r"\b(?:contractor|temporary|temp|part[-_ ]time|freelance|intern|internship|trainee)\b", employment_type, re.I):
         return False
     return not bool(_RESEARCH_TITLE.search(_norm(job.get("title"))))
 
@@ -170,7 +175,7 @@ def build_candidate_snapshot(
             if identity in seen:
                 continue
             seen.add(identity)
-            if _is_explicitly_non_permanent(job):
+            if _is_explicitly_non_permanent(job, market):
                 continue
             score, signals = ai_relevance(job)
             if score < AI_CANDIDATE_MIN_SCORE:
