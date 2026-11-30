@@ -279,8 +279,10 @@
       "observed_markets": [
         "SG"
       ],
-      "location_markets": [],
-      "location_status": "UNRESOLVED",
+      "location_markets": [
+        "SG"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
       "identity_conflict": false,
       "identity_quality": "EXACT_ROLE",
       "fresh_full_jd": false,
@@ -349,8 +351,19 @@
         "source_checked_at": null,
         "identity_conflict": false
       },
-      "content_fingerprint": "bfd7d08622d26a458d449f49ee85727b44f78b4d0fc4515932efd5ab3f1ea827",
-      "duplicate_review": []
+      "content_fingerprint": "d47cd612fc1ce23a6bd2149e120bd97a407a595bc48accfc6d17587d8f25046c",
+      "duplicate_review": [
+        {
+          "status": "POSSIBLE_DUPLICATE_REVIEW",
+          "method": "same_normalized_title_market_and_jd_4gram_containment",
+          "shared_4grams": 344,
+          "containment": 1.0,
+          "other_id": "job:a31416d61357f9511a812db6",
+          "other_company": "schonfeld",
+          "other_url": "https://job-boards.greenhouse.io/schonfeld/jobs/8303536",
+          "other_title": "AI Platform Engineer"
+        }
+      ]
     },
     {
       "id": "job:3302178c4226a217b85df4c8",

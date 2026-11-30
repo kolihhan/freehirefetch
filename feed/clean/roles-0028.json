@@ -168,8 +168,10 @@
       "observed_markets": [
         "MY"
       ],
-      "location_markets": [],
-      "location_status": "UNRESOLVED",
+      "location_markets": [
+        "MY"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
       "identity_conflict": false,
       "identity_quality": "AGGREGATOR_ID",
       "fresh_full_jd": false,
@@ -1360,8 +1362,10 @@
       "observed_markets": [
         "SG"
       ],
-      "location_markets": [],
-      "location_status": "UNRESOLVED",
+      "location_markets": [
+        "SG"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
       "identity_conflict": false,
       "identity_quality": "EXACT_ROLE",
       "fresh_full_jd": false,
@@ -1419,8 +1423,19 @@
         "source_checked_at": null,
         "identity_conflict": false
       },
-      "content_fingerprint": "ef2b8cb02831179bce354120c120a84cedd97ba5eec3994b0043bc87d5eeabd5",
-      "duplicate_review": []
+      "content_fingerprint": "81cbbacef943dd253be01a75462767f3854d4e076749fc5818372d54fbf60d7e",
+      "duplicate_review": [
+        {
+          "status": "POSSIBLE_DUPLICATE_REVIEW",
+          "method": "same_normalized_title_market_and_jd_4gram_containment",
+          "shared_4grams": 254,
+          "containment": 0.9203,
+          "other_id": "job:e6c71bab5c236f76a24ebfe3",
+          "other_company": "V4 Impact Pte. Ltd.",
+          "other_url": "https://sg.jobstreet.com/job/95600667",
+          "other_title": "AI Scientist"
+        }
+      ]
     },
     {
       "id": "job:703c9d00101dc9d772a77919",

@@ -1155,8 +1155,10 @@
       "observed_markets": [
         "SG"
       ],
-      "location_markets": [],
-      "location_status": "UNRESOLVED",
+      "location_markets": [
+        "SG"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
       "identity_conflict": false,
       "identity_quality": "EXACT_ROLE",
       "fresh_full_jd": false,
@@ -1811,8 +1813,18 @@
         "source_checked_at": null,
         "identity_conflict": false
       },
-      "content_fingerprint": "49c18d93ca8e1ed6741729883eeb8b62a8dceecadc5bea1f6abeb0fa99803b1b",
+      "content_fingerprint": "6991eefc7398eee6f3eaf2a4ce2f785b4f603cebfc29b93cf62fe82ab6e78be3",
       "duplicate_review": [
+        {
+          "status": "POSSIBLE_DUPLICATE_REVIEW",
+          "method": "same_normalized_title_market_and_jd_4gram_containment",
+          "shared_4grams": 541,
+          "containment": 1.0,
+          "other_id": "job:89f3f05f88a2d7bb6031a33a",
+          "other_company": "Hewlett Packard Enterprise",
+          "other_url": "https://sg.jobstreet.com/job/95599012",
+          "other_title": "College Intern – Hardware Test Automation & AI Engineer"
+        },
         {
           "status": "POSSIBLE_DUPLICATE_REVIEW",
           "method": "same_normalized_title_market_and_jd_4gram_containment",
