@@ -166,7 +166,7 @@ def build(rows,now,probes=()):
         if conflict: conflicts.append({"identity":list(key),"titles":sorted({clean_text(x.get("title")) for x in items}),"sources":sorted({x.get("source","unknown") for x in items})})
         observations=[]
         for x in items:
-            observations.append({k:x[k] for k in ("source","source_file","market","url","source_url",
+            observations.append({k:x[k] for k in ("source","source_file","provider_source","external_id","market","url","source_url",
                 "key","job_id","event_seq","observed_at","discovery_freshness","source_run_status","jd_kind","jd_checked_at","jd_ref","retained_jd_ref","posted_at","salary","salary_summary","salary_components","experience","education","employment_type","recruit_label","apply_url","location","company","title","matched_markets","countries","work_mode","source_credit") if x.get(k) is not None})
         markets=sorted({m for x in items for m in [x.get("market"), *(x.get("matched_markets") or [])] if m in MARKETS})
         locations=sorted({clean_text(x.get("location")) for x in items if clean_text(x.get("location"))})
@@ -299,6 +299,10 @@ def collect(root, now=None):
             return {}
     def add(raw,source,rel,**fields):
         if isinstance(raw,dict):
+            # FreeHire is the observation channel; its upstream platform and
+            # external ID are attributed hints, not verified canonical identity.
+            if source=="freehire" and raw.get("source"):
+                fields["provider_source"]=raw["source"]
             rows.append({**raw,**fields,"source":source,"source_file":rel})
     ats_health=read("feed/ats/health.json"); api_health=read("feed/market-api/health.json"); cn_health=read("feed/cn-native/health.json")
     run_health["ats"]={k:{"status":v.get("status"),"rows_read":v.get("rows_read")} for k,v in ats_health.get("boards",{}).items() if isinstance(v,dict)}
