@@ -9,6 +9,32 @@ NOW = datetime(2026,11,28,tzinfo=timezone.utc)
 
 class QualityTests(unittest.TestCase):
 
+    def test_freehire_provider_evidence_survives_excerpt_boundary(self):
+        from candidate_snapshot import build_candidate_snapshot
+        description = ("Company overview. " * 50 +
+                       "Responsibilities: Build LLM agents and RAG systems. "
+                       "Requirements: 3+ years of software engineering experience.")
+        snapshot = build_candidate_snapshot({"SG": [dict(
+            public_slug="provider-ai", title="AI Engineer", company_name="Example",
+            location="Singapore", url="https://freehire.me/jobs/provider-ai",
+            description=description, category="ai_engineering")]},
+            generated_at="2026-11-28T00:00:00Z", mode="full")
+        candidate = snapshot["candidates"][0]
+        self.assertNotIn("Responsibilities", candidate["description_excerpt"])
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "feed").mkdir()
+            (root / "feed/coldstart.json").write_text(json.dumps(snapshot))
+            rows, _, _, probes = collect(root, now=NOW)
+            jobs, _ = build(rows, NOW, probes)
+        self.assertEqual(len(jobs), 1)
+        tags = jobs[0]["role_tags"]
+        self.assertEqual(tags["ai_depth"], "AI_SYSTEM_DEVELOPMENT")
+        self.assertEqual(tags["experience_min_mentions"], [3])
+        self.assertEqual(tags["text_evidence_grade"], "THIRD_PARTY_TEXT")
+        self.assertFalse(jobs[0]["fresh_full_jd"])
+        self.assertIsNone(jobs[0]["jd_ref"])
+
     def test_explicit_local_place_names_recover_market_without_query_facets(self):
         cases = [("Wuxi, Jiangsu, cn", ["CN"]), ("无锡", ["CN"]),
                  ("Petaling Jaya, my", ["MY"]), ("Kota Bharu, Kelantan", ["MY"]),
