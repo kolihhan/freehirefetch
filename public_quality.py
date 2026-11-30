@@ -18,6 +18,8 @@ from role_tags import tag_role
 
 MARKETS = {"SG","CN","MY"}
 JD_MAX_AGE = timedelta(hours=24)
+# Hourly ingestion: three missed hourly cycles indicate a stale snapshot.
+FREEHIRE_MAX_AGE = timedelta(hours=3)
 class Text(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -202,7 +204,8 @@ def build(rows,now,probes=()):
         "unique_roles":len(jobs),"possible_duplicate_pairs":len(review_pairs),"possible_duplicate_roles":sum(bool(j["duplicate_review"]) for j in jobs),"duplicate_observations":valid-len(jobs),"identity_conflicts":sum(j["identity_conflict"] for j in jobs),
         "fresh_full_jd":sum(j["fresh_full_jd"] for j in jobs),"unverified_url_roles":sum(j["identity_quality"]=="UNVERIFIED_URL" for j in jobs),"fresh_api_evidence":sum(any(p["source"]=="api" and p["fresh"] for p in j["application_evidence"]) for j in jobs),"fresh_browser_evidence":sum(any(p["source"]=="browser" and p["fresh"] for p in j["application_evidence"]) for j in jobs),"missing_fields":dict(missing),"source_observations":dict(sources),"role_tag_counts":tag_counts}
 
-def collect(root):
+def collect(root, now=None):
+    now = now or datetime.now(timezone.utc)
     rows=[]; health={}; cache={}; run_health={}; probes=[]
     def read(rel):
         if rel in cache: return cache[rel]
@@ -256,10 +259,38 @@ def collect(root):
         return keys
 
     rel="feed/candidates.json"; d=read(rel)
+    ingestion=read("health.json")
+    last_success=timestamp(ingestion.get("last_success"))
+    generated=timestamp(d.get("generated_at"))
+    alignment=("UNKNOWN" if last_success is None or generated is None else
+               "MATCHED" if last_success==generated else "MISMATCH")
+    age=now-last_success if last_success is not None else None
+    recency=("UNKNOWN" if age is None or age<timedelta(0) else
+             "RECENT" if age<=FREEHIRE_MAX_AGE else "STALE")
+    windows=ingestion.get("scan_windows")
+    windows=windows if isinstance(windows,list) else []
+    reported=ingestion.get("coverage_status")
+    coverage="UNKNOWN"
+    if windows and all(isinstance(w,dict) for w in windows):
+        if reported=="REPORTED_WINDOWS_COMPLETE" and all(w.get("status")=="REPORTED_WINDOW_COMPLETE" for w in windows):
+            coverage=reported
+        elif reported=="PARTIAL_OR_UNSTABLE" or any(w.get("status") in {"CAPPED","UNSTABLE","NOT_SCANNED"} for w in windows):
+            coverage="PARTIAL_OR_UNSTABLE"
+    run_health["freehire"]={
+        "last_success":ingestion.get("last_success"),"mode":ingestion.get("mode"),
+        "coverage_status":coverage,"scan_windows":windows,
+        "markets":ingestion.get("markets"),"candidate_generated_at":d.get("generated_at"),
+        "snapshot_alignment":alignment,"ingestion_recency":recency,
+        "recency_threshold_hours":3,
+    }
+    delta_freshness=("OBSERVED_THIS_RUN" if alignment=="MATCHED" and recency=="RECENT" else
+                     "RETAINED_UNVERIFIED" if alignment=="MISMATCH" or recency=="STALE" else "UNKNOWN")
+    delta_status=coverage if alignment=="MATCHED" else "UNKNOWN"
     delta_keys=set()
     for x in freehire_rows(d):
         delta_keys.update(freehire_keys(x))
-        add(x,"freehire",rel,observed_at=d.get("generated_at"),excerpt=x.get("description_excerpt"))
+        add(x,"freehire",rel,observed_at=d.get("generated_at"),excerpt=x.get("description_excerpt"),
+            source_run_status=delta_status,discovery_freshness=delta_freshness)
 
     rel="feed/coldstart.json"; snapshot=read(rel)
     for x in freehire_rows(snapshot):
