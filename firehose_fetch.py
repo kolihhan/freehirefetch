@@ -173,6 +173,7 @@ def _run_with_candidate_snapshot(
     root = Path(root)
     _CAPTURED_JOBS.clear()
     health = _ORIGINAL_RUN(mode, root, fetch_json=fetch_json, now=now)
+    mode = health["mode"]  # Effective mode may be a long-gap full catch-up.
     _, events, _ = worker.load_public_state(root)
     latest_events = _latest_run_events(health, events)
 
