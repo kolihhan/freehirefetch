@@ -28,6 +28,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   test:
@@ -53,3 +54,27 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off inspect existing ingestion workflow run history
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/ingestion-schedule-20261201'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, json
+          from datetime import datetime, timezone
+          from urllib.request import Request, urlopen
+          root="https://api.github.com/repos/kolihhan/freehirefetch/actions"
+          def get(path):
+              req=Request(root+path,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"freehirefetch-readonly-audit"})
+              with urlopen(req,timeout=30) as res: return json.load(res)
+          wf=get("/workflows/freehire.yml")
+          print("INGEST_WORKFLOW",json.dumps({k:wf.get(k) for k in ("id","name","state","path","updated_at")}))
+          runs=get("/workflows/freehire.yml/runs?per_page=30")["workflow_runs"]
+          for r in runs:
+              print("INGEST_RUN",json.dumps({k:r.get(k) for k in ("id","run_number","event","status","conclusion","created_at","run_started_at","updated_at","head_sha","html_url")}))
+          for r in runs[:15]:
+              if r.get("conclusion") in ("failure","cancelled","timed_out","action_required","stale") or r.get("status")!="completed":
+                  jobs=get("/runs/"+str(r["id"])+"/jobs")["jobs"]
+                  print("INGEST_ABNORMAL",json.dumps({"run":r["id"],"jobs":[{"id":j["id"],"name":j["name"],"status":j["status"],"conclusion":j.get("conclusion"),"steps":[{"name":s["name"],"status":s["status"],"conclusion":s.get("conclusion")} for s in j.get("steps",[])]} for j in jobs]}))
+          PY
