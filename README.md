@@ -74,6 +74,10 @@ Material AI relevance in both candidate feeds is scored from title, FreeHire cat
 
 The candidate feeds are **not capped per market**. SG contract/fixed-term ordinary engineering roles are retained as source evidence for downstream review (not proof of direct employment); explicit freelance, part-time and internship ordinary roles remain excluded. Other-market non-permanent ordinary engineering roles are still removed, but Research Assistant / Research Associate / Research Officer / Research Engineer / Research Scientist-style roles are preserved for downstream research-exception review instead of being machine-dropped. The feeds contain compact AI-relevance signals plus a short JD excerpt and exclude the worker's existing title hard-drops. They do **not** decide APPLY/CHECK/SKIP, do not perform Gmail/GitHub dedupe, and do not create Issues or submit applications.
 
+### Pagination coverage
+
+`health.json` records `scan_windows` with page counts, provider totals, unique and duplicate rows, and coverage status. `REPORTED_WINDOW_COMPLETE` means the observed rows reconcile with the provider-reported total, not that the whole market is covered. `CAPPED`, `UNSTABLE`, and `NOT_SCANNED` are explicitly partial; short nonterminal pages, malformed rows, and missing totals fail the run before replacing existing public state. The existing window caps and schedule are unchanged.
+
 ## Automation
 
 GitHub Actions runs on the repository's public standard runner:
