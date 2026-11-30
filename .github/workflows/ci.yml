@@ -53,3 +53,89 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off Finder public MCP source audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/finder-mcp-20261201'
+        run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          from urllib.parse import urlsplit
+          from public_quality import collect,role_identity,norm
+          endpoint="https://mcp.finder.work/mcp"
+          session=None
+          protocol="2025-03-26"
+          serial=0
+          def rpc(method,params=None,notify=False):
+              global session,protocol,serial
+              time.sleep(1.7)
+              serial+=1
+              body={"jsonrpc":"2.0","method":method}
+              if not notify: body["id"]=serial
+              if params is not None: body["params"]=params
+              headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","User-Agent":"freehirefetch-readonly-source-audit/1.0"}
+              if session: headers["Mcp-Session-Id"]=session
+              if method!="initialize": headers["MCP-Protocol-Version"]=protocol
+              req=Request(endpoint,data=json.dumps(body).encode(),headers=headers,method="POST")
+              with urlopen(req,timeout=30) as r:
+                  session=r.headers.get("Mcp-Session-Id") or session
+                  if r.status==202 or notify: return {}
+                  if "text/event-stream" in r.headers.get("Content-Type",""):
+                      for line in r:
+                          line=line.decode("utf-8").strip()
+                          if line.startswith("data:"):
+                              d=json.loads(line[5:])
+                              if d.get("id")==serial: return d
+                      raise ValueError("No matching JSON-RPC response")
+                  return json.load(r)
+          init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
+          print("FINDER_INIT",json.dumps(init,ensure_ascii=False)[:2000])
+          protocol=init["result"]["protocolVersion"]
+          rpc("notifications/initialized",notify=True)
+          tools=rpc("tools/list",{}).get("result",{}).get("tools",[])
+          print("FINDER_TOOLS",json.dumps([{"name":t["name"],"inputSchema":t.get("inputSchema")} for t in tools],ensure_ascii=False)[:14000])
+          def call(name,args):
+              r=rpc("tools/call",{"name":name,"arguments":args}).get("result",{})
+              if r.get("isError"): return {"error":str(r)[:400]}
+              d=r.get("structuredContent")
+              if isinstance(d,dict): return d
+              for c in r.get("content",[]):
+                  if c.get("type")=="text":
+                      try: return json.loads(c["text"])
+                      except ValueError: pass
+              return {"unstructured":str(r)[:1000]}
+          current,_,_,_=collect(Path("."))
+          exact={k for x in current if (k:=role_identity(x)) and k[0]=="exact"}
+          names={(norm(x.get("company")),norm(x.get("title"))) for x in current}
+          chosen={}
+          def jobs(d):
+              if isinstance(d,list): return d
+              for key in ("vacancies","jobs","items","results","data"):
+                  if isinstance(d.get(key),list): return d[key]
+              return []
+          for q in ("AI Engineer","Research Engineer","Machine Learning Engineer","LLM","NLP"):
+              d=call("search_vacancies",{"country":"sg","query":q,"limit":10,"offset":0})
+              rows=jobs(d)
+              print("FINDER_QUERY",q,json.dumps(d,ensure_ascii=False)[:6500])
+              for j in rows:
+                  if not isinstance(j,dict): continue
+                  id=j.get("id") or j.get("vacancy_id")
+                  if id is not None: chosen[str(id)]=j
+              if q=="AI Engineer" and len(rows)==10:
+                  nxt=call("search_vacancies",{"country":"sg","query":q,"limit":10,"offset":10})
+                  ids=lambda xs:{str(j.get("id") or j.get("vacancy_id")) for j in xs if isinstance(j,dict)}
+                  print("FINDER_PAGING",json.dumps({"first":len(rows),"next":len(jobs(nxt)),"overlap":len(ids(rows)&ids(jobs(nxt))) }))
+          print("FINDER_UNIQUE_PREVIEWS",len(chosen))
+          for key in list(chosen)[:5]:
+              try:
+                  d=call("get_vacancy",{"country":"sg","id":key})
+                  j=d.get("vacancy",d) if isinstance(d,dict) else {}
+                  urls={k:v for k,v in j.items() if isinstance(v,str) and v.startswith("https://") and len(v)<1000}
+                  ids={k for u in urls.values() if (k:=role_identity({"url":u})) and k[0]=="exact"}
+                  employer=j.get("employer") or j.get("company")
+                  if isinstance(employer,dict): employer=employer.get("name")
+                  print("FINDER_DETAIL",json.dumps({"id":key,"keys":list(j),"title":j.get("title"),"employer":employer,"urls":urls,"known_exact":bool(ids&exact),"recognized_exact":bool(ids),"title_overlap":(norm(employer),norm(j.get("title"))) in names,"error":j.get("error")},ensure_ascii=False))
+              except Exception as e:
+                  print("FINDER_DETAIL_ERROR",key,type(e).__name__,str(e)[:200])
+          PY
