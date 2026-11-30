@@ -9,6 +9,29 @@ NOW = datetime(2026,11,28,tzinfo=timezone.utc)
 
 class QualityTests(unittest.TestCase):
 
+    def test_freehire_observation_preserves_original_provider_identity(self):
+        from candidate_snapshot import build_candidate_snapshot
+        snapshot=build_candidate_snapshot({"SG":[dict(
+            public_slug="provider-role", title="AI Engineer", company_name="Example",
+            location="Singapore", source="linkedin", external_id="4495907441",
+            url="https://freehire.me/api/v1/go/provider-role",
+            description="Develop LLM agents.", category="ai_engineering")]},
+            generated_at="2026-11-28T00:00:00Z",mode="full")
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"feed").mkdir()
+            (root/"feed/coldstart.json").write_text(json.dumps(snapshot))
+            rows,_,_,probes=collect(root,now=NOW)
+            jobs,_=build(rows,NOW,probes)
+        self.assertEqual(len(jobs),1)
+        self.assertEqual(jobs[0]["identity_quality"],"AGGREGATOR_ID")
+        self.assertFalse(jobs[0]["fresh_full_jd"])
+        self.assertEqual(jobs[0]["url"],"https://freehire.me/api/v1/go/provider-role")
+        observation=jobs[0]["observations"][0]
+        self.assertEqual(observation["source"],"freehire")
+        self.assertEqual(observation["provider_source"],"linkedin")
+        self.assertEqual(observation["external_id"],"4495907441")
+
     def test_freehire_provider_evidence_survives_excerpt_boundary(self):
         from candidate_snapshot import build_candidate_snapshot
         description = ("Company overview. " * 50 +
