@@ -48,7 +48,7 @@ class AICandidateSnapshotTests(unittest.TestCase):
         self.assertGreaterEqual(score, mod.AI_CANDIDATE_MIN_SCORE)
         self.assertIn("title:research", signals)
 
-    def test_explicit_non_permanent_job_is_not_candidate(self):
+    def test_sg_contract_is_retained_for_downstream_review(self):
         snapshot = mod.build_candidate_snapshot(
             {
                 "SG": [{
@@ -65,7 +65,14 @@ class AICandidateSnapshotTests(unittest.TestCase):
             generated_at="2026-10-25T00:00:00Z",
             mode="delta",
         )
-        self.assertEqual(snapshot["count"], 0)
+        self.assertEqual(snapshot["count"], 1)
+        self.assertEqual(snapshot["candidates"][0]["employment_type"], "Contract")
+
+    def test_contract_market_and_explicit_nonemployee_controls(self):
+        for market, term, expected in [("SG", "Fixed-term contract", 1), ("SG", "Freelance contract", 0), ("SG", "Internship", 0), ("SG", "Part-time contract", 0), ("MY", "Contract", 0), ("CN", "Contract", 0)]:
+            with self.subTest(market=market, term=term):
+                snapshot = mod.build_candidate_snapshot({market: [{"public_slug": "role", "title": "AI Engineer", "description": "Build LLM agents and RAG systems.", "employment_type": term}]}, generated_at="2026-11-30T00:00:00Z", mode="coldstart")
+                self.assertEqual(snapshot["count"], expected)
 
     def test_snapshot_is_bounded_per_market_and_contains_short_excerpt(self):
         jobs = {
