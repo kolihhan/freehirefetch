@@ -53,3 +53,68 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off OJCP provider feasibility audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/startupjobs-ojcp-20261201'
+        run: |
+          python - <<'PY'
+          import json,time
+          from urllib.request import Request,urlopen
+          from pathlib import Path
+          from public_quality import collect,role_identity,norm
+          manifest="https://www.startupjobs.sg/.well-known/ojcp.json"
+          try:
+              with urlopen(Request(manifest,headers={"User-Agent":"freehirefetch-readonly-source-audit/1.0"}),timeout=25) as res:
+                  d=json.load(res)
+              print("OJCP_MANIFEST",json.dumps(d,ensure_ascii=False)[:8000])
+          except Exception as e:
+              print("OJCP_MANIFEST_ERROR",type(e).__name__,str(e)[:200])
+          endpoint="https://www.startupjobs.sg/ojcp/mcp"
+          session=None
+          protocol="2025-03-26"
+          serial=0
+          def rpc(method,params=None,notify=False):
+              global session,protocol,serial
+              time.sleep(1.1)
+              serial+=1
+              body={"jsonrpc":"2.0","method":method}
+              if not notify: body["id"]=serial
+              if params is not None: body["params"]=params
+              headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","User-Agent":"freehirefetch-readonly-source-audit/1.0"}
+              if session: headers["Mcp-Session-Id"]=session
+              if method!="initialize": headers["MCP-Protocol-Version"]=protocol
+              req=Request(endpoint,data=json.dumps(body).encode(),headers=headers,method="POST")
+              with urlopen(req,timeout=30) as r:
+                  session=r.headers.get("Mcp-Session-Id") or session
+                  if r.status==202 or notify: return {}
+                  if "text/event-stream" in r.headers.get("Content-Type",""):
+                      for line in r:
+                          line=line.decode("utf-8").strip()
+                          if line.startswith("data:"):
+                              d=json.loads(line[5:])
+                              if d.get("id")==serial: return d
+                      raise ValueError("No matching JSON-RPC response")
+                  return json.load(r)
+          try:
+              init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
+              print("OJCP_INIT",json.dumps(init,ensure_ascii=False)[:3000])
+              protocol=init["result"]["protocolVersion"]
+              rpc("notifications/initialized",notify=True)
+              tools=rpc("tools/list",{}).get("result",{}).get("tools",[])
+              print("OJCP_TOOLS",json.dumps([{"name":t["name"],"inputSchema":t.get("inputSchema")} for t in tools],ensure_ascii=False)[:18000])
+              s=next(t for t in tools if t["name"]=="search_jobs")
+              schema=s.get("inputSchema",{})
+              props=schema.get("properties",{})
+              qkey=next((k for k in ("query","keywords","keyword","q","search") if props.get(k,{}).get("type")=="string"),None)
+              if qkey and set(schema.get("required",[]))<={qkey,"limit","page_size"}:
+                  for q in ("AI Engineer","Research Engineer","Machine Learning"):
+                      args={qkey:q}
+                      for k in ("limit","page_size"):
+                          if k in props: args[k]=min(5,props[k].get("maximum",5))
+                      result=rpc("tools/call",{"name":"search_jobs","arguments":args}).get("result",{})
+                      print("OJCP_SEARCH",q,json.dumps(result,ensure_ascii=False)[:12000])
+              else:
+                  print("OJCP_SEARCH_SKIPPED","inspect advertised schema before choosing arguments")
+          except Exception as e:
+              print("OJCP_ERROR",type(e).__name__,str(e)[:300])
+          PY
