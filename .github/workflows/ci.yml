@@ -53,3 +53,60 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off controlled migration comparison on production public state
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/legacy-latest-evidence-20261201'
+        run: |
+          python - <<'PY'
+          import json, tempfile, shutil
+          from pathlib import Path
+          from datetime import datetime,timezone,timedelta
+          from unittest.mock import patch
+          import firehose_fetch as f
+          import freehire_fetch as w
+          from public_quality import collect,role_identity
+          source=Path(".")
+          old=json.loads((source/"health.json").read_text())
+          previous=json.loads((source/"feed/candidates.json").read_text())
+          f.configure_worker()
+          now=datetime.now(timezone.utc)
+          # Cache identical live responses across both arms, not two different market snapshots.
+          cache={}
+          def fetch(params):
+              key=json.dumps(params,sort_keys=True)
+              if key not in cache: cache[key]=w.http_fetch(params)
+              return json.loads(json.dumps(cache[key]))
+          def keys(rows):
+              return {role_identity(x) for x in rows if x.get("source")=="freehire" and role_identity(x)}
+          previous_keys={role_identity(x) for x in previous.get("candidates",[])+previous.get("unassigned_candidates",[]) if role_identity(x)}
+          result={}
+          with tempfile.TemporaryDirectory() as tmp:
+              for label in ("baseline","fixed"):
+                  root=Path(tmp)/label
+                  root.mkdir()
+                  for rel in ("state","feed"): shutil.copytree(source/rel,root/rel)
+                  shutil.copy2(source/"health.json",root/"health.json")
+                  before,_,_,_=collect(root,now=now)
+                  before_keys=keys(before)
+                  if label=="baseline":
+                      with patch.object(f,"_restore_previous_evidence",return_value=0):
+                          h=w.run("delta",root,fetch_json=fetch,now=now)
+                  else:
+                      h=w.run("delta",root,fetch_json=fetch,now=now)
+                  after,_,rh,_=collect(root,now=now)
+                  after_keys=keys(after)
+                  snap=json.loads((root/"feed/candidates.json").read_text())
+                  result[label]={"before":len(before_keys),"after":len(after_keys),"added":len(after_keys-before_keys),"lost":len(before_keys-after_keys),"previous_candidate_ids":len(previous_keys),"previous_candidate_ids_lost":len(previous_keys-after_keys),"new_events":h["new"],"changed_events":h["changed"],"coverage":h["coverage_status"],"windows":len(h["scan_windows"]),"candidates":snap["count"]+snap["unassigned_count"],"recovered":rh["freehire"]["event_recovery"]["recovered_rows"],"alignment":rh["freehire"]["snapshot_alignment"]}
+                  print("MIGRATION_ARM",label,json.dumps(result[label],ensure_ascii=False))
+                  assert h["coverage_status"]=="REPORTED_WINDOWS_COMPLETE"
+                  assert rh["freehire"]["snapshot_alignment"]=="MATCHED"
+                  assert len(h["scan_windows"])==15
+                  if label=="baseline": baseline_keys=after_keys; baseline_candidates=snap
+                  else:
+                      assert snap==baseline_candidates, "Migration changed current candidate batch"
+                      restored_ids=after_keys-baseline_keys
+                      print("MIGRATION_COMPARISON",json.dumps({"restored_source_ids":len(restored_ids),"restored_previous_candidate_ids":len(restored_ids&previous_keys),"newly_lost_vs_baseline":len(baseline_keys-after_keys),"sample_restored":[str(x) for x in sorted(restored_ids)[:8]],"cached_http_requests":len(cache)}))
+                      assert not baseline_keys-after_keys
+                      assert restored_ids and restored_ids<=previous_keys
+                      assert result["fixed"]["previous_candidate_ids_lost"]<result["baseline"]["previous_candidate_ids_lost"]
+          PY
