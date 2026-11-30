@@ -204,6 +204,53 @@ def build(rows,now,probes=()):
         "unique_roles":len(jobs),"possible_duplicate_pairs":len(review_pairs),"possible_duplicate_roles":sum(bool(j["duplicate_review"]) for j in jobs),"duplicate_observations":valid-len(jobs),"identity_conflicts":sum(j["identity_conflict"] for j in jobs),
         "fresh_full_jd":sum(j["fresh_full_jd"] for j in jobs),"unverified_url_roles":sum(j["identity_quality"]=="UNVERIFIED_URL" for j in jobs),"fresh_api_evidence":sum(any(p["source"]=="api" and p["fresh"] for p in j["application_evidence"]) for j in jobs),"fresh_browser_evidence":sum(any(p["source"]=="browser" and p["fresh"] for p in j["application_evidence"]) for j in jobs),"missing_fields":dict(missing),"source_observations":dict(sources),"role_tag_counts":tag_counts}
 
+def recover_freehire_events(root, after, through):
+    """Recover original scored evidence, never re-score legacy compact events."""
+    rel="feed/events.jsonl"
+    audit={"status":"NOT_SCANNED","events_without_evidence":0,
+           "recovered_rows":0,"invalid_evidence_rows":0}
+    if through is None or (after is not None and after>=through):
+        return [],audit
+    latest={}
+    try:
+        with (root/rel).open(encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip(): continue
+                event=json.loads(line)
+                if not isinstance(event,dict): raise ValueError("invalid event")
+                observed=timestamp(event.get("detected_at"))
+                seq=event.get("seq")
+                key=event.get("identity")
+                if (observed is None or observed>through or
+                    (after is not None and observed<=after) or
+                    type(seq) is not int or not isinstance(key,str) or not key or
+                    event.get("kind") not in {"NEW","CHANGED"}):
+                    continue
+                if key not in latest or seq>latest[key]["seq"]:
+                    latest[key]=event
+    except (OSError,ValueError,TypeError) as exc:
+        audit["status"]="UNAVAILABLE:"+type(exc).__name__
+        return [],audit
+    audit["status"]="SCANNED_RETAINED_LOG"
+    audit["latest_event_identities"]=len(latest)
+    recovered=[]
+    for event in sorted(latest.values(),key=lambda e:e["seq"],reverse=True):
+        # Include the current batch in supersession, but not in recovery.
+        if timestamp(event.get("detected_at"))>=through: continue
+        evidence=event.get("candidate_rows")
+        if not isinstance(evidence,list):
+            audit["events_without_evidence"]+=1
+            continue
+        for row in evidence:
+            if (not isinstance(row,dict) or row.get("event_seq")!=event["seq"] or
+                (event.get("public_slug") and row.get("public_slug")!=event["public_slug"]) or
+                not row.get("title") or not role_identity(row)):
+                audit["invalid_evidence_rows"]+=1
+                continue
+            recovered.append((row,event["detected_at"]))
+    return recovered,audit
+
+
 def collect(root, now=None):
     now = now or datetime.now(timezone.utc)
     rows=[]; health={}; cache={}; run_health={}; probes=[]
@@ -293,8 +340,24 @@ def collect(root, now=None):
             source_run_status=delta_status,discovery_freshness=delta_freshness)
 
     rel="feed/coldstart.json"; snapshot=read(rel)
+    recovered,audit=recover_freehire_events(root,timestamp(snapshot.get("generated_at")),generated)
+    # Process descending event sequence. Allow multiple market observations
+    # from the same event, but suppress older exact-identity duplicates.
+    recovered_keys={}
+    for x,observed in recovered:
+        keys=freehire_keys(x)
+        seq=x["event_seq"]
+        if keys & delta_keys or any(k in recovered_keys and recovered_keys[k]!=seq for k in keys):
+            continue
+        for key in keys: recovered_keys[key]=seq
+        add(x,"freehire","feed/events.jsonl",observed_at=observed,
+            excerpt=x.get("description_excerpt"),discovery_freshness="RETAINED_UNVERIFIED",
+            source_run_status="EVENT_CANDIDATE_RECOVERY",jd_kind="listing_only")
+        audit["recovered_rows"]+=1
+    run_health["freehire"]["event_recovery"]=audit
+    health["feed/events.jsonl"]=audit["status"]
     for x in freehire_rows(snapshot):
-        if freehire_keys(x) & delta_keys:
+        if freehire_keys(x) & (delta_keys | recovered_keys.keys()):
             continue
         add(x,"freehire",rel,observed_at=snapshot.get("generated_at"),
             excerpt=x.get("description_excerpt"),discovery_freshness="RETAINED_UNVERIFIED",
@@ -449,7 +512,7 @@ def main():
     for file in base.glob("roles-*.json"):
         if "feed/clean/"+file.name not in {p["path"] for p in parts}: file.unlink()
     audit.update({"version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"file_reads":health,"source_run_health":run_health,"parts":parts,"snapshot_id":hashlib.sha256(json.dumps(parts,sort_keys=True).encode()).hexdigest(),"consumption":"Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
-        "projection_seconds":round(time.monotonic()-start,3),"scope":"latest firehose delta + retained coldstart recovery + available source snapshots; not a lossless journal, location signals not work authorization, JD references not live routes"})
+        "projection_seconds":round(time.monotonic()-start,3),"scope":"latest firehose delta + retained scored event recovery + coldstart recovery + available source snapshots; legacy event evidence may be absent, location signals not work authorization, JD references not live routes"})
     audit["review_index"] = write_review_index(jobs, base, audit["snapshot_id"])
     _atomic_write_text(base/"index.json",json.dumps(audit,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in audit.items() if k not in {"file_reads","source_run_health","parts"}},ensure_ascii=False))
