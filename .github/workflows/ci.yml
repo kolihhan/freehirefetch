@@ -53,3 +53,69 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off Job Seek public schema and market audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/jseek-public-api-20261201'
+        run: |
+          python - <<'PY'
+          import json,time
+          from urllib.request import Request,urlopen
+          from urllib.error import HTTPError
+          try:
+              req=Request("https://jseek.co/openapi.json",headers={"Accept":"application/json","User-Agent":"freehirefetch-readonly-source-audit/1.0"})
+              with urlopen(req,timeout=20) as r: d=json.load(r)
+              print("JSEEK_OPENAPI",json.dumps({"info":d.get("info"),"paths":{p:{m:{"parameters":v.get("parameters"),"summary":v.get("summary")} for m,v in methods.items() if m=="get" and isinstance(v,dict)} for p,methods in d.get("paths",{}).items() if any(k in p.lower() for k in ("job","slug","location"))}},ensure_ascii=False)[:18000])
+          except Exception as e:
+              print("JSEEK_OPENAPI_ERROR",type(e).__name__,str(e)[:200])
+          endpoint="https://jseek.co/mcp"
+          session=None
+          protocol="2025-03-26"
+          serial=0
+          def rpc(method,params=None,notify=False):
+              global session,protocol,serial
+              time.sleep(2.2)
+              serial+=1
+              body={"jsonrpc":"2.0","method":method}
+              if not notify: body["id"]=serial
+              if params is not None: body["params"]=params
+              headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","User-Agent":"freehirefetch-readonly-source-audit/1.0"}
+              if session: headers["Mcp-Session-Id"]=session
+              if method!="initialize": headers["MCP-Protocol-Version"]=protocol
+              req=Request(endpoint,data=json.dumps(body).encode(),headers=headers,method="POST")
+              with urlopen(req,timeout=30) as r:
+                  session=r.headers.get("Mcp-Session-Id") or session
+                  if r.status==202 or notify: return {}
+                  if "text/event-stream" in r.headers.get("Content-Type",""):
+                      for line in r:
+                          line=line.decode("utf-8").strip()
+                          if line.startswith("data:"):
+                              d=json.loads(line[5:])
+                              if d.get("id")==serial: return d
+                      raise ValueError("No matching JSON-RPC response")
+                  return json.load(r)
+          init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
+          print("JSEEK_INIT",json.dumps(init,ensure_ascii=False)[:2000])
+          protocol=init["result"]["protocolVersion"]
+          rpc("notifications/initialized",notify=True)
+          tools=rpc("tools/list",{}).get("result",{}).get("tools",[])
+          selected={t["name"]:t.get("inputSchema",{}) for t in tools if t["name"] in {"search_jobs","get_job_detail","resolve_slugs","list_taxonomies"}}
+          print("JSEEK_TOOLS",json.dumps(selected,ensure_ascii=False)[:18000])
+          # Inspect only advertised read-only resolver. Avoid invented slugs and write tools.
+          schema=selected.get("resolve_slugs",{})
+          props=schema.get("properties",{})
+          for country in ("Singapore","China","Malaysia"):
+              if {"kind","query"}<=set(props) and set(schema.get("required",[]))<={"kind","query"}:
+                  kind=next((k for k in props["kind"].get("enum",[]) if k in ("location","locations","loc")),None)
+                  args={"kind":kind,"query":country} if kind else None
+              elif "loc" in props and set(schema.get("required",[]))<={"loc"}:
+                  args={"loc":[country]} if props["loc"].get("type")=="array" else {"loc":country}
+              elif "location" in props and set(schema.get("required",[]))<={"location"}:
+                  args={"location":country}
+              else:
+                  args=None
+              if args:
+                  d=rpc("tools/call",{"name":"resolve_slugs","arguments":args})
+                  print("JSEEK_LOCATION",country,json.dumps(d,ensure_ascii=False)[:4000])
+              else:
+                  print("JSEEK_LOCATION_SCHEMA_REVIEW",country)
+          PY
