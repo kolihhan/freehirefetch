@@ -111,10 +111,10 @@ jobs:
           exact={k for x in current if (k:=role_identity(x)) and k[0]=="exact"}
           names={(norm(x.get("company")),norm(x.get("title"))) for x in current}
           found={}
-          for country in ("Singapore","China","Malaysia"):
+          for country in ("Singapore",):
               d=call("resolve_slugs",{"type":"locations","q":country})
               print("JSEEK_RESOLVE",country,json.dumps(d,ensure_ascii=False)[:6000])
-              matches={x["slug"] for x in walk(d) if isinstance(x.get("slug"),str) and any(str(x.get(k,"")).strip().casefold()==country.casefold() for k in ("name","label","displayName"))}
+              matches={x["slug"] for x in walk(d) if x.get("type")=="country" and isinstance(x.get("slug"),str) and any(str(x.get(k,"")).strip().casefold()==country.casefold() for k in ("name","label","displayName"))}
               if len(matches)!=1:
                   print("JSEEK_COUNTRY_UNRESOLVED",country,sorted(matches))
                   continue
