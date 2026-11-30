@@ -366,16 +366,21 @@ def classify_events(jobs: list[dict], seen: dict, now_iso: str, bootstrap: bool)
         fingerprint = content_fingerprint(job)
         hard_drop, flags = machine_flags(job)
         previous = next_seen.get(identity)
+        category = str(job.get("category") or "").strip().lower()
         kind = None
         if previous is None:
             kind = "NEW"
-        elif previous.get("fingerprint") != fingerprint:
+        elif (previous.get("fingerprint") != fingerprint
+              or ("category" in previous and previous["category"] != category)):
             kind = "CHANGED"
 
         # Refresh observation time even when no content event is emitted.
         # Otherwise unchanged active jobs can age out after a partial scan.
         next_seen[identity] = {
             "fingerprint": fingerprint,
+            # Seed legacy entries without replaying unchanged historical jobs.
+            # Later provider category corrections can change candidate selection.
+            "category": category,
             "last_seen": now_iso,
             "public_slug": job.get("public_slug"),
             "market": job.get("market") or job.get("country") or job.get("countries"),
