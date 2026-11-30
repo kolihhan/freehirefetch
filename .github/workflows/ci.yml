@@ -53,3 +53,59 @@ jobs:
 
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
+
+      - name: One-off SG research and supplementary source audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/sg-research-title-recovery-20261201'
+        run: |
+          python - <<'PY'
+          import json
+          import firehose_fetch as firehose
+          import freehire_fetch as worker
+          import candidate_snapshot as snapshot
+          q = firehose.SG_TITLE_QUERIES[0]
+          def collect(filtered):
+              jobs = {}
+              total = None
+              for offset in range(0, 1000, 100):
+                  p = worker.build_params("SG", "full", offset, 100, query=q)
+                  if filtered:
+                      p["category"] = ",".join(firehose.BROAD_CATEGORIES)
+                  payload = worker.http_fetch(p, timeout=20, retries=0)
+                  meta = payload["meta"]
+                  assert not meta.get("ignored_params"), meta
+                  rows = payload["data"]
+                  total = int(meta["total"])
+                  for row in rows:
+                      jobs[worker.job_identity(row)] = row
+                  if offset + len(rows) >= total:
+                      break
+                  assert len(rows) == 100, "Short nonterminal page"
+              assert len(jobs) == total, ("incomplete or changing result set", len(jobs), total)
+              return jobs
+          base = collect(True)
+          all_jobs = collect(False)
+          assert set(base) <= set(all_jobs), "live sets changed or filter mismatch"
+          delta = [all_jobs[k] for k in sorted(set(all_jobs)-set(base))]
+          candidates = snapshot.build_candidate_snapshot({"SG": [j for j in delta if not worker.machine_flags(j)[0]]}, "2026-12-01", "full")["candidates"]
+          print("SG_RESEARCH_AUDIT", json.dumps({"baseline": len(base), "unrestricted": len(all_jobs), "new_exact_ids": len(delta), "new_candidate_signals": len(candidates), "examples": [{"title": j["title"], "company": j["company"], "slug": j["public_slug"]} for j in candidates[:8]]}, ensure_ascii=False))
+          assert candidates, "No incremental candidate evidence"
+          PY
+          python - <<'PY'
+          import json
+          from urllib.parse import urlencode
+          from urllib.request import urlopen, Request
+          for country in ("SG", "Singapore", "CN", "China"):
+              url = "https://api.yubhub.co/search?" + urlencode({"q": "AI Engineer", "country": country, "perPage": 5, "page": 1})
+              try:
+                  with urlopen(Request(url, headers={"User-Agent": "freehirefetch-source-audit/1.0", "Accept": "application/json"}), timeout=15) as response:
+                      payload = json.load(response)
+                  if isinstance(payload, dict):
+                      rows = next((payload[k] for k in ("jobs", "data", "results", "hits", "items") if isinstance(payload.get(k), list)), [])
+                      meta = {k: v for k, v in payload.items() if not isinstance(v, (list, dict))}
+                      example = [{k: str(v)[:180] for k, v in row.items() if any(s in k.lower() for s in ("title", "company", "location", "country", "url", "apply", "id")) and not isinstance(v,(dict,list))} for row in rows[:2] if isinstance(row, dict)]
+                      print("YUBHUB_AUDIT", json.dumps({"country": country, "keys": list(payload), "meta": meta, "rows": len(rows), "row_keys": list(rows[0]) if rows and isinstance(rows[0],dict) else [], "examples": example}, ensure_ascii=False))
+                  else:
+                      print("YUBHUB_AUDIT", country, type(payload).__name__)
+              except Exception as e:
+                  print("YUBHUB_AUDIT", country, type(e).__name__, str(e)[:160])
+          PY
