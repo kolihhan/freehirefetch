@@ -55,6 +55,26 @@ class QualityTests(unittest.TestCase):
                 self.assertEqual(tags["experience_min_mentions"],[])
                 self.assertNotEqual(tags["ai_depth"],"AI_SYSTEM_DEVELOPMENT")
 
+    def test_routing_change_invalidates_only_affected_role_fingerprints(self):
+        from unittest.mock import patch
+        rows=[dict(source="market-api", title="AI Engineer", company="Example",
+                   url="https://sg.jobstreet.com/job/123", location="Central Region", market="SG"),
+              dict(source="freehire", title="AI Engineer", company="Example",
+                   url="https://freehire.me/jobs/stable", location="Singapore", market="SG")]
+        # Hold raw observations fixed and simulate the pre-expansion resolver.
+        with patch("public_quality.location_markets", side_effect=lambda value, *_: ["SG"] if value=="Singapore" else []):
+            previous,_=build(rows,NOW)
+        current,_=build(rows,NOW)
+        old={j["url"]:j for j in previous}
+        new={j["url"]:j for j in current}
+        affected=rows[0]["url"]
+        stable=rows[1]["url"]
+        self.assertEqual(old[affected]["location_markets"],[])
+        self.assertEqual(new[affected]["location_markets"],["SG"])
+        self.assertEqual(old[affected]["id"],new[affected]["id"])
+        self.assertNotEqual(old[affected]["content_fingerprint"],new[affected]["content_fingerprint"])
+        self.assertEqual(old[stable]["content_fingerprint"],new[stable]["content_fingerprint"])
+
     def test_explicit_local_place_names_recover_market_without_query_facets(self):
         cases = [("Wuxi, Jiangsu, cn", ["CN"]), ("无锡", ["CN"]),
                  ("Petaling Jaya, my", ["MY"]), ("Kota Bharu, Kelantan", ["MY"]),
