@@ -68,6 +68,7 @@ def _capturing_fetch_market(
     mode: str,
     max_rows: int = worker.API_MAX_ROWS,
     page_size: int = worker.API_MAX_PAGE_SIZE,
+    coverage: list[dict] | None = None,
 ) -> list[dict]:
     jobs = _ORIGINAL_FETCH_MARKET(
         fetch_json,
@@ -75,6 +76,7 @@ def _capturing_fetch_market(
         mode,
         max_rows=max_rows,
         page_size=page_size,
+        coverage=coverage,
     )
     _CAPTURED_JOBS[country.upper()] = [dict(job) for job in jobs]
     return jobs
