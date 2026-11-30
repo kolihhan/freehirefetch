@@ -81,3 +81,74 @@ jobs:
               jobs=feed.get("jobs",[])
               print("JEH_COUNTRY",json.dumps({"country":country,"reported_total":feed.get("total"),"updated":feed.get("updated"),"returned":len(jobs),"examples":[{k:j.get(k) for k in ("title","company","location","posted","url")} for j in jobs[:5]],"ai_title_examples":[{k:j.get(k) for k in ("title","company","location","posted","url")} for j in jobs if any(t in str(j.get("title","")).lower() for t in ("machine learning","ai engineer","research engineer","data scientist","llm"))][:8]},ensure_ascii=False))
           PY
+
+      - name: One-off targeted MCP and campus API audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'audit/independent-feeds-20261201'
+        run: |
+          python - <<'PY'
+          import json
+          from urllib.parse import urlencode, quote
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          def get(url):
+              req=Request(url,headers={"User-Agent":"freehirefetch-readonly-source-audit/1.0","Accept":"application/json"})
+              with urlopen(req,timeout=30) as r: return json.load(r)
+          root="https://xiaozhaobao.com.cn/api/open/v1"
+          try:
+              s=get(root+"/stats")
+              print("XZB_STATS",json.dumps(s,ensure_ascii=False)[:3000])
+              for q in ("大模型","自然语言处理","智能体"):
+                  d=get(root+"/jobs?"+urlencode({"q":q,"size":5,"page":1,"sort":"latest"}))
+                  print("XZB_QUERY",q,json.dumps(d,ensure_ascii=False)[:4500])
+          except Exception as e:
+              print("XZB_QUERY_ERROR",type(e).__name__,str(e)[:200])
+          endpoint="https://jobseveryhour.com/mcp"
+          session=None
+          protocol="2025-03-26"
+          serial=0
+          def rpc(method,params=None,notify=False):
+              global session,protocol,serial
+              serial+=1
+              body={"jsonrpc":"2.0","method":method}
+              if not notify: body["id"]=serial
+              if params is not None: body["params"]=params
+              headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","User-Agent":"freehirefetch-readonly-source-audit/1.0"}
+              if session: headers["Mcp-Session-Id"]=session
+              if method!="initialize": headers["MCP-Protocol-Version"]=protocol
+              req=Request(endpoint,data=json.dumps(body).encode(),headers=headers,method="POST")
+              with urlopen(req,timeout=30) as r:
+                  session=r.headers.get("Mcp-Session-Id") or session
+                  if r.status==202 or notify: return {}
+                  if "text/event-stream" in r.headers.get("Content-Type",""):
+                      for line in r:
+                          line=line.decode("utf-8").strip()
+                          if line.startswith("data:"):
+                              d=json.loads(line[5:])
+                              if d.get("id")==serial: return d
+                      raise ValueError("No matching JSON-RPC response")
+                  return json.load(r)
+          try:
+              init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
+              print("JEH_MCP_INIT",json.dumps({k:v for k,v in init.get("result",{}).items() if k in ("protocolVersion","serverInfo","capabilities")}))
+              if "error" in init: raise ValueError(str(init["error"]))
+              protocol=init["result"]["protocolVersion"]
+              rpc("notifications/initialized",notify=True)
+              listing=rpc("tools/list",{})
+              ts=listing.get("result",{}).get("tools",[])
+              print("JEH_MCP_TOOLS",json.dumps([{"name":t["name"],"inputSchema":t.get("inputSchema")} for t in ts],ensure_ascii=False)[:14000])
+              search=next((t for t in ts if t["name"]=="search_jobs"),None)
+              if search:
+                  schema=search.get("inputSchema",{})
+                  props=schema.get("properties",{})
+                  qkey=next((k for k in ("query","q","search","keyword") if props.get(k,{}).get("type")=="string"),None)
+                  if qkey and set(schema.get("required",[]))<={qkey,"limit"}:
+                      for q in ("AI Engineer Singapore","Research Engineer Singapore","Machine Learning Engineer Singapore","AI Engineer China","AI Engineer Malaysia"):
+                          args={qkey:q}
+                          if "limit" in props: args["limit"]=min(5,props["limit"].get("maximum",5))
+                          result=rpc("tools/call",{"name":"search_jobs","arguments":args})
+                          print("JEH_MCP_QUERY",q,json.dumps(result,ensure_ascii=False)[:6000])
+                  else:
+                      print("JEH_MCP_QUERY_SKIPPED","unsupported required schema; inspect tools/list first")
+          except Exception as e:
+              print("JEH_MCP_ERROR",type(e).__name__,str(e)[:300])
+          PY
