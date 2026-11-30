@@ -20,19 +20,25 @@ class RoutingMigrationProbe(unittest.TestCase):
         self.assertEqual(set(old_by_id),set(new_by_id))
         routes=set()
         fingerprints=set()
+        duplicate_changes=set()
         transitions=Counter()
         for key,j in new_by_id.items():
             prev=old_by_id[key]
             if prev["location_markets"]!=j["location_markets"]:
                 routes.add(key)
                 transitions[",".join(prev["location_markets"])+" -> "+",".join(j["location_markets"])]+=1
+            if prev["duplicate_review"]!=j["duplicate_review"]:
+                duplicate_changes.add(key)
             if prev["content_fingerprint"]!=j["content_fingerprint"]:
                 fingerprints.add(key)
         print("ROUTING_MIGRATION",json.dumps(dict(roles=len(new),observations=len(rows),
             changed_routes=len(routes),changed_fingerprints=len(fingerprints),
             stable_fingerprints=len(new)-len(fingerprints),
-            unexpected_changes=len(fingerprints-routes),missed_changes=len(routes-fingerprints),
+            duplicate_review_changes=len(duplicate_changes),
+            additional_duplicate_changes=len(duplicate_changes-routes),
+            unexpected_changes=len(fingerprints-routes-duplicate_changes),
+            missed_changes=len((routes|duplicate_changes)-fingerprints),
             transitions=dict(transitions))))
         self.assertGreater(len(new),0)
         self.assertGreater(len(routes),0)
-        self.assertEqual(routes,fingerprints)
+        self.assertEqual(routes|duplicate_changes,fingerprints)
