@@ -54,19 +54,14 @@ jobs:
       - name: Build clean projection against actual checked-out public feeds
         run: python public_quality.py
 
-      - name: One-off Job Seek public schema and market audit
+      - name: One-off Jseek actual market and overlap audit
         if: github.event_name == 'pull_request' && github.head_ref == 'audit/jseek-public-api-20261201'
         run: |
           python - <<'PY'
           import json,time
           from urllib.request import Request,urlopen
-          from urllib.error import HTTPError
-          try:
-              req=Request("https://jseek.co/openapi.json",headers={"Accept":"application/json","User-Agent":"freehirefetch-readonly-source-audit/1.0"})
-              with urlopen(req,timeout=20) as r: d=json.load(r)
-              print("JSEEK_OPENAPI",json.dumps({"info":d.get("info"),"paths":{p:{m:{"parameters":v.get("parameters"),"summary":v.get("summary")} for m,v in methods.items() if m=="get" and isinstance(v,dict)} for p,methods in d.get("paths",{}).items() if any(k in p.lower() for k in ("job","slug","location"))}},ensure_ascii=False)[:18000])
-          except Exception as e:
-              print("JSEEK_OPENAPI_ERROR",type(e).__name__,str(e)[:200])
+          from pathlib import Path
+          from public_quality import collect,role_identity,norm
           endpoint="https://jseek.co/mcp"
           session=None
           protocol="2025-03-26"
@@ -94,28 +89,49 @@ jobs:
                       raise ValueError("No matching JSON-RPC response")
                   return json.load(r)
           init=rpc("initialize",{"protocolVersion":protocol,"capabilities":{},"clientInfo":{"name":"freehirefetch-source-audit","version":"1.0"}})
-          print("JSEEK_INIT",json.dumps(init,ensure_ascii=False)[:2000])
           protocol=init["result"]["protocolVersion"]
           rpc("notifications/initialized",notify=True)
-          tools=rpc("tools/list",{}).get("result",{}).get("tools",[])
-          selected={t["name"]:t.get("inputSchema",{}) for t in tools if t["name"] in {"search_jobs","get_job_detail","resolve_slugs","list_taxonomies"}}
-          print("JSEEK_TOOLS",json.dumps(selected,ensure_ascii=False)[:18000])
-          # Inspect only advertised read-only resolver. Avoid invented slugs and write tools.
-          schema=selected.get("resolve_slugs",{})
-          props=schema.get("properties",{})
+          def call(name,args):
+              r=rpc("tools/call",{"name":name,"arguments":args}).get("result",{})
+              if r.get("isError"): return {"error":str(r)[:500]}
+              d=r.get("structuredContent")
+              if isinstance(d,dict): return d
+              for c in r.get("content",[]):
+                  if c.get("type")=="text":
+                      try: return json.loads(c["text"])
+                      except ValueError: pass
+              return {"unstructured":str(r)[:2000]}
+          def walk(x):
+              if isinstance(x,dict):
+                  yield x
+                  for v in x.values(): yield from walk(v)
+              elif isinstance(x,list):
+                  for v in x: yield from walk(v)
+          current,_,_,_=collect(Path("."))
+          exact={k for x in current if (k:=role_identity(x)) and k[0]=="exact"}
+          names={(norm(x.get("company")),norm(x.get("title"))) for x in current}
+          found={}
           for country in ("Singapore","China","Malaysia"):
-              if {"kind","query"}<=set(props) and set(schema.get("required",[]))<={"kind","query"}:
-                  kind=next((k for k in props["kind"].get("enum",[]) if k in ("location","locations","loc")),None)
-                  args={"kind":kind,"query":country} if kind else None
-              elif "loc" in props and set(schema.get("required",[]))<={"loc"}:
-                  args={"loc":[country]} if props["loc"].get("type")=="array" else {"loc":country}
-              elif "location" in props and set(schema.get("required",[]))<={"location"}:
-                  args={"location":country}
-              else:
-                  args=None
-              if args:
-                  d=rpc("tools/call",{"name":"resolve_slugs","arguments":args})
-                  print("JSEEK_LOCATION",country,json.dumps(d,ensure_ascii=False)[:4000])
-              else:
-                  print("JSEEK_LOCATION_SCHEMA_REVIEW",country)
+              d=call("resolve_slugs",{"type":"locations","q":country})
+              print("JSEEK_RESOLVE",country,json.dumps(d,ensure_ascii=False)[:6000])
+              matches={x["slug"] for x in walk(d) if isinstance(x.get("slug"),str) and any(str(x.get(k,"")).strip().casefold()==country.casefold() for k in ("name","label","displayName"))}
+              if len(matches)!=1:
+                  print("JSEEK_COUNTRY_UNRESOLVED",country,sorted(matches))
+                  continue
+              slug=next(iter(matches))
+              for q in ("AI Engineer","Research Engineer","Machine Learning"):
+                  result=call("search_jobs",{"q":q,"loc":slug})
+                  posts=[j for j in walk(result) if j.get("id") and j.get("title")]
+                  print("JSEEK_SEARCH",json.dumps({"country":country,"loc":slug,"query":q,"totalCompanies":result.get("totalCompanies"),"keys":list(result) if isinstance(result,dict) else [],"postings":[{"id":j.get("id"),"title":j.get("title"),"company":j.get("company")} for j in posts],"error":result.get("error")},ensure_ascii=False)[:5000])
+                  for j in posts: found[str(j["id"])]=j
+          print("JSEEK_PREVIEW_TOTAL",len(found))
+          for uid in list(found)[:5]:
+              d=call("get_job_detail",{"id":uid})
+              candidates=[j for j in walk(d) if j.get("title")]
+              j=candidates[0] if candidates else {}
+              urls={k:v for k,v in j.items() if isinstance(v,str) and v.startswith("https://") and len(v)<1000}
+              ids={k for u in urls.values() if (k:=role_identity({"url":u})) and k[0]=="exact"}
+              company=j.get("company") or j.get("companyName")
+              if isinstance(company,dict): company=company.get("name")
+              print("JSEEK_DETAIL",json.dumps({"id":uid,"keys":list(j),"title":j.get("title"),"company":company,"urls":urls,"recognized_exact":bool(ids),"known_exact":bool(ids&exact),"title_overlap":(norm(company),norm(j.get("title"))) in names},ensure_ascii=False))
           PY
