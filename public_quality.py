@@ -62,20 +62,28 @@ def role_identity(row):
     # Unknown sites may use query/fragment as identity. Do not strip them.
     return ("literal",url)
 
-def location_markets(value, source_url=""):
+def legacy_location_markets(value):
+    """Frozen pre-#82 routing rules, solely for fingerprint compatibility."""
     text=clean_text(value)
     result=[]
     for market,pattern in (
       ("SG",r"\bSingapore\b|新加坡"),
-      ("MY",r"\b(?:Malaysia|Kuala Lumpur|Penang|Selangor|Johor|Cyberjaya|Putrajaya|Petaling Jaya|Kelantan|Malacca|Melaka|Sarawak|Kuching)\b|马来西亚|吉隆坡|槟城|八打灵再也|吉兰丹|马六甲|砂拉越|古晋"),
-      ("CN",r"\b(?:China|Beijing|Shanghai|Shenzhen|Guangzhou|Hangzhou|Chengdu|Nanjing|Suzhou|Wuhan|Xi.an|Chongqing|Tianjin|Ningbo|Xiamen|Fuzhou|Hefei|Wuxi|Jiangsu)\b|中国大陆|中国|北京|上海|深圳|广州|杭州|成都|南京|苏州|武汉|西安|重庆|天津|宁波|厦门|福州|合肥|无锡|江苏")):
+      ("MY",r"\b(?:Malaysia|Kuala Lumpur|Penang|Selangor|Johor|Cyberjaya|Putrajaya)\b|马来西亚|吉隆坡|槟城"),
+      ("CN",r"\b(?:China|Beijing|Shanghai|Shenzhen|Guangzhou|Hangzhou|Chengdu|Nanjing|Suzhou|Wuhan|Xi.an|Chongqing|Tianjin|Ningbo|Xiamen|Fuzhou|Hefei)\b|中国大陆|中国|北京|上海|深圳|广州|杭州|成都|南京|苏州|武汉|西安|重庆|天津|宁波|厦门|福州|合肥")):
         if re.search(pattern,text,re.I): result.append(market)
-    # JobStreet SG uses local administrative region labels without a country.
-    # Never infer location from a market query facet or an aggregator URL.
+    return result
+
+def location_markets(value, source_url=""):
+    text=clean_text(value)
+    result=set(legacy_location_markets(value))
+    for market,pattern in (
+      ("MY",r"\b(?:Petaling Jaya|Kelantan|Malacca|Melaka|Sarawak|Kuching)\b|八打灵再也|吉兰丹|马六甲|砂拉越|古晋"),
+      ("CN",r"\b(?:Wuxi|Jiangsu)\b|无锡|江苏")):
+        if re.search(pattern,text,re.I): result.add(market)
     if not result and urlsplit(source_url).hostname == "sg.jobstreet.com":
         if re.fullmatch(r"(?:[A-Za-z][A-Za-z .'\-]*,\s*)?(?:Central|West|East|North|North-East) Region(?: \(City Area\))?", text, re.I):
-            result.append("SG")
-    return result
+            result.add("SG")
+    return [market for market in ("SG","MY","CN") if market in result]
 
 def norm(value):
     return re.sub(r"[^\w]+","",clean_text(value).casefold())
@@ -207,7 +215,13 @@ def build(rows,now,probes=()):
         job["role_tags"]["source_checked_at"]=tag_source.get("jd_checked_at") or tag_source.get("observed_at")
         job["role_tags"]["identity_conflict"]=conflict
         # Digest substantive evidence, not run time or mutable shard number.
-        job["content_fingerprint"]=hashlib.sha256(json.dumps({"title":job["title"],"company":job["company"],"locations":locations,"markets":markets,"conflict":conflict,"jd":((jd or {}).get("jd_ref") or {}).get("sha256") if jd and isinstance(jd.get("jd_ref"),dict) else bool(jd),"source_states":sorted({(str(x.get("source")),str(x.get("source_run_status")),str(x.get("discovery_freshness"))) for x in items}),"routes":[(p["source"],p["status"],p["fresh"]) for p in routes],"role_tags":{k:v for k,v in job["role_tags"].items() if k!="source_checked_at"},"metadata":sorted({json.dumps({k:x.get(k) for k in ("salary","salary_summary","salary_components","employment_type","experience","education","posted_at","recruit_label")},ensure_ascii=False,sort_keys=True) for x in items})},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        fingerprint_payload={"title":job["title"],"company":job["company"],"locations":locations,"markets":markets,"conflict":conflict,"jd":((jd or {}).get("jd_ref") or {}).get("sha256") if jd and isinstance(jd.get("jd_ref"),dict) else bool(jd),"source_states":sorted({(str(x.get("source")),str(x.get("source_run_status")),str(x.get("discovery_freshness"))) for x in items}),"routes":[(p["source"],p["status"],p["fresh"]) for p in routes],"role_tags":{k:v for k,v in job["role_tags"].items() if k!="source_checked_at"},"metadata":sorted({json.dumps({k:x.get(k) for k in ("salary","salary_summary","salary_components","employment_type","experience","education","posted_at","recruit_label")},ensure_ascii=False,sort_keys=True) for x in items})}
+        # Preserve existing digests for roles whose routing is unchanged from
+        # the pre-#82 baseline. Only materially different routes get a new key.
+        legacy_markets=sorted({m for location in locations for m in legacy_location_markets(location)})
+        if loc_markets != legacy_markets:
+            fingerprint_payload["location_markets"]=loc_markets
+        job["content_fingerprint"]=hashlib.sha256(json.dumps(fingerprint_payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
         for field in ("company","locations","location_markets"):
             if not job[field]: missing[field]+=1
         jobs.append(job)
