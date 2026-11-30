@@ -96,14 +96,49 @@ def _latest_run_events(health: dict, events: list[dict]) -> dict[str, dict]:
     return latest
 
 
-def _record_candidate_evidence(root: Path, events: list[dict], snapshot: dict) -> None:
+def _restore_previous_evidence(events: list[dict], snapshot: dict, previous_success: str | None) -> int:
+    """Migrate only the last verified, still-retained pre-journal snapshot."""
+    if not previous_success or snapshot.get("generated_at") != previous_success:
+        return 0
+    by_seq: dict[int, list[dict]] = {}
+    for row in [*snapshot.get("candidates", []), *snapshot.get("unassigned_candidates", [])]:
+        if not isinstance(row, dict):
+            continue
+        seq = row.get("event_seq")
+        if type(seq) is int:
+            by_seq.setdefault(seq, []).append(row)
+    restored = 0
+    for event in events:
+        if ("candidate_rows" in event or event.get("detected_at") != previous_success
+                or event.get("kind") not in {"NEW", "CHANGED"}):
+            continue
+        rows = [row for row in by_seq.get(event.get("seq"), [])
+                if row.get("identity") == event.get("identity")
+                and row.get("event_kind") == event.get("kind")
+                and (not event.get("public_slug") or row.get("public_slug") == event["public_slug"])
+                and row.get("title")]
+        if rows:
+            event["candidate_rows"] = rows
+            restored += len(rows)
+    return restored
+
+
+def _read_object(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _record_candidate_evidence(root: Path, events: list[dict], snapshot: dict, *, dirty: bool = False) -> None:
     """Retain the actual scored candidate rows on their existing event sequence."""
     by_seq: dict[int, list[dict]] = {}
     for row in [*snapshot.get("candidates", []), *snapshot.get("unassigned_candidates", [])]:
         seq = row.get("event_seq")
         if isinstance(seq, int) and not isinstance(seq, bool):
             by_seq.setdefault(seq, []).append(row)
-    if not by_seq:
+    if not by_seq and not dirty:
         return
     missing = set(by_seq)
     for event in events:
@@ -169,6 +204,8 @@ def _run_with_candidate_snapshot(
     now=None,
 ) -> dict:
     root = Path(root)
+    previous_snapshot = _read_object(root / "feed" / "candidates.json")
+    previous_success = _read_object(root / "health.json").get("last_success")
     _CAPTURED_JOBS.clear()
     health = _ORIGINAL_RUN(mode, root, fetch_json=fetch_json, now=now)
     mode = health["mode"]  # Effective mode may be a long-gap full catch-up.
@@ -181,7 +218,8 @@ def _run_with_candidate_snapshot(
         generated_at=str(health.get("last_success") or ""),
         mode=mode,
     )
-    _record_candidate_evidence(root, events, snapshot)
+    restored = _restore_previous_evidence(events, previous_snapshot, previous_success)
+    _record_candidate_evidence(root, events, snapshot, dirty=bool(restored))
     candidate_snapshot.write_candidate_snapshot(root, snapshot)
 
     if mode == "full":
