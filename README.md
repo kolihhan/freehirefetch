@@ -97,6 +97,14 @@ Bounded read-only audits, not exhaustive market or applicant eligibility checks.
 | Finder Jobs | UNVERIFIED_TIMEOUT at MCP initialization; do not report zero jobs. | [#75](https://github.com/kolihhan/freehirefetch/pull/75) |
 | Job Seek | Supplemental lookup only: no pagination; 10 details returned provider URLs rather than exact employer ATS IDs; CC BY-NC data restrictions. | [#76](https://github.com/kolihhan/freehirefetch/pull/76) |
 
+### Independent CN source follow-up (2026-12-01 MYT)
+
+- **Job Radar** ([source](https://github.com/lijiaqi-AI-Product-Manager/job_radar), [data license](https://github.com/lijiaqi-AI-Product-Manager/job_radar/blob/main/docs/DATA-LICENSE.md)): actively maintained independent query dataset and CLI/MCP; author-reported 2026-11-26 snapshot contains 315,373 visible records, 307,662 with JD. These are source-reported inventory, not distinct live jobs. MIT covers code only; no independent dataset license grants third-party content redistribution. Keep separate read-only queries and source-specific attribution; do not mirror its database or JD into this public feed without applicable rights. No new integration or incremental yield claim in this pass.
+- **AI Job Radar** ([source](https://github.com/krisaruz/ai-job-radar)): compared complete published daily JSON files for Nov 29 and 30; each contains 126 distinct platform/job-ID pairs, 122 nonempty distinct URLs, 113 descriptions longer than 100 characters on Nov 30. Zero identity additions/removals; only `scraped_at` changed for all 126 rows. Both days' files are accessible, but a refreshed timestamp alone does not establish source liveness. No repository-level license identified. Supplemental lookup only; no bulk republication or claimed incremental coverage against FreeHire.
+- **AI Career Radar** and **AI Jobs Finder**: checked repository trees; no maintained downloadable job snapshot identified. Do not duplicate collection machinery.
+- **Jobiba**: three bounded API calls timed out; no coverage evidence ([#84](https://github.com/kolihhan/freehirefetch/pull/84)). Do not treat unavailable as zero.
+- **CN extra title windows**: paired live two-day REST experiment found zero additional core-AI duties or selected candidates ([#87](https://github.com/kolihhan/freehirefetch/pull/87)); leave production queries unchanged. Not proof of long-term coverage completeness.
+
 Future source adoption requires verified target-country coverage, usable identifiers and employer routes, freshness, compliant reuse, and incremental value after exact-source deduplication. Keep applicant matching and all applications outside this repository.
 
 ## Automation
