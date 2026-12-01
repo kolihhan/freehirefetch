@@ -1,24 +1,285 @@
 {
-  "changed": 0,
-  "duration_seconds": 12.149,
-  "first_seq": 31282,
-  "last_seq": 96971,
-  "last_success": "2026-11-30T15:40:35.799114Z",
+  "changed": 4383,
+  "coverage_status": "PARTIAL_OR_UNSTABLE",
+  "duration_seconds": 817.444,
+  "first_seq": 31595,
+  "last_seq": 102461,
+  "last_success": "2026-12-01T03:11:17.752199Z",
   "markets": {
     "CN": {
-      "fetched": 306,
-      "title_hard_drops": 30
+      "fetched": 11650,
+      "title_hard_drops": 818
     },
     "MY": {
-      "fetched": 314,
-      "title_hard_drops": 32
+      "fetched": 12168,
+      "title_hard_drops": 1761
     },
     "SG": {
-      "fetched": 732,
-      "title_hard_drops": 88
+      "fetched": 25538,
+      "title_hard_drops": 3803
     }
   },
-  "mode": "delta",
-  "new": 475,
-  "retained_events": 65690
+  "mode": "full",
+  "mode_reason": "REQUESTED",
+  "new": 1107,
+  "previous_success_gap_hours": 11.512,
+  "requested_mode": "full",
+  "retained_events": 70867,
+  "scan_windows": [
+    {
+      "categories": [
+        "software_engineering",
+        "backend"
+      ],
+      "country": "SG",
+      "duplicate_rows": 472,
+      "pages": 66,
+      "query": null,
+      "reported_total_first": 6546,
+      "reported_total_last": 6548,
+      "row_cap": 10000,
+      "rows": 6548,
+      "status": "UNSTABLE",
+      "unique_rows": 6076
+    },
+    {
+      "categories": [
+        "data_engineering",
+        "data_science",
+        "data_analytics",
+        "ml_ai",
+        "ai_engineering"
+      ],
+      "country": "SG",
+      "duplicate_rows": 223,
+      "pages": 59,
+      "query": null,
+      "reported_total_first": 5857,
+      "reported_total_last": 5857,
+      "row_cap": 10000,
+      "rows": 5857,
+      "status": "UNSTABLE",
+      "unique_rows": 5634
+    },
+    {
+      "categories": [
+        "qa"
+      ],
+      "country": "SG",
+      "duplicate_rows": 0,
+      "pages": 16,
+      "query": null,
+      "reported_total_first": 1535,
+      "reported_total_last": 1535,
+      "row_cap": 10000,
+      "rows": 1535,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 1535
+    },
+    {
+      "categories": [
+        "security",
+        "solutions_engineering",
+        "devops",
+        "sre",
+        "network_engineering"
+      ],
+      "country": "SG",
+      "duplicate_rows": 716,
+      "pages": 78,
+      "query": null,
+      "reported_total_first": 7774,
+      "reported_total_last": 7774,
+      "row_cap": 10000,
+      "rows": 7774,
+      "status": "UNSTABLE",
+      "unique_rows": 7058
+    },
+    {
+      "categories": [
+        "frontend",
+        "fullstack",
+        "mobile"
+      ],
+      "country": "SG",
+      "duplicate_rows": 0,
+      "pages": 43,
+      "query": null,
+      "reported_total_first": 4272,
+      "reported_total_last": 4272,
+      "row_cap": 10000,
+      "rows": 4272,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 4272
+    },
+    {
+      "categories": [],
+      "country": "SG",
+      "duplicate_rows": 0,
+      "pages": 7,
+      "query": "title:\"research engineer\" OR title:\"research assistant\" OR title:\"applied scientist\" OR title:\"research associate\" OR title:\"research scientist\"",
+      "reported_total_first": 676,
+      "reported_total_last": 676,
+      "row_cap": 10000,
+      "rows": 676,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 676
+    },
+    {
+      "categories": [],
+      "country": "SG",
+      "duplicate_rows": 137,
+      "pages": 28,
+      "query": "title:\"LLM engineer\" OR title:\"AI engineer\" OR title:\"agent engineer\" OR title:\"NLP engineer\"",
+      "reported_total_first": 2748,
+      "reported_total_last": 2748,
+      "row_cap": 10000,
+      "rows": 2748,
+      "status": "UNSTABLE",
+      "unique_rows": 2611
+    },
+    {
+      "categories": [
+        "data_engineering",
+        "data_science",
+        "data_analytics",
+        "ml_ai",
+        "ai_engineering"
+      ],
+      "country": "CN",
+      "duplicate_rows": 100,
+      "pages": 42,
+      "query": null,
+      "reported_total_first": 4168,
+      "reported_total_last": 4168,
+      "row_cap": 10000,
+      "rows": 4168,
+      "status": "UNSTABLE",
+      "unique_rows": 4068
+    },
+    {
+      "categories": [
+        "software_engineering",
+        "backend",
+        "qa",
+        "security",
+        "solutions_engineering",
+        "devops",
+        "sre",
+        "network_engineering",
+        "frontend",
+        "fullstack",
+        "mobile"
+      ],
+      "country": "CN",
+      "duplicate_rows": 1877,
+      "pages": 80,
+      "query": null,
+      "reported_total_first": 7916,
+      "reported_total_last": 7916,
+      "row_cap": 10000,
+      "rows": 7916,
+      "status": "UNSTABLE",
+      "unique_rows": 6039
+    },
+    {
+      "categories": [],
+      "country": "CN",
+      "duplicate_rows": 21,
+      "pages": 29,
+      "query": "title:大模型 OR title:智能体 OR title:自然语言处理",
+      "reported_total_first": 2898,
+      "reported_total_last": 2898,
+      "row_cap": 10000,
+      "rows": 2898,
+      "status": "UNSTABLE",
+      "unique_rows": 2877
+    },
+    {
+      "categories": [
+        "software_engineering",
+        "backend"
+      ],
+      "country": "MY",
+      "duplicate_rows": 0,
+      "pages": 33,
+      "query": null,
+      "reported_total_first": 3252,
+      "reported_total_last": 3252,
+      "row_cap": 10000,
+      "rows": 3252,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 3252
+    },
+    {
+      "categories": [
+        "data_engineering",
+        "data_science",
+        "data_analytics",
+        "ml_ai",
+        "ai_engineering"
+      ],
+      "country": "MY",
+      "duplicate_rows": 0,
+      "pages": 25,
+      "query": null,
+      "reported_total_first": 2474,
+      "reported_total_last": 2474,
+      "row_cap": 10000,
+      "rows": 2474,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 2474
+    },
+    {
+      "categories": [
+        "qa"
+      ],
+      "country": "MY",
+      "duplicate_rows": 0,
+      "pages": 11,
+      "query": null,
+      "reported_total_first": 1090,
+      "reported_total_last": 1090,
+      "row_cap": 10000,
+      "rows": 1090,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 1090
+    },
+    {
+      "categories": [
+        "security",
+        "solutions_engineering",
+        "devops",
+        "sre",
+        "network_engineering"
+      ],
+      "country": "MY",
+      "duplicate_rows": 0,
+      "pages": 34,
+      "query": null,
+      "reported_total_first": 3400,
+      "reported_total_last": 3400,
+      "row_cap": 10000,
+      "rows": 3400,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 3400
+    },
+    {
+      "categories": [
+        "frontend",
+        "fullstack",
+        "mobile"
+      ],
+      "country": "MY",
+      "duplicate_rows": 0,
+      "pages": 20,
+      "query": null,
+      "reported_total_first": 1952,
+      "reported_total_last": 1952,
+      "row_cap": 10000,
+      "rows": 1952,
+      "status": "REPORTED_WINDOW_COMPLETE",
+      "unique_rows": 1952
+    }
+  ]
 }
