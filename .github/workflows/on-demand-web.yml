@@ -29,10 +29,9 @@ jobs:
       - name: Verify real Chromium rendering
         run: python on_demand_web.py --browser-test
       - name: Read exact public URLs
-        env:
-          NO_PROXY: ""
-          no_proxy: ""
-        run: python on_demand_web.py --request on_demand_web_request.json --out artifacts/on-demand-web
+        run: |
+          unset NO_PROXY no_proxy
+          python on_demand_web.py --request on_demand_web_request.json --out artifacts/on-demand-web
       - name: Upload evidence (including partial failures)
         if: always()
         uses: actions/upload-artifact@v4
