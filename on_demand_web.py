@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Bounded, read-only public HTTPS page reader. No credentials or applications."""
+from __future__ import annotations
+import argparse
+import hashlib
+import ipaddress
+import json
+import re
+import select
+import socket
+import socketserver
+import threading
+import time
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlsplit, urljoin
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
+from browser_liveness import BLOCKED_RE, CLOSED_RE, APPLY_RE
+
+MAX_RAW=8_000_000
+MAX_TEXT=150_000
+MAX_TARGETS=5
+BLOCK_CODES={401,403,429}
+ROLE_MARKERS=re.compile(r"responsibilit|qualifications?|requirements?|job description|what you.ll do|岗位职责|任职要求|岗位要求|招聘条件|招聘要求|工作职责",re.I)
+HOST_PATTERN=re.compile(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?",re.I)
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+def write(path,obj):
+    path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+def public_url(url):
+    if not isinstance(url,str) or len(url)>1800 or any(ord(c)<33 for c in url):
+        raise ValueError("invalid URL")
+    p=urlsplit(url)
+    h=p.hostname or ""
+    if p.scheme!="https" or p.username or p.password or p.port not in (None,443) or p.fragment:
+        raise ValueError("HTTPS public URL only")
+    if not HOST_PATTERN.fullmatch(h) or "." not in h or h.endswith((".local",".internal",".localhost",".test",".invalid")):
+        raise ValueError("public DNS hostname required")
+    try:
+        ipaddress.ip_address(h)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("IP literals not allowed")
+    if any(re.search(r"(?:^|[&;])"+k+r"=",p.query,re.I) for k in ("token","access_token","auth","password","signature","session","api_key","code")):
+        raise ValueError("possible credential-bearing URL")
+    return p
+
+def validate(data):
+    if not isinstance(data,dict) or set(data)!={"request_id","targets"}:
+        raise ValueError("invalid request schema")
+    if not isinstance(data["request_id"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",data["request_id"]):
+        raise ValueError("invalid request id")
+    ts=data["targets"]
+    if not isinstance(ts,list) or not 1<=len(ts)<=MAX_TARGETS:
+        raise ValueError("1-5 public targets required")
+    seen=set()
+    for t in ts:
+        if not isinstance(t,dict) or set(t)!={"url","kind","expected_title"}:
+            raise ValueError("target schema: url, kind, expected_title")
+        public_url(t["url"])
+        if t["kind"] not in ("role","document","listing") or not isinstance(t["expected_title"],str) or len(t["expected_title"])>200:
+            raise ValueError("invalid target")
+        if t["url"] in seen:
+            raise ValueError("duplicate URL")
+        seen.add(t["url"])
+    return data
+
+def public_addresses(host):
+    # Resolve and pin the actual outbound IP in the proxy, not only preflight DNS.
+    public_url("https://"+host+"/")
+    addresses=list(dict.fromkeys(x[4][0] for x in socket.getaddrinfo(host,443,type=socket.SOCK_STREAM)))
+    if not addresses or any(not ipaddress.ip_address(x).is_global or ipaddress.ip_address(x).is_multicast for x in addresses):
+        raise ValueError("non-public DNS destination")
+    return addresses
+
+class Tunnel(socketserver.StreamRequestHandler):
+    def handle(self):
+        self.connection.settimeout(8)
+        upstream=None
+        try:
+            line=self.rfile.readline(4096).decode("ascii","strict").strip()
+            parts=line.split()
+            if len(parts)!=3 or parts[0]!="CONNECT" or not parts[1].endswith(":443"):
+                raise ValueError("only HTTPS CONNECT allowed")
+            host=parts[1][:-4]
+            for _ in range(80):
+                h=self.rfile.readline(4096)
+                if h in (b"\r\n",b"\n"):
+                    break
+                if not h:
+                    raise ValueError("incomplete request")
+            else:
+                raise ValueError("oversized request headers")
+            addresses=public_addresses(host)
+            for address in addresses[:4]:
+                try:
+                    upstream=socket.create_connection((address,443),timeout=5)
+                    break
+                except OSError:
+                    continue
+            if upstream is None:
+                raise OSError("no public endpoint connected")
+            self.connection.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
+            upstream.settimeout(5)
+            self.connection.settimeout(5)
+            deadline=time.monotonic()+45
+            total=0
+            while time.monotonic()<deadline and total<32_000_000:
+                readable,_,_=select.select([self.connection,upstream],[],[],2)
+                for src in readable:
+                    data=src.recv(65536)
+                    if not data:
+                        return
+                    total+=len(data)
+                    dst=upstream if src is self.connection else self.connection
+                    dst.sendall(data)
+        except (ValueError,OSError,UnicodeError):
+            if upstream is None:
+                try:
+                    self.connection.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                except OSError:
+                    pass
+        finally:
+            if upstream is not None:
+                upstream.close()
+
+class Proxy(socketserver.ThreadingTCPServer):
+    daemon_threads=True
+    allow_reuse_address=True
+
+class PublicRedirect(HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        public_url(newurl)
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+class TextPage(HTMLParser):
+    def __init__(self,base):
+        super().__init__(convert_charrefs=True)
+        self.base=base
+        self.skip=0
+        self.in_title=False
+        self.title=[]
+        self.parts=[]
+        self.links=[]
+        self.anchor=None
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag in ("script","style","noscript","svg","template"):
+            self.skip+=1
+        if self.skip:
+            return
+        if tag=="title":
+            self.in_title=True
+        if tag in ("h1","h2","h3","h4","p","li","div","br","section","article","tr"):
+            self.parts.append("\n")
+        if tag=="a":
+            self.anchor=[a.get("href",""),[]]
+    def handle_endtag(self,tag):
+        if tag in ("script","style","noscript","svg","template") and self.skip:
+            self.skip-=1
+        if self.skip:
+            return
+        if tag=="title":
+            self.in_title=False
+        if tag=="a" and self.anchor:
+            href,label=self.anchor
+            label=" ".join(" ".join(label).split())[:250]
+            url=urljoin(self.base,href)
+            if href and label and len(self.links)<150 and urlsplit(url).scheme in ("https","mailto"):
+                self.links.append({"text":label,"url":url[:1800]})
+            self.anchor=None
+    def handle_data(self,data):
+        if self.skip:
+            return
+        if self.in_title:
+            self.title.append(data)
+        self.parts.append(data)
+        if self.anchor:
+            self.anchor[1].append(data)
+    def result(self):
+        return {"title":" ".join(self.title).strip()[:300],
+                "text":"\n".join(x for x in (" ".join(x.split()) for x in "".join(self.parts).splitlines()) if x),
+                "links":self.links}
+
+def norm(s):
+    return " ".join(re.findall(r"\w+",str(s).casefold()))
+
+def assess(target,obs):
+    status=obs.get("http_status")
+    if status in BLOCK_CODES:
+        return "ACCESS_RESTRICTED"
+    if status is None or status>=400:
+        return "HTTP_OR_NETWORK_ERROR"
+    text=obs.get("text","")
+    title=obs.get("title","")
+    if BLOCKED_RE.search((title+"\n"+text)[:3500]):
+        return "ACCESS_RESTRICTED"
+    if CLOSED_RE.search(text[:10000]):
+        return "EXPLICIT_CLOSURE_SIGNAL"
+    expected=norm(target["expected_title"])
+    obs["expected_title_match"]=bool(expected and expected in norm(title+"\n"+text))
+    if len(text)<250:
+        return "INCOMPLETE_TEXT"
+    if target["kind"]=="role" and (not ROLE_MARKERS.search(text) or (expected and not obs["expected_title_match"])):
+        return "INCOMPLETE_TEXT"
+    if expected and not obs["expected_title_match"]:
+        return "TEXT_IDENTITY_UNCONFIRMED"
+    return "TEXT_RETRIEVED"
+
+def fetch_http(target,proxy):
+    obs={"method":"HTTP","requested_url":target["url"],"requested_at":now()}
+    try:
+        opener=build_opener(ProxyHandler({"https":proxy}),PublicRedirect)
+        req=Request(target["url"],headers={"User-Agent":"PublicJobReader/1.0","Accept":"text/html,application/json","Cache-Control":"no-cache","Pragma":"no-cache"})
+        with opener.open(req,timeout=18) as res:
+            obs.update(http_status=res.status,final_url=res.geturl(),received_at=now(),
+                       headers={k:res.headers.get(k) for k in ("Date","Age","Cache-Control","Content-Type","ETag","X-Cache","Retry-After")})
+            public_url(res.geturl())
+            raw=res.read(MAX_RAW+1)
+        if len(raw)>MAX_RAW:
+            raise ValueError("response exceeds size bound")
+        obs["raw_sha256"]=hashlib.sha256(raw).hexdigest()
+        obs["raw_bytes"]=len(raw)
+        ct=obs["headers"].get("Content-Type") or ""
+        if "html" in ct:
+            parser=TextPage(obs["final_url"])
+            parser.feed(raw.decode("utf-8","replace"))
+            obs.update(parser.result())
+        elif "json" in ct or "text/plain" in ct:
+            obs.update(title="",text=raw.decode("utf-8","replace"),links=[])
+        else:
+            obs.update(status="UNSUPPORTED_CONTENT_TYPE",text="")
+            return obs,raw
+        obs["status"]=assess(target,obs)
+        return obs,raw
+    except HTTPError as e:
+        obs.update(http_status=e.code,received_at=now(),error=str(e),headers={"Retry-After":e.headers.get("Retry-After")})
+    except Exception as e:
+        obs.update(error=type(e).__name__+": "+str(e)[:250])
+    obs["status"]=assess(target,obs)
+    return obs,None
+
+def render(target,browser,proxy):
+    obs={"method":"PLAYWRIGHT","requested_url":target["url"],"requested_at":now()}
+    context=browser.new_context(proxy={"server":proxy,"bypass":""},accept_downloads=False,service_workers="block")
+    seen=[0]
+    def gate(route):
+        seen[0]+=1
+        req=route.request
+        try:
+            public_url(req.url)
+            allowed=seen[0]<=150 and req.method in ("GET","HEAD") and req.resource_type not in ("image","media","font")
+        except ValueError:
+            allowed=False
+        if allowed:
+            route.continue_()
+        else:
+            route.abort()
+    context.route("**/*",gate)
+    # Don't permit WebSocket communication or user interaction.
+    context.route_web_socket("**/*",lambda ws:ws.close())
+    page=context.new_page()
+    try:
+        response=page.goto(target["url"],wait_until="domcontentloaded",timeout=18000)
+        obs.update(http_status=response.status if response else None,final_url=page.url,received_at=now())
+        if obs["http_status"] not in BLOCK_CODES:
+            # Bounded hydration; no clicks, logins, form submissions or challenge bypass.
+            page.wait_for_timeout(2500)
+        public_url(page.url)
+        obs.update(final_url=page.url,title=page.title()[:300],
+                   text=page.locator("body").inner_text(timeout=4000),
+                   links=page.locator("a[href]").evaluate_all("""els=>els.slice(0,150).map(e=>({text:(e.innerText||'').trim().slice(0,250),url:e.href.slice(0,1800)})).filter(e=>e.text && /^(https:|mailto:)/.test(e.url))"""))
+        obs["status"]=assess(target,obs)
+        obs["apply_control_hint"]=bool(APPLY_RE.search(obs["text"][:MAX_TEXT]))
+        return obs
+    except Exception as e:
+        obs.update(error=type(e).__name__+": "+str(e).splitlines()[0][:250],status="BROWSER_ERROR")
+        return obs
+    finally:
+        obs["resource_requests"]=seen[0]
+        context.close()
+
+def compact(obs):
+    return {k:v for k,v in obs.items() if k not in ("text","links")}
+
+def save(directory,index,target,observations,raw):
+    best=observations[-1]
+    # If fallback fails, keep the partial HTTP text as an alternative, not a success.
+    text=best.get("text","")
+    if not text and len(observations)>1:
+        text=observations[0].get("text","")
+    for o in observations:
+        if len(o.get("text",""))>MAX_TEXT:
+            o["text_truncated"]=True
+            o["text"]=o["text"][:MAX_TEXT]
+    write(directory/(f"{index:02d}.page.json"),{"target":target,"observations":observations,"status":best["status"],
+         "note":"Source observation only. No eligibility, current vacancy, or submission verdict."})
+    (directory/(f"{index:02d}.txt")).write_text(text[:MAX_TEXT],encoding="utf-8")
+    if raw is not None:
+        (directory/(f"{index:02d}.raw")).write_bytes(raw)
+    return {"target":target,"status":best["status"],"text_chars":len(best.get("text","")),"observations":[compact(o) for o in observations]}
+
+def self_test():
+    from unittest.mock import patch
+    t={"url":"https://example.org/jobs/123","kind":"role","expected_title":"AI Engineer"}
+    assert validate({"request_id":"test","targets":[t]})
+    for u in ("http://example.org","https://127.0.0.1/","https://localhost/","https://foo.internal/","https://user:pw@example.org/","https://example.org/?token=abc","https://example.org:444/"):
+        try:
+            public_url(u)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsafe URL accepted")
+    with patch("socket.getaddrinfo",return_value=[(2,1,6,"",("169.254.169.254",443))]):
+        try:
+            public_addresses("example.org")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("nonpublic address accepted")
+    p=TextPage(t["url"])
+    p.feed("<title>AI Engineer</title><script>hidden_secret</script><p>Responsibilities: "+("LLM research. "*40)+"</p><a href='/apply'>Apply</a>")
+    o=p.result();o["http_status"]=200
+    assert "hidden_secret" not in o["text"] and o["links"][0]["url"]=="https://example.org/apply"
+    assert assess(t,o)=="TEXT_RETRIEVED"
+    assert assess(t,{"http_status":429,"text":"Responsibilities"})=="ACCESS_RESTRICTED"
+    assert assess(t,{"http_status":200,"text":"Loading..."})=="INCOMPLETE_TEXT"
+    assert assess(t,{"http_status":200,"text":"This position is no longer available"})=="EXPLICIT_CLOSURE_SIGNAL"
+    assert assess(t,{"http_status":200,"text":"Qualifications: "+("Python "*100)})=="INCOMPLETE_TEXT"
+    print("PASS: public URL/DNS guard, HTML parsing, role evidence, restriction and shell classification")
+
+def browser_test():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b=p.chromium.launch(headless=True)
+        page=b.new_page()
+        page.set_content("<body><script>document.body.innerHTML='<h1>AI Engineer</h1><p>Responsibilities: LLM research</p>'</script></body>")
+        assert page.locator("h1").inner_text()=="AI Engineer"
+        assert "LLM research" in page.locator("body").inner_text()
+        b.close()
+    print("PASS: Chromium renders dynamic DOM")
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--request",type=Path)
+    ap.add_argument("--out",type=Path)
+    ap.add_argument("--self-test",action="store_true")
+    ap.add_argument("--browser-test",action="store_true")
+    a=ap.parse_args()
+    if a.self_test:
+        self_test();return 0
+    if a.browser_test:
+        browser_test();return 0
+    if not a.request or not a.out:
+        ap.error("--request and --out required")
+    data=validate(json.loads(a.request.read_text(encoding="utf-8")))
+    a.out.mkdir(parents=True,exist_ok=False)
+    server=Proxy(("127.0.0.1",0),Tunnel)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    proxy=f"http://127.0.0.1:{server.server_address[1]}"
+    results=[]
+    blocked=set()
+    from playwright.sync_api import sync_playwright
+    try:
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True,proxy={"server":proxy},args=["--disable-quic","--force-webrtc-ip-handling-policy=disable_non_proxied_udp","--proxy-bypass-list=<-loopback>"])
+            try:
+                for i,t in enumerate(data["targets"],1):
+                    host=public_url(t["url"]).hostname
+                    if host in blocked:
+                        obs={"method":"NONE","status":"DEFERRED_HOST_RESTRICTION","requested_url":t["url"]}
+                        result=save(a.out,i,t,[obs],None)
+                    else:
+                        obs,raw=fetch_http(t,proxy)
+                        observations=[obs]
+                        # Fall back only for ordinary successful but incomplete HTML, not access restrictions.
+                        if obs["status"] in ("INCOMPLETE_TEXT","TEXT_IDENTITY_UNCONFIRMED"):
+                            observations.append(render(t,browser,proxy))
+                        if any(o["status"]=="ACCESS_RESTRICTED" for o in observations):
+                            blocked.add(host)
+                        result=save(a.out,i,t,observations,raw)
+                    results.append(result)
+                    print("WEB_EVIDENCE "+json.dumps(result,ensure_ascii=True),flush=True)
+            finally:
+                browser.close()
+    finally:
+        server.shutdown();server.server_close()
+    write(a.out/"summary.json",{"request_id":data["request_id"],"completed_at":now(),"results":results,
+        "semantics":"Public HTTP/browser evidence; no origin freshness guarantee or application eligibility. No credentials, POST, clicks or CAPTCHA bypass."})
+    return 0 if all(x["status"]=="TEXT_RETRIEVED" for x in results) else 1
+
+if __name__=="__main__":
+    raise SystemExit(main())
