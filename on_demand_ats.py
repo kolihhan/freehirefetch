@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import urlparse
+from html.parser import HTMLParser
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 import re
 
@@ -24,6 +25,86 @@ def now():
 def write(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
 
+def exact_endpoint(b):
+    u=urlparse(b["url"])
+    if u.scheme!="https" or u.username or u.password or u.port not in (None,443) or u.fragment:
+        raise ValueError("unsafe exact URL")
+    if b["ats"]=="workday_exact":
+        if not re.fullmatch(r"[a-z0-9-]+\.wd[0-9]+\.myworkdayjobs\.com",u.hostname or "") or u.query:
+            raise ValueError("invalid Workday host")
+        m=re.fullmatch(r"/(?:[a-z]{2}-[A-Z]{2}/)?([A-Za-z0-9_-]+)/job/([A-Za-z0-9_/%.-]+)",u.path)
+        if not m or ".." in u.path or "%" in u.path or not m.group(2).endswith("_"+b["slug"]):
+            raise ValueError("invalid exact Workday path")
+        return f"https://{u.hostname}/wday/cxs/{u.hostname.split('.')[0]}/{m.group(1)}/job/{m.group(2)}"
+    if b["ats"]=="shlab_exact":
+        if u.hostname!="www.shlab.org.cn" or u.path!="/joinus/detail/"+b["slug"] or u.query not in ("mode=social","mode=4"):
+            raise ValueError("invalid exact SHLab URL")
+        return b["url"]
+    raise ValueError("unsupported exact source")
+
+class VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.skip=0
+        self.parts=[]
+    def handle_starttag(self,tag,attrs):
+        if tag in ("script","style","noscript","svg"):
+            self.skip+=1
+        if tag in ("h1","h2","h3","p","li","div","br") and not self.skip:
+            self.parts.append("\n")
+    def handle_endtag(self,tag):
+        if tag in ("script","style","noscript","svg") and self.skip:
+            self.skip-=1
+    def handle_data(self,data):
+        if not self.skip:
+            self.parts.append(data)
+def parse_exact(b, raw):
+    if b["ats"]=="workday_exact":
+        info=json.loads(raw).get("jobPostingInfo") or {}
+        if str(info.get("jobReqId") or "")!=b["slug"]:
+            raise ValueError("Workday requisition ID not confirmed")
+        jd=ats.plain(html.unescape(str(info.get("jobDescription") or "")))
+        if len(jd)<200:
+            raise ValueError("missing substantive description")
+        return {"id":b["slug"],"title":info.get("title"),"location":info.get("location"),
+                "employment":info.get("timeType"),"posted_on":info.get("postedOn"),
+                "external_url":info.get("externalUrl"),"jd":jd,"url":b["url"],
+                "status":"EXACT_ID_AND_JD_RETRIEVED","apply_route":"UNTESTED"}
+    p=VisibleText()
+    p.feed(raw.decode("utf-8","replace"))
+    visible=" ".join(" ".join(p.parts).split())
+    # Only preserve evidence: role headings may be server-rendered or a shell.
+    substantive="岗位职责" in visible and ("岗位要求" in visible or "任职要求" in visible)
+    return {"id":b["slug"],"url":b["url"],"jd":visible,
+            "status":"ROLE_PAGE_TEXT_RETRIEVED" if substantive else "HTML_SHELL_OR_INCOMPLETE",
+            "apply_route":"UNTESTED"}
+
+def fetch_exact(b,directory):
+    key=b["ats"]+"-"+b["slug"]
+    meta={"board":b,"requested_at":now(),"requests":[],"status":"UNVERIFIED"}
+    try:
+        url=exact_endpoint(b)
+        rec={"url":url,"requested_at":now()}
+        meta["requests"].append(rec)
+        req=Request(url,headers={"User-Agent":ats.USER_AGENT,"Accept":"application/json" if b["ats"]=="workday_exact" else "text/html","Cache-Control":"no-cache","Pragma":"no-cache"})
+        try:
+            with build_opener(NoRedirect).open(req,timeout=15) as res:
+                rec.update(status=res.status,received_at=now(),headers={k:res.headers.get(k) for k in ("Date","Age","Cache-Control","Content-Type","ETag","X-Cache")})
+                raw=res.read(8_000_001)
+        except HTTPError as e:
+            rec.update(status=e.code,received_at=now())
+            raise
+        if len(raw)>8_000_000:
+            raise ValueError("response too large")
+        rec.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+        (directory/(key+".raw")).write_bytes(raw)
+        row=parse_exact(b,raw)
+        write(directory/(key+".role.json"),row)
+        meta.update(status=row["status"],jd_chars=len(row["jd"]))
+    except Exception as e:
+        meta.update(status="SOURCE_ERROR",error=type(e).__name__+": "+str(e)[:400])
+    return meta
+
 def validate_request(data):
     if set(data) != {"request_id", "boards"}:
         raise ValueError("request must contain only request_id and boards")
@@ -35,15 +116,22 @@ def validate_request(data):
         raise ValueError("request must contain 1-5 public boards")
     seen = set()
     for b in boards:
-        if not isinstance(b, dict) or set(b) != {"ats", "slug", "company", "markets"}:
+        if not isinstance(b, dict) or set(b) not in ({"ats", "slug", "company", "markets"}, {"ats", "slug", "company", "markets", "url"}):
             raise ValueError("board schema mismatch")
-        if b["ats"] not in HOSTS or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", b["slug"]):
+        if b["ats"] not in (*HOSTS, "workday_exact", "shlab_exact") or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", b["slug"]):
             raise ValueError("unsupported provider or invalid slug")
         if not isinstance(b["company"], str) or not 1 <= len(b["company"]) <= 100:
             raise ValueError("invalid public company name")
         if not isinstance(b["markets"], list):
             raise ValueError("markets must be a list")
-        ats.validate(b)
+        if b["ats"] in HOSTS:
+            if "url" in b:
+                raise ValueError("unexpected URL for board")
+            ats.validate(b)
+        else:
+            if not b["markets"] or not set(b["markets"]) <= set(ats.REGIONS):
+                raise ValueError("invalid markets")
+            exact_endpoint(b)
         key = b["ats"], b["slug"].casefold()
         if key in seen:
             raise ValueError("duplicate board")
@@ -137,6 +225,21 @@ def self_test():
     with TemporaryDirectory() as tmp, patch.object(ats,"listing",side_effect=ValueError("fixture failure")):
         result=fetch_board(board,Path(tmp))
         assert result["status"]=="SOURCE_ERROR" and "rows" not in result
+    wd={"ats":"workday_exact","slug":"R123","company":"Fixture","markets":["SG"],"url":"https://fixture.wd1.myworkdayjobs.com/en-US/Careers/job/Singapore/AI-Engineer_R123"}
+    assert exact_endpoint(wd)=="https://fixture.wd1.myworkdayjobs.com/wday/cxs/fixture/Careers/job/Singapore/AI-Engineer_R123"
+    assert validate_request({"request_id":"test","boards":[wd]})
+    payload={"jobPostingInfo":{"jobReqId":"R123","jobDescription":"<p>"+("LLM research. "*30)+"</p>"}}
+    assert parse_exact(wd,json.dumps(payload).encode())["status"]=="EXACT_ID_AND_JD_RETRIEVED"
+    try: parse_exact(dict(wd,slug="R456"),json.dumps(payload).encode())
+    except ValueError: pass
+    else: raise AssertionError("wrong req accepted")
+    try: exact_endpoint(dict(wd,url="https://evil.example/job/AI-Engineer_R123"))
+    except ValueError: pass
+    else: raise AssertionError("unsafe host accepted")
+    sh={"ats":"shlab_exact","slug":"123","company":"Fixture","markets":["CN"],"url":"https://www.shlab.org.cn/joinus/detail/123?mode=social"}
+    assert exact_endpoint(sh)==sh["url"]
+    assert parse_exact(sh,b"<html>Loading...</html>")["status"]=="HTML_SHELL_OR_INCOMPLETE"
+    print("PASS: exact Workday ID match, endpoint validation, HTML shell detection")
     print("PASS: request validation, shared ATS adapter, raw evidence, HTML text, date semantics, fail-closed")
 
 def main():
@@ -152,14 +255,14 @@ def main():
         p.error("--request and --out required")
     data=validate_request(json.loads(a.request.read_text(encoding="utf-8")))
     a.out.mkdir(parents=True,exist_ok=False)
-    results=[fetch_board(b,a.out) for b in data["boards"]]
+    results=[fetch_board(b,a.out) if b["ats"] in HOSTS else fetch_exact(b,a.out) for b in data["boards"]]
     report={"request_id":data["request_id"],"completed_at":now(),
             "semantics":"source evidence only; review hints are not eligible or confirmed live applications",
             "results":results}
     write(a.out/"summary.json",report)
     for result in results:
         print("ATS_EVIDENCE "+json.dumps(result,ensure_ascii=True))
-    return 0 if all(x["status"]=="BOARD_JSON_RETRIEVED" for x in results) else 1
+    return 0 if all(x["status"] in ("BOARD_JSON_RETRIEVED","EXACT_ID_AND_JD_RETRIEVED","ROLE_PAGE_TEXT_RETRIEVED") for x in results) else 1
 
 if __name__=="__main__":
     raise SystemExit(main())
