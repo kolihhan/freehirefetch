@@ -1,0 +1,32 @@
+name: On-demand ATS Fetch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [on_demand_ats_request.json]
+permissions:
+  contents: read
+concurrency:
+  group: on-demand-ats-fetch
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify isolated fetcher
+        run: python on_demand_ats.py --self-test
+      - name: Fetch requested public boards
+        run: python on_demand_ats.py --request on_demand_ats_request.json --out artifacts/on-demand-ats
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: on-demand-ats-evidence
+          path: artifacts/on-demand-ats/
+          if-no-files-found: warn
+          retention-days: 7
