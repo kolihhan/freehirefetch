@@ -54,6 +54,29 @@ class EmployerJSONTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse({"error":None,"hits":260,"jobs":[dict(AM,url_next_step=bad)]},A)
 
+    def test_salesforce_empty_slug_and_placeholder(self):
+        row=dict(AM,id_icims="SF260122445",job_path="/zh/jobs/SF260122445/",
+                 url_next_step="https://hvr-amazon.my.site.com/JobDetails?reqid=a0Rar000002HFG1EAO&isapply=1",
+                 description="TEST",basic_qualifications="TEST",preferred_qualifications=None)
+        result=parse({"error":None,"hits":260,"jobs":[row]},A)["rows"][0]
+        self.assertEqual(result["jd_kind"],"PLACEHOLDER_JD")
+        self.assertEqual(result["apply_route_evidence"],"EXTERNAL_ID_UNRECONCILED")
+        self.assertEqual(result["apply_url"],"")
+        self.assertEqual(result["application_status"],"UNVERIFIED")
+
+    def test_salesforce_real_description_and_route_boundaries(self):
+        row=dict(AM,id_icims="SF250118681",job_path="/zh/jobs/SF250118681/bb-2025q2",
+                 url_next_step="https://hvr-amazon.my.site.com/JobDetails?reqid=a0R4U00000Tp3vvUAB&isapply=1",
+                 preferred_qualifications=None)
+        result=parse({"error":None,"hits":260,"jobs":[row]},A)["rows"][0]
+        self.assertEqual(result["jd_kind"],"RESPONSIBILITIES_AND_REQUIREMENTS")
+        self.assertEqual(result["apply_url"],"")
+        for bad in (dict(row,job_path="/zh/jobs/SF250118682/"),
+                    dict(row,url_next_step="https://example.org/apply"),
+                    dict(row,url_next_step="https://hvr-amazon.my.site.com/JobDetails?reqid=abc&isapply=1")):
+            with self.assertRaises(ValueError):
+                parse({"error":None,"hits":260,"jobs":[bad]},A)
+
     def test_reject_duplicate_wrong_country_bad_route_and_error(self):
         for rows in ([AM,AM],[dict(AM,country_code="USA")],[dict(AM,job_path="/zh/jobs/123/wrong")],
                      [dict(AM,url_next_step="https://account.amazon.jobs/jobs/123/apply")]):

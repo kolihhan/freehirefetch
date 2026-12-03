@@ -281,6 +281,7 @@ def employer_json(raw, url):
     for row in source_rows:
         if not isinstance(row,dict):
             raise ValueError("invalid source row")
+        apply_route_evidence="UNVERIFIED"
         if kind.startswith("tencent"):
             identity=string(row,"PostId",True)
             title=string(row,"RecruitPostName",True)
@@ -311,19 +312,32 @@ def employer_json(raw, url):
             identity=string(row,"id_icims",True)
             title=string(row,"title",True)
             path=string(row,"job_path",True)
-            if not re.fullmatch(r"[0-9]+",identity) or not re.fullmatch(r"/zh/jobs/"+identity+r"/[A-Za-z0-9_-]+/?",path):
+            salesforce=bool(re.fullmatch(r"SF[0-9]{9}",identity))
+            if salesforce:
+                valid_path=bool(re.fullmatch(r"/zh/jobs/"+identity+r"/(?:[A-Za-z0-9_-]+/?)?",path))
+            else:
+                valid_path=bool(re.fullmatch(r"[0-9]+",identity) and re.fullmatch(r"/zh/jobs/"+identity+r"/[A-Za-z0-9_-]+/?",path))
+            if not valid_path:
                 raise ValueError("Amazon role route mismatch")
             if row.get("country_code")!="CHN":
                 raise ValueError("Amazon listing country mismatch")
             url_value="https://www.amazon.jobs"+path
             apply_url=string(row,"url_next_step")
-            if apply_url and apply_url not in tuple("https://"+host+"/jobs/"+identity+"/apply" for host in ("account.amazon.jobs","account.amazon.com")):
+            if salesforce:
+                # The public listing associates an external Salesforce requisition
+                # with this role, but the IDs are not independently reconciled.
+                if apply_url and not re.fullmatch(r"https://hvr-amazon\.my\.site\.com/JobDetails\?reqid=[A-Za-z0-9]{18}&isapply=1",apply_url):
+                    raise ValueError("Amazon external application route mismatch")
+                if apply_url:
+                    apply_route_evidence="EXTERNAL_ID_UNRECONCILED"
+                    apply_url=""
+            elif apply_url and apply_url not in tuple("https://"+host+"/jobs/"+identity+"/apply" for host in ("account.amazon.jobs","account.amazon.com")):
                 raise ValueError("Amazon apply route mismatch")
             location=string(row,"location",True)
             market="CN"
             responsibilities=string(row,"description")
             requirements=string(row,"basic_qualifications")
-            preferred=string(row,"preferred_qualifications")
+            preferred="" if row.get("preferred_qualifications") is None else string(row,"preferred_qualifications")
             if preferred:
                 requirements += "\n\nPreferred qualifications:\n"+preferred
             posted=string(row,"posted_date")
@@ -334,11 +348,13 @@ def employer_json(raw, url):
         if identity in seen:
             raise ValueError("duplicate employer ID within page")
         seen.add(identity)
+        placeholder=any(v.strip().casefold() in {"test","测试","placeholder"} for v in (responsibilities,requirements))
+        jd_kind="PLACEHOLDER_JD" if placeholder else "RESPONSIBILITIES_AND_REQUIREMENTS" if responsibilities.strip() and requirements.strip() else "PARTIAL_JD"
         rows.append({"provider":kind.split("_")[0],"id":identity,"title":title,"company":company,
                      "url":url_value,"apply_url":apply_url,"market":market,"location":location,
                      "responsibilities":responsibilities,"requirements":requirements,
                      "posted_at":posted,"updated_at":updated,
-                     "jd_kind":"RESPONSIBILITIES_AND_REQUIREMENTS" if responsibilities.strip() and requirements.strip() else "PARTIAL_JD",
+                     "jd_kind":jd_kind,"apply_route_evidence":apply_route_evidence,
                      "application_status":"UNVERIFIED"})
     return {"source_kind":kind,"reported_total":total,"rows":rows}
 
