@@ -1,13 +1,28 @@
 {
-  "request_id": "20261204-teamtailor-adapter-e2e-004",
+  "request_id": "20261204-teamtailor-pagination-005",
   "targets": [
     {
-      "url": "https://thesoftwarepracticepteltd.teamtailor.com/jobs.rss",
+      "url": "https://thesoftwarepracticepteltd.teamtailor.com/jobs.rss?offset=0&per_page=5",
       "kind": "listing",
       "expected_title": ""
     },
     {
-      "url": "https://rushdigital.teamtailor.com/jobs.rss",
+      "url": "https://thesoftwarepracticepteltd.teamtailor.com/jobs.rss?offset=5&per_page=5",
+      "kind": "listing",
+      "expected_title": ""
+    },
+    {
+      "url": "https://thesoftwarepracticepteltd.teamtailor.com/jobs.rss?offset=10&per_page=5",
+      "kind": "listing",
+      "expected_title": ""
+    },
+    {
+      "url": "https://thesoftwarepracticepteltd.teamtailor.com/jobs.rss?offset=15&per_page=5",
+      "kind": "listing",
+      "expected_title": ""
+    },
+    {
+      "url": "https://rushdigital.teamtailor.com/jobs.rss?offset=0&per_page=5",
       "kind": "listing",
       "expected_title": ""
     }
