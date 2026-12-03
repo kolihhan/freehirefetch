@@ -105,7 +105,9 @@ Bounded read-only audits, not exhaustive market or applicant eligibility checks.
 - **Jobiba**: three bounded API calls timed out; no coverage evidence ([#84](https://github.com/kolihhan/freehirefetch/pull/84)). Do not treat unavailable as zero.
 - **CN extra title windows**: paired live two-day REST experiment found zero additional core-AI duties or selected candidates ([#87](https://github.com/kolihhan/freehirefetch/pull/87)); leave production queries unchanged. Not proof of long-term coverage completeness.
 
-Future source adoption requires verified target-country coverage, usable identifiers and employer routes, freshness, compliant reuse, and incremental value after exact-source deduplication. Keep applicant matching and all applications outside this repository.
+Future source adoption requires verified target-country coverage, usable identifiers and employer routes, freshness, compliant reuse, and incremental value after exact-source deduplication.
+
+Clean projection recognizes exact public Workable shortcode URLs and board-scoped Teamtailor numeric job URLs (including title slug changes). FreeHire provider hints remain attributed review evidence, not automatic cross-source merges. Existing literal URLs of these two types can acquire new canonical IDs; compare the migration audit before publishing and preserve historical checkpoints. No application-liveness probe or collection schedule is enabled by this recognition. Keep applicant matching and all applications outside this repository.
 
 ## Automation
 
