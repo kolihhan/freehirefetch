@@ -41,6 +41,41 @@ class PaginationCoverageTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "nonterminal"):
             self.collect({0: {"data": [{"public_slug": "a"}], "meta": {"total": 4}}})
 
+    def test_transient_short_page_retries_same_offset_without_false_completeness(self):
+        responses = iter([
+            {"data": [{"public_slug": "a"}, {"public_slug": "b"}], "meta": {"total": 5}},
+            {"data": [{"public_slug": "c"}], "meta": {"total": 5}},
+            {"data": [{"public_slug": "c"}, {"public_slug": "d"}], "meta": {"total": 5}},
+            {"data": [{"public_slug": "e"}], "meta": {"total": 5}},
+        ])
+        coverage, offsets = [], []
+
+        def fetch(params):
+            offsets.append(params["offset"])
+            return next(responses)
+
+        rows = worker._fetch_category_window(fetch, "SG", "full", (), 6, 2,
+                                             coverage=coverage)
+        self.assertEqual(offsets, [0, 2, 2, 4])
+        self.assertEqual([row["public_slug"] for row in rows], list("abcde"))
+        self.assertEqual(coverage[0]["status"], "UNSTABLE")
+        self.assertEqual(coverage[0]["short_page_retries"], 1)
+        self.assertEqual(coverage[0]["pages"], 3)
+
+    def test_persistent_short_page_is_bounded_and_fails_closed(self):
+        calls = []
+        coverage = []
+
+        def fetch(params):
+            calls.append(params["offset"])
+            return {"data": [{"public_slug": "a"}], "meta": {"total": 4}}
+
+        with self.assertRaisesRegex(RuntimeError, "short nonterminal"):
+            worker._fetch_category_window(fetch, "SG", "full", (), 4, 2,
+                                          coverage=coverage)
+        self.assertEqual(calls, [0, 0])
+        self.assertEqual(coverage, [])
+
     def test_early_empty_page_fails(self):
         with self.assertRaisesRegex(RuntimeError, "nonterminal"):
             self.collect({0: {"data": [], "meta": {"total": 4}}})
