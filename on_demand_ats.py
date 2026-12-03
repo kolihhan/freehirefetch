@@ -107,8 +107,11 @@ def fetch_exact(b,directory):
     return meta
 
 def validate_request(data):
-    if set(data) != {"request_id", "boards"}:
-        raise ValueError("request must contain only request_id and boards")
+    if not isinstance(data,dict) or set(data) not in ({"request_id","boards"},{"request_id","boards","mode"}):
+        raise ValueError("request must contain request_id, boards and optional mode")
+    mode = data.get("mode","evidence")
+    if mode not in ("evidence","snapshot"):
+        raise ValueError("unsupported request mode")
     rid = data["request_id"]
     if not isinstance(rid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", rid):
         raise ValueError("invalid request_id")
@@ -119,13 +122,18 @@ def validate_request(data):
     for b in boards:
         if not isinstance(b, dict) or set(b) not in ({"ats", "slug", "company", "markets"}, {"ats", "slug", "company", "markets", "url"}):
             raise ValueError("board schema mismatch")
-        if b["ats"] not in (*HOSTS, "workday_exact", "shlab_exact") or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", b["slug"]):
+        providers = ("workable","teamtailor") if mode=="snapshot" else (*HOSTS,"workday_exact","shlab_exact")
+        if b["ats"] not in providers or not isinstance(b["slug"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", b["slug"]):
             raise ValueError("unsupported provider or invalid slug")
         if not isinstance(b["company"], str) or not 1 <= len(b["company"]) <= 100:
             raise ValueError("invalid public company name")
         if not isinstance(b["markets"], list):
             raise ValueError("markets must be a list")
-        if b["ats"] in HOSTS:
+        if mode == "snapshot":
+            if "url" in b:
+                raise ValueError("unexpected URL for snapshot board")
+            ats.validate(b)
+        elif b["ats"] in HOSTS:
             if "url" in b:
                 raise ValueError("unexpected URL for board")
             if b["ats"] == "workable":
@@ -256,6 +264,29 @@ def self_test():
     print("PASS: exact Workday ID match, endpoint validation, HTML shell detection")
     print("PASS: request validation, shared ATS adapter, raw evidence, HTML text, date semantics, fail-closed")
 
+def isolated_snapshot(data, directory):
+    """Exercise the real collector in a new artifact directory, never the production feed."""
+    root = directory / "snapshot"
+    root.mkdir(exist_ok=False)
+    result = ats.run(root, data["boards"])
+    health = result["health"]["boards"]
+    expected = "Listing completeness unverified; retained prior observations"
+    # PARTIAL is expected for the opt-in sources only when the request and
+    # parser succeeded. Caps, throttling and other partial errors are failures.
+    passed = all(
+        health.get(b["ats"]+":"+b["slug"].lower(),{}).get("status")=="PARTIAL"
+        and health[b["ats"]+":"+b["slug"].lower()].get("error")==expected
+        for b in data["boards"]
+    )
+    summary={"request_id":data["request_id"],"completed_at":now(),"mode":"snapshot",
+             "status":"SNAPSHOT_VALIDATED" if passed else "SNAPSHOT_INCOMPLETE",
+             "candidate_observations":result["jobs"],"boards":health,
+             "semantics":"Isolated collector output; no production writes, completeness or application-liveness verdict."}
+    write(directory/"summary.json",summary)
+    print("ATS_SNAPSHOT "+json.dumps(summary,ensure_ascii=True))
+    return 0 if passed else 1
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--request",type=Path)
@@ -269,6 +300,8 @@ def main():
         p.error("--request and --out required")
     data=validate_request(json.loads(a.request.read_text(encoding="utf-8")))
     a.out.mkdir(parents=True,exist_ok=False)
+    if data.get("mode")=="snapshot":
+        return isolated_snapshot(data,a.out)
     results=[fetch_board(b,a.out) if b["ats"] in HOSTS else fetch_exact(b,a.out) for b in data["boards"]]
     report={"request_id":data["request_id"],"completed_at":now(),
             "semantics":"source evidence only; review hints are not eligible or confirmed live applications",
