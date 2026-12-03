@@ -43,6 +43,17 @@ class EmployerJSONTests(unittest.TestCase):
         self.assertIn("Preferred",r["requirements"])
         self.assertEqual(r["application_status"],"UNVERIFIED")
 
+    def test_observed_amazon_account_com_alias(self):
+        route="https://account.amazon.com/jobs/10619811/apply"
+        r=parse({"error":None,"hits":260,"jobs":[dict(AM,url_next_step=route)]},A)["rows"][0]
+        self.assertEqual(r["apply_url"],route)
+        self.assertEqual(r["application_status"],"UNVERIFIED")
+        for bad in ("https://account.amazon.com/jobs/123/apply",
+                    "https://account.amazon.com.example.org/jobs/10619811/apply",
+                    "https://account.amazon.com/jobs/10619811/apply?x=1"):
+            with self.assertRaises(ValueError):
+                parse({"error":None,"hits":260,"jobs":[dict(AM,url_next_step=bad)]},A)
+
     def test_reject_duplicate_wrong_country_bad_route_and_error(self):
         for rows in ([AM,AM],[dict(AM,country_code="USA")],[dict(AM,job_path="/zh/jobs/123/wrong")],
                      [dict(AM,url_next_step="https://account.amazon.jobs/jobs/123/apply")]):
