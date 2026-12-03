@@ -16,7 +16,8 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlsplit, urljoin
+from urllib.parse import urlsplit, urljoin, parse_qs
+from datetime import date
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from browser_liveness import BLOCKED_RE, CLOSED_RE, APPLY_RE
 from teamtailor_feed import teamtailor_rss
@@ -215,6 +216,129 @@ def assess(target,obs):
         return "TEXT_IDENTITY_UNCONFIRMED"
     return "TEXT_RETRIEVED"
 
+def employer_endpoint(url):
+    p = public_url(url)
+    return {
+        ("careers.tencent.com","/tencentcareer/api/post/Query"):"tencent_listing",
+        ("careers.tencent.com","/tencentcareer/api/post/ByPostId"):"tencent_detail",
+        ("www.amazon.jobs","/zh/search.json"):"amazon_listing",
+    }.get((p.hostname,p.path))
+
+
+def employer_json(raw, url):
+    """Strict source-specific evidence, never an application/liveness verdict."""
+    kind = employer_endpoint(url)
+    if not kind:
+        raise ValueError("unsupported employer endpoint")
+    query = parse_qs(urlsplit(url).query)
+    data = json.loads(raw)
+    if not isinstance(data,dict):
+        raise ValueError("invalid employer JSON")
+    def string(row,key,required=False):
+        value = row.get(key,"")
+        if not isinstance(value,str) or (required and not value.strip()):
+            raise ValueError("missing or invalid "+key)
+        return value
+    def integer(key, minimum):
+        v = query.get(key,[])
+        if len(v)!=1 or not re.fullmatch(r"[0-9]+",v[0]) or int(v[0])<minimum:
+            raise ValueError("invalid "+key)
+        return int(v[0])
+    total = None
+    if kind.startswith("tencent"):
+        if data.get("Code")!=200 or not isinstance(data.get("Data"),dict):
+            raise ValueError("Tencent response error")
+        body=data["Data"]
+        if kind=="tencent_detail":
+            source_rows=[body]
+            expected=query.get("postId",[])
+            if len(expected)!=1 or body.get("PostId")!=expected[0]:
+                raise ValueError("Tencent detail identity mismatch")
+        else:
+            total=body.get("Count")
+            source_rows=body.get("Posts")
+            if query.get("area")!=["cn"]:
+                raise ValueError("Tencent CN scope not requested")
+            integer("pageIndex",1)
+            limit=integer("pageSize",1)
+    else:
+        if data.get("error") is not None or query.get("country")!=["CHN"]:
+            raise ValueError("Amazon response error or missing CN scope")
+        total=data.get("hits")
+        source_rows=data.get("jobs")
+        integer("offset",0)
+        limit=integer("result_limit",1)
+    if not isinstance(source_rows,list):
+        raise ValueError("missing source rows")
+    if kind!="tencent_detail" and (type(total) is not int or total<0 or len(source_rows)>limit or len(source_rows)>total):
+        raise ValueError("invalid source total or page length")
+    rows=[]
+    seen=set()
+    for row in source_rows:
+        if not isinstance(row,dict):
+            raise ValueError("invalid source row")
+        if kind.startswith("tencent"):
+            identity=string(row,"PostId",True)
+            title=string(row,"RecruitPostName",True)
+            if not re.fullmatch(r"[0-9]{10,24}",identity):
+                raise ValueError("invalid Tencent ID")
+            link=string(row,"PostURL",True)
+            route=urlsplit(link)
+            if (route.scheme not in ("http","https") or route.netloc!="careers.tencent.com"
+                or route.path!="/jobdesc.html" or route.query!="postId="+identity or route.fragment):
+                raise ValueError("Tencent role route mismatch")
+            url_value="https://careers.tencent.com/jobdesc.html?postId="+identity
+            location=string(row,"LocationName",True)
+            if kind=="tencent_listing" and row.get("CountryName")!="中国":
+                raise ValueError("Tencent listing country mismatch")
+            market="CN" if kind=="tencent_listing" else None
+            responsibilities=string(row,"Responsibility")
+            requirements=string(row,"Requirement")
+            updated=string(row,"LastUpdateTime")
+            if updated:
+                m=re.fullmatch(r"(\d{4})年(\d{1,2})月(\d{1,2})日",updated)
+                if not m:
+                    raise ValueError("invalid Tencent update date")
+                updated=date(*map(int,m.groups())).isoformat()
+            posted=""
+            apply_url=""
+            company="Tencent"
+        else:
+            identity=string(row,"id_icims",True)
+            title=string(row,"title",True)
+            path=string(row,"job_path",True)
+            if not re.fullmatch(r"[0-9]+",identity) or not re.fullmatch(r"/zh/jobs/"+identity+r"/[A-Za-z0-9_-]+/?",path):
+                raise ValueError("Amazon role route mismatch")
+            if row.get("country_code")!="CHN":
+                raise ValueError("Amazon listing country mismatch")
+            url_value="https://www.amazon.jobs"+path
+            apply_url=string(row,"url_next_step")
+            if apply_url and apply_url!="https://account.amazon.jobs/jobs/"+identity+"/apply":
+                raise ValueError("Amazon apply route mismatch")
+            location=string(row,"location",True)
+            market="CN"
+            responsibilities=string(row,"description")
+            requirements=string(row,"basic_qualifications")
+            preferred=string(row,"preferred_qualifications")
+            if preferred:
+                requirements += "\n\nPreferred qualifications:\n"+preferred
+            posted=string(row,"posted_date")
+            if posted:
+                posted=datetime.strptime(" ".join(posted.split()),"%B %d, %Y").date().isoformat()
+            updated=""
+            company=string(row,"company_name",True)
+        if identity in seen:
+            raise ValueError("duplicate employer ID within page")
+        seen.add(identity)
+        rows.append({"provider":kind.split("_")[0],"id":identity,"title":title,"company":company,
+                     "url":url_value,"apply_url":apply_url,"market":market,"location":location,
+                     "responsibilities":responsibilities,"requirements":requirements,
+                     "posted_at":posted,"updated_at":updated,
+                     "jd_kind":"RESPONSIBILITIES_AND_REQUIREMENTS" if responsibilities.strip() and requirements.strip() else "PARTIAL_JD",
+                     "application_status":"UNVERIFIED"})
+    return {"source_kind":kind,"reported_total":total,"rows":rows}
+
+
 def fetch_http(target,proxy):
     obs={"method":"HTTP","requested_url":target["url"],"requested_at":now()}
     try:
@@ -242,6 +366,18 @@ def fetch_http(target,proxy):
                 return obs,raw
             obs.update(status="RSS_LISTING_RETRIEVED",text=json.dumps(rows,ensure_ascii=False),
                        rss_rows=len(rows),rss_scope="one page, completeness unverified")
+            return obs,raw
+        elif "json" in ct and employer_endpoint(target["url"]):
+            try:
+                if obs["final_url"] != target["url"]:
+                    raise ValueError("unexpected employer API redirect")
+                evidence=employer_json(raw,obs["final_url"])
+            except (ValueError,TypeError,OverflowError) as exc:
+                obs.update(status="EMPLOYER_JSON_PARSE_ERROR",text="",error=str(exc)[:250])
+                return obs,raw
+            obs.update(status="EMPLOYER_JSON_RETRIEVED",text=raw.decode("utf-8","replace"),
+                       employer_kind=evidence["source_kind"],employer_reported_total=evidence["reported_total"],
+                       employer_rows=len(evidence["rows"]),employer_evidence=evidence)
             return obs,raw
         elif "json" in ct or "text/plain" in ct:
             obs.update(title="",text=raw.decode("utf-8","replace"),links=[])
@@ -298,7 +434,7 @@ def render(target,browser,proxy):
         context.close()
 
 def compact(obs):
-    return {k:v for k,v in obs.items() if k not in ("text","links")}
+    return {k:v for k,v in obs.items() if k not in ("text","links","employer_evidence")}
 
 def save(directory,index,target,observations,raw):
     best=observations[-1]
@@ -310,6 +446,8 @@ def save(directory,index,target,observations,raw):
         if len(o.get("text",""))>MAX_TEXT:
             o["text_truncated"]=True
             o["text"]=o["text"][:MAX_TEXT]
+    if "employer_evidence" in best:
+        write(directory/(f"{index:02d}.jobs.json"),best.pop("employer_evidence"))
     write(directory/(f"{index:02d}.page.json"),{"target":target,"observations":observations,"status":best["status"],
          "note":"Source observation only. No eligibility, current vacancy, or submission verdict."})
     (directory/(f"{index:02d}.txt")).write_text(text[:MAX_TEXT],encoding="utf-8")
@@ -404,7 +542,7 @@ def main():
         server.shutdown();server.server_close()
     write(a.out/"summary.json",{"request_id":data["request_id"],"completed_at":now(),"results":results,
         "semantics":"Public HTTP/browser evidence; no origin freshness guarantee or application eligibility. No credentials, POST, clicks or CAPTCHA bypass."})
-    return 0 if all(x["status"] in ("TEXT_RETRIEVED","RSS_LISTING_RETRIEVED") for x in results) else 1
+    return 0 if all(x["status"] in ("TEXT_RETRIEVED","RSS_LISTING_RETRIEVED","EMPLOYER_JSON_RETRIEVED") for x in results) else 1
 
 if __name__=="__main__":
     raise SystemExit(main())
