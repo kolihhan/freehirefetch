@@ -147,46 +147,8 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
-def workable_rows(board, data):
-    """Preserve location observations separately from the global shortcode identity."""
-    if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
-        raise ValueError("invalid Workable listing")
-    rows = []
-    seen = set()
-    titles = {}
-    for j in data["jobs"]:
-        if not isinstance(j, dict):
-            raise ValueError("invalid Workable row")
-        identity = j.get("shortcode")
-        title = j.get("title")
-        if (not isinstance(identity, str) or not re.fullmatch(r"[A-Z0-9]{10}", identity)
-                or not isinstance(title, str) or not title.strip()):
-            raise ValueError("invalid Workable role identity")
-        url = "https://apply.workable.com/j/" + identity
-        if j.get("url") != url or j.get("application_url") not in (None, "", url+"/apply"):
-            raise ValueError("Workable route identity mismatch")
-        if identity in titles and titles[identity] != title:
-            raise ValueError("conflicting titles for Workable shortcode")
-        titles[identity] = title
-        locations = j.get("locations")
-        if not isinstance(locations, list) or any(not isinstance(x, dict) for x in locations):
-            raise ValueError("invalid Workable locations")
-        visible = [loc for loc in locations if loc.get("hidden") is False]
-        for loc in visible or [{}]:
-            code = loc.get("countryCode")
-            market = code if code in board["markets"] else None
-            location = ", ".join(str(loc[k]) for k in ("city", "region", "country") if loc.get(k))
-            row = {"id": identity, "title": title, "url": url,
-                   "apply_url": j.get("application_url") or "",
-                   "location": location, "country_code": code, "market": market,
-                   "description": j.get("description") or "",
-                   "posted_at": j.get("published_on") or "",
-                   "employment": j.get("employment_type") or ""}
-            key = json.dumps(row, sort_keys=True, ensure_ascii=False)
-            if key not in seen:
-                seen.add(key)
-                rows.append(row)
-    return rows
+# Shared parser used by the on-demand and snapshot collectors.
+workable_rows = ats.workable_rows
 
 
 def fetch_board(board, directory):
