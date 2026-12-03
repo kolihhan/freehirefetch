@@ -725,17 +725,29 @@ def browser_test():
         b.close()
     print("PASS: Chromium renders dynamic DOM")
 
+def browser_required(data):
+    """Only the two validated structured API modes avoid browser dependencies."""
+    return validate(data).get("mode") not in ("employer_scan","cn_post_probe")
+
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--request",type=Path)
     ap.add_argument("--out",type=Path)
     ap.add_argument("--self-test",action="store_true")
     ap.add_argument("--browser-test",action="store_true")
+    ap.add_argument("--browser-requirement",action="store_true")
     a=ap.parse_args()
     if a.self_test:
         self_test();return 0
     if a.browser_test:
         browser_test();return 0
+    if a.browser_requirement:
+        if not a.request:
+            ap.error("--request required")
+        data=json.loads(a.request.read_text(encoding="utf-8"))
+        print("browser_required="+str(browser_required(data)).lower())
+        return 0
     if not a.request or not a.out:
         ap.error("--request and --out required")
     data=validate(json.loads(a.request.read_text(encoding="utf-8")))
