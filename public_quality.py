@@ -48,12 +48,32 @@ def fresh(value,now):
     dt=timestamp(value)
     return dt is not None and timedelta(0)<=now-dt<=JD_MAX_AGE
 
+def additional_ats_identity(parsed):
+    """Exact public role URLs observed in Workable and Teamtailor source feeds.
+
+    Shortcodes are global within apply.workable.com. Teamtailor numeric
+    role IDs are scoped to the observed board host. Never infer identity
+    from an aggregator's unverified provider hint.
+    """
+    if parsed.fragment:
+        return None
+    if parsed.hostname == "apply.workable.com":
+        match = re.fullmatch(r"/(?:[A-Za-z0-9_-]+/)?j/([A-Za-z0-9]{10})(?:/apply)?/?", parsed.path)
+        if match:
+            return ("workable", match[1].upper())
+    if re.fullmatch(r"[a-z0-9-]+\.teamtailor\.com", parsed.hostname or ""):
+        match = re.fullmatch(r"/jobs/([0-9]+)(?:-[^/]+)?/?", parsed.path)
+        if match:
+            return (parsed.hostname, match[1])
+    return None
+
+
 def role_identity(row):
     url=row.get("url") or row.get("source_url") or row.get("freehire_url") or ""
     try:
         p=urlsplit(url)
         if p.scheme!="https" or not p.hostname or p.username or p.password or p.port not in (None,443): return None
-        exact=identity(url)
+        exact=identity(url) or additional_ats_identity(p)
     except (TypeError,ValueError,AttributeError): return None
     if exact: return ("exact",*exact)
     if p.hostname in {"freehire.me","www.freehire.me"}:
