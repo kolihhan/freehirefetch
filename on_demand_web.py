@@ -55,7 +55,11 @@ def public_url(url):
     return p
 
 def validate(data):
-    if not isinstance(data,dict) or set(data)!={"request_id","targets"}:
+    if not isinstance(data,dict):
+        raise ValueError("invalid request schema")
+    if data.get("mode")=="employer_scan":
+        return validate_employer_scan(data)
+    if set(data)!={"request_id","targets"}:
         raise ValueError("invalid request schema")
     if not isinstance(data["request_id"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",data["request_id"]):
         raise ValueError("invalid request id")
@@ -339,6 +343,108 @@ def employer_json(raw, url):
     return {"source_kind":kind,"reported_total":total,"rows":rows}
 
 
+def validate_employer_scan(data):
+    if set(data)!={"request_id","mode","sources"} or data["mode"]!="employer_scan":
+        raise ValueError("invalid employer scan schema")
+    if not isinstance(data["request_id"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",data["request_id"]):
+        raise ValueError("invalid request id")
+    sources=data["sources"]
+    if not isinstance(sources,list) or not 1<=len(sources)<=2:
+        raise ValueError("one or two employer sources required")
+    seen=set()
+    for source in sources:
+        if not isinstance(source,dict) or set(source)!={"provider","page_size","max_pages","detail_limit"}:
+            raise ValueError("invalid employer scan source")
+        provider=source["provider"]
+        if provider not in ("tencent","amazon") or provider in seen:
+            raise ValueError("invalid or repeated provider")
+        seen.add(provider)
+        for key,low,high in (("page_size",1,50),("max_pages",1,5),("detail_limit",0,5)):
+            v=source[key]
+            if type(v) is not int or not low<=v<=high:
+                raise ValueError("invalid scan bound "+key)
+        if provider=="amazon" and source["detail_limit"]:
+            raise ValueError("Amazon detail budget must be zero")
+    return data
+
+
+def employer_listing_url(provider,page,size):
+    if provider=="tencent":
+        return "https://careers.tencent.com/tencentcareer/api/post/Query?area=cn&pageIndex="+str(page+1)+"&pageSize="+str(size)+"&language=zh-cn"
+    if provider=="amazon":
+        return "https://www.amazon.jobs/zh/search.json?offset="+str(page*size)+"&result_limit="+str(size)+"&sort=recent&country=CHN"
+    raise ValueError("unknown employer provider")
+
+
+def scan_employer(source,directory,proxy):
+    """Collect bounded source observations, never remove jobs or claim live applications."""
+    provider=source["provider"]
+    directory.mkdir(exist_ok=False)
+    total=None
+    rows=[]
+    seen=set()
+    requests=[]
+    status="CAPPED"
+    detail_failures=[]
+    detail_completed=0
+    def request(url):
+        if requests:
+            time.sleep(1)
+        target={"url":url,"kind":"listing","expected_title":""}
+        obs,raw=fetch_http(target,proxy)
+        evidence=obs.get("employer_evidence")
+        report=save(directory,len(requests)+1,target,[obs],raw)
+        requests.append(report)
+        if obs.get("status")!="EMPLOYER_JSON_RETRIEVED" or not evidence:
+            return None
+        return evidence
+    for page in range(source["max_pages"]):
+        size=source["page_size"]
+        evidence=request(employer_listing_url(provider,page,size))
+        if evidence is None:
+            status="SOURCE_ERROR"
+            break
+        page_total=evidence["reported_total"]
+        batch=evidence["rows"]
+        if total is None:
+            total=page_total
+        if (page_total!=total or len(batch)!=min(size,max(total-page*size,0))
+                or any(row["id"] in seen for row in batch)):
+            status="UNSTABLE"
+            break
+        rows.extend(batch)
+        seen.update(row["id"] for row in batch)
+        if len(rows)==total:
+            status="REPORTED_TOTAL_MATCHED"
+            break
+    # Stop on any listing error. Never reclassify a partial listing as a full JD.
+    if provider=="tencent" and status in ("CAPPED","REPORTED_TOTAL_MATCHED"):
+        for row in [r for r in rows if r["jd_kind"]=="PARTIAL_JD"][:source["detail_limit"]]:
+            evidence=request("https://careers.tencent.com/tencentcareer/api/post/ByPostId?postId="+row["id"]+"&language=zh-cn")
+            if evidence is None:
+                detail_failures.append({"id":row["id"],"reason":"SOURCE_ERROR"})
+                break
+            detail=evidence["rows"][0]
+            if any(detail.get(k)!=row.get(k) for k in ("id","title","url","location","updated_at")):
+                detail_failures.append({"id":row["id"],"reason":"LIST_DETAIL_CONFLICT"})
+                continue
+            if detail["jd_kind"]!="RESPONSIBILITIES_AND_REQUIREMENTS":
+                detail_failures.append({"id":row["id"],"reason":"PARTIAL_JD"})
+                continue
+            for key in ("responsibilities","requirements","jd_kind"):
+                row[key]=detail[key]
+            row["jd_origin"]="MATCHED_DETAIL"
+            detail_completed+=1
+    summary={"provider":provider,"status":status,"reported_total":total,"unique_rows":len(rows),
+             "full_section_rows":sum(r["jd_kind"]=="RESPONSIBILITIES_AND_REQUIREMENTS" for r in rows),
+             "detail_completed":detail_completed,"detail_failures":detail_failures,
+             "requests":requests,"scope":"bounded observations; no closure or completeness guarantee"}
+    write(directory/"jobs.json",rows)
+    write(directory/"summary.json",summary)
+    print("EMPLOYER_SCAN "+json.dumps({k:v for k,v in summary.items() if k!="requests"},ensure_ascii=True),flush=True)
+    return summary
+
+
 def fetch_http(target,proxy):
     obs={"method":"HTTP","requested_url":target["url"],"requested_at":now()}
     try:
@@ -513,6 +619,14 @@ def main():
     server=Proxy(("127.0.0.1",0),Tunnel)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     proxy=f"http://127.0.0.1:{server.server_address[1]}"
+    if data.get("mode")=="employer_scan":
+        try:
+            scans=[scan_employer(source,a.out/source["provider"],proxy) for source in data["sources"]]
+        finally:
+            server.shutdown();server.server_close()
+        write(a.out/"summary.json",{"request_id":data["request_id"],"completed_at":now(),"scans":scans,
+              "semantics":"Read-only bounded employer evidence; no production writes or application verdict."})
+        return 0 if all(r["status"] in ("CAPPED","REPORTED_TOTAL_MATCHED") and not r["detail_failures"] for r in scans) else 1
     results=[]
     blocked=set()
     from playwright.sync_api import sync_playwright
