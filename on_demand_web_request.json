@@ -1,18 +1,15 @@
 {
-  "request_id": "20261204-cn-bounded-scan-011",
-  "mode": "employer_scan",
-  "sources": [
+  "request_id": "20261204-amazon-page5-retest-012",
+  "targets": [
     {
-      "provider": "tencent",
-      "page_size": 50,
-      "max_pages": 5,
-      "detail_limit": 5
+      "url": "https://www.amazon.jobs/zh/search.json?offset=200&result_limit=50&sort=recent&country=CHN",
+      "kind": "listing",
+      "expected_title": ""
     },
     {
-      "provider": "amazon",
-      "page_size": 50,
-      "max_pages": 5,
-      "detail_limit": 0
+      "url": "https://www.amazon.jobs/zh/search.json?offset=250&result_limit=50&sort=recent&country=CHN",
+      "kind": "listing",
+      "expected_title": ""
     }
   ]
 }
