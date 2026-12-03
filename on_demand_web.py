@@ -59,6 +59,8 @@ def validate(data):
         raise ValueError("invalid request schema")
     if data.get("mode")=="employer_scan":
         return validate_employer_scan(data)
+    if data.get("mode")=="cn_post_probe":
+        return validate_cn_post_probe(data)
     if set(data)!={"request_id","targets"}:
         raise ValueError("invalid request schema")
     if not isinstance(data["request_id"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",data["request_id"]):
@@ -461,6 +463,112 @@ def scan_employer(source,directory,proxy):
     return summary
 
 
+def validate_cn_post_probe(data):
+    if set(data)!={"request_id","mode","providers"}:
+        raise ValueError("invalid fixed POST search schema")
+    if not isinstance(data["request_id"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}",data["request_id"]):
+        raise ValueError("invalid request id")
+    providers=data["providers"]
+    if not isinstance(providers,list) or not 1<=len(providers)<=2:
+        raise ValueError("one or two search providers required")
+    if any(not isinstance(p,str) or p not in ("netease","bytedance") for p in providers) or len(set(providers))!=len(providers):
+        raise ValueError("unsupported or duplicate provider")
+    return data
+
+
+def cn_post_spec(provider):
+    # These are fixed public search operations, not application forms.
+    if provider=="netease":
+        return ("https://hr.163.com/api/hr163/position/queryPage",
+                {"currentPage":1,"pageSize":5,"keyword":""})
+    if provider=="bytedance":
+        return ("https://jobs.bytedance.com/api/v1/search/job/posts",
+                {"keyword":"","limit":5,"offset":0,"job_category_id_list":[],
+                 "location_code_list":[],"subject_id_list":[],"recruitment_id_list":[],
+                 "portal_type":2,"job_function_id_list":[],"portal_entrance":1})
+    raise ValueError("unsupported search provider")
+
+
+class NoPostRedirect(HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        return None
+
+
+def parse_cn_post_probe(provider,raw):
+    data=json.loads(raw)
+    if not isinstance(data,dict) or not isinstance(data.get("data"),dict):
+        raise ValueError("missing search data")
+    body=data["data"]
+    if provider=="netease":
+        if data.get("code")!=200:
+            raise ValueError("NetEase application-level search error")
+        rows=body.get("list")
+        total=body.get("total")
+    elif provider=="bytedance":
+        if data.get("code",0)!=0:
+            raise ValueError("ByteDance application-level search error")
+        rows=body.get("job_post_list")
+        total=body.get("count")
+    else:
+        raise ValueError("unsupported search provider")
+    if not isinstance(rows,list) or len(rows)>5 or any(not isinstance(r,dict) for r in rows):
+        raise ValueError("invalid or oversized search rows")
+    if total is not None and (type(total) is not int or total<len(rows)):
+        raise ValueError("invalid reported total")
+    return {"returned_rows":len(rows),"reported_total":total,
+            "observed_row_fields":sorted({key for row in rows for key in row}),
+            "scope":"one unfiltered public search page; CN location and role identity not verified"}
+
+
+def fetch_cn_post_probe(provider,proxy):
+    url,body=cn_post_spec(provider)
+    public_url(url)
+    encoded=json.dumps(body,separators=(",",":")).encode()
+    obs={"provider":provider,"method":"FIXED_PUBLIC_SEARCH_POST","requested_url":url,
+         "requested_at":now(),"request_body":body}
+    raw=None
+    try:
+        opener=build_opener(ProxyHandler({"https":proxy}),NoPostRedirect)
+        req=Request(url,data=encoded,method="POST",headers={"User-Agent":"PublicJobReader/1.0",
+                    "Accept":"application/json","Content-Type":"application/json",
+                    "Cache-Control":"no-cache","Pragma":"no-cache"})
+        with opener.open(req,timeout=18) as res:
+            obs.update(http_status=res.status,final_url=res.geturl(),received_at=now(),
+                       headers={k:res.headers.get(k) for k in ("Date","Content-Type","Retry-After")})
+            if res.geturl()!=url:
+                raise ValueError("unexpected search endpoint redirect")
+            raw=res.read(MAX_RAW+1)
+        if len(raw)>MAX_RAW:
+            raw=None
+            raise ValueError("response exceeds size bound")
+        obs.update(raw_bytes=len(raw),raw_sha256=hashlib.sha256(raw).hexdigest())
+        if "json" not in (obs["headers"].get("Content-Type") or ""):
+            raise ValueError("unexpected search content type")
+        obs.update(parse_cn_post_probe(provider,raw),status="SEARCH_SCHEMA_OBSERVED")
+    except HTTPError as e:
+        obs.update(http_status=e.code,status="ACCESS_RESTRICTED" if e.code in BLOCK_CODES else "HTTP_ERROR",
+                   error=str(e),retry_after=e.headers.get("Retry-After"))
+    except (ValueError,TypeError,OverflowError,UnicodeError) as e:
+        obs.update(status="SEARCH_SCHEMA_UNVERIFIED",error=str(e)[:250])
+    except Exception as e:
+        obs.update(status="NETWORK_ERROR",error=type(e).__name__+": "+str(e)[:250])
+    return obs,raw
+
+
+def run_cn_post_probe(data,directory,proxy):
+    results=[]
+    for provider in data["providers"]:
+        obs,raw=fetch_cn_post_probe(provider,proxy)
+        if raw is not None:
+            (directory/(provider+".raw")).write_bytes(raw)
+        write(directory/(provider+".json"),obs)
+        results.append(obs)
+        print("CN_POST_PROBE "+json.dumps(obs,ensure_ascii=True),flush=True)
+    write(directory/"summary.json",{"request_id":data["request_id"],"completed_at":now(),"results":results,
+          "semantics":"Fixed anonymous public search probes only; no arbitrary POST, application or publication."})
+    return 0 if all(r["status"]=="SEARCH_SCHEMA_OBSERVED" for r in results) else 1
+
+
 def fetch_http(target,proxy):
     obs={"method":"HTTP","requested_url":target["url"],"requested_at":now()}
     try:
@@ -635,6 +743,11 @@ def main():
     server=Proxy(("127.0.0.1",0),Tunnel)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     proxy=f"http://127.0.0.1:{server.server_address[1]}"
+    if data.get("mode")=="cn_post_probe":
+        try:
+            return run_cn_post_probe(data,a.out,proxy)
+        finally:
+            server.shutdown();server.server_close()
     if data.get("mode")=="employer_scan":
         try:
             scans=[scan_employer(source,a.out/source["provider"],proxy) for source in data["sources"]]
