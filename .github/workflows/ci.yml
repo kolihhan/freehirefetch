@@ -45,6 +45,9 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
+      - name: Check legacy ATS normalization regressions
+        run: python -m unittest -v test_ats_discovery
+
       - name: Check public market API regressions
         run: python -m unittest -v test_market_api_collect
 
