@@ -29,7 +29,7 @@ DETAIL_SUCCESS_TTL = timedelta(hours=20)
 DETAIL_FAILURE_TTL = timedelta(hours=4)
 MAX_BOARD_SECONDS = 40  # bounded failure isolation on GitHub's Linux runner
 USER_AGENT = "job-resources-ats-discovery/1.0 (public-job-board-feed; GitHub Actions)"
-ALLOWED_ATS = {"greenhouse", "ashby", "lever", "smartrecruiters", "workday"}
+ALLOWED_ATS = {"greenhouse", "ashby", "lever", "smartrecruiters", "workday", "workable"}
 AI_TERMS = re.compile(
     r"\b(llm|nlp|rag|genai|agentic|agents?|mcp|retrieval|"
     r"machine learning|deep learning|artificial intelligence|"
@@ -126,6 +126,9 @@ def validate(board: dict) -> None:
         raise ValueError("Invalid board slug")
     if not board.get("company") or not board.get("markets") or not set(board["markets"]) <= set(REGIONS):
         raise ValueError("Missing company or unsupported markets")
+    if board["ats"] == "workable":
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", board["slug"]):
+            raise ValueError("invalid Workable board slug")
     if board["ats"] == "workday":
         parsed = urlparse(board.get("career_url", ""))
         if parsed.scheme != "https" or not re.fullmatch(
@@ -210,9 +213,86 @@ def lever_description(job: dict) -> str:
     return "\n".join(str(part) for part in sections if part)
 
 
+def workable_rows(board, data):
+    """Preserve location observations separately from the global shortcode identity."""
+    if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+        raise ValueError("invalid Workable listing")
+    rows = []
+    seen = set()
+    titles = {}
+    for j in data["jobs"]:
+        if not isinstance(j, dict):
+            raise ValueError("invalid Workable row")
+        identity = j.get("shortcode")
+        title = j.get("title")
+        if (not isinstance(identity, str) or not re.fullmatch(r"[A-Z0-9]{10}", identity)
+                or not isinstance(title, str) or not title.strip()):
+            raise ValueError("invalid Workable role identity")
+        url = "https://apply.workable.com/j/" + identity
+        if j.get("url") != url or j.get("application_url") not in (None, "", url+"/apply"):
+            raise ValueError("Workable route identity mismatch")
+        if identity in titles and titles[identity] != title:
+            raise ValueError("conflicting titles for Workable shortcode")
+        titles[identity] = title
+        locations = j.get("locations")
+        if not isinstance(locations, list) or any(not isinstance(x, dict) for x in locations):
+            raise ValueError("invalid Workable locations")
+        visible = [loc for loc in locations if loc.get("hidden") is False]
+        for loc in visible or [{}]:
+            code = loc.get("countryCode")
+            market = code if code in board["markets"] else None
+            location = ", ".join(str(loc[k]) for k in ("city", "region", "country") if loc.get(k))
+            row = {"id": identity, "title": title, "url": url,
+                   "apply_url": j.get("application_url") or "",
+                   "location": location, "country_code": code, "market": market,
+                   "description": j.get("description") or "",
+                   "posted_at": j.get("published_on") or "",
+                   "employment": j.get("employment_type") or ""}
+            key = json.dumps(row, sort_keys=True, ensure_ascii=False)
+            if key not in seen:
+                seen.add(key)
+                rows.append(row)
+    return rows
+
+
+def workable_snapshot_rows(board, data):
+    """One observation per shortcode and explicit market; no last-row-wins."""
+    grouped = {}
+    for raw in workable_rows(board, data):
+        market = raw["market"]
+        if not market:
+            continue
+        key = (raw["id"], market)
+        if key not in grouped:
+            grouped[key] = dict(raw, _locations={raw["location"]})
+        else:
+            prior = grouped[key]
+            # Multiple location variants must agree on substantive role metadata.
+            for field in ("title", "url", "apply_url", "description", "posted_at", "employment"):
+                if prior[field] != raw[field]:
+                    raise ValueError("conflicting Workable role metadata in one market")
+            prior["_locations"].add(raw["location"])
+    result = []
+    for key in sorted(grouped):
+        raw = grouped[key]
+        raw["location"] = "; ".join(sorted(raw.pop("_locations") - {""}))
+        result.append(raw)
+    return result
+
+
+def snapshot_key(board, raw):
+    key = board["slug"].lower() + "|" + board["ats"] + "|" + str(raw.get("id"))
+    if board["ats"] == "workable":
+        key += "|" + str(raw.get("market"))
+    return key
+
+
 def listing(board: dict) -> list[dict]:
     validate(board)
     ats, slug = board["ats"], quote(board["slug"])
+    if ats == "workable":
+        data = request_json("https://apply.workable.com/api/v1/widget/accounts/" + slug + "?details=true")
+        return workable_snapshot_rows(board, data)
     if ats == "greenhouse":
         data = request_json("https://boards-api.greenhouse.io/v1/boards/" + slug + "/jobs?content=true")
         rows = data["jobs"]
@@ -434,7 +514,9 @@ def enrich_listed_details(board: dict, rows: list[dict], *, limit: int = 10, clo
 def normalize(board: dict, raw: dict, now: str, previous: dict | None = None) -> dict | None:
     title = plain(raw.get("title"))
     loc = plain(raw.get("location"))
-    market = market_for(loc, board)
+    market = raw.get("market") if board["ats"] == "workable" else market_for(loc, board)
+    if market not in board["markets"]:
+        market = None
     if not market or not TECH_TITLES.search(title) or NON_ENGINEERING_TITLE.search(title):
         return None
     desc = plain(raw.get("description"))
@@ -454,7 +536,7 @@ def normalize(board: dict, raw: dict, now: str, previous: dict | None = None) ->
     lane = "AI" if primary or jd_ai else "MY_SWE_SECONDARY"
     # Priority is for cheap downstream review ordering, never an APPLY/eligibility verdict.
     priority = "HIGH" if primary else "MEDIUM" if jd_ai else "LOW"
-    key = board["slug"].lower() + "|" + board["ats"] + "|" + str(raw["id"])
+    key = snapshot_key(board, raw)
     digest = hashlib.sha256(json.dumps([title, loc, desc[:8000], url, str(raw.get("employment") or ""),
                                          str(raw.get("apply_url") or ""), str(raw.get("salary_summary") or ""),
                                          raw.get("salary_components") or []],
@@ -572,7 +654,7 @@ def run(root: Path, config: list[dict], *, clock: str | None = None, discovery: 
                 retry_after = exc.retry_after
             throttled = bool(board["ats"] == "workday" and partial_error and "HTTP Error 429" in partial_error)
             for raw in rows:
-                prior_key = board["slug"].lower() + "|" + board["ats"] + "|" + str(raw.get("id"))
+                prior_key = snapshot_key(board, raw)
                 prior = old_by.get(prior_key, {})
                 if prior.get("url") == raw.get("url") and prior.get("title") == plain(raw.get("title")):
                     raw["jd_attempted_at"] = prior.get("jd_attempted_at") or prior.get("jd_checked_at") or (prior.get("source_checked_at") if prior.get("description_text") else "")
@@ -586,22 +668,27 @@ def run(root: Path, config: list[dict], *, clock: str | None = None, discovery: 
             enriched = 0 if throttled else enrich_listed_details(board, rows, clock=clock, metrics=detail_metrics)
             for raw in rows:
                 if raw.get("_detail_attempted"):
-                    key=board["slug"].lower()+"|"+board["ats"]+"|"+str(raw.get("id"))
+                    key=snapshot_key(board, raw)
                     attempts[key]={"url":raw.get("url"),"title":plain(raw.get("title")),
                                    "attempted_at":raw["jd_attempted_at"],"status":raw["_detail_status"]}
             candidates = {}
             for raw in rows:
-                prior_key = board["slug"].lower() + "|" + board["ats"] + "|" + str(raw.get("id"))
+                prior_key = snapshot_key(board, raw)
                 norm = normalize(board, raw, clock, old_by.get(prior_key))
                 if norm is not None:
                     candidates[norm["key"]] = norm
+            # Workable widget responses lack a verified completeness counter.
+            # Until completeness is proven, a successful read can add/update but
+            # never remove prior observations. Mark it partial, not exhausted.
+            if board["ats"] == "workable" and partial_error is None:
+                partial_error = "Widget listing completeness unverified; retained prior observations"
             # Replace only the successfully enumerated board; a failed board NEVER creates fake closures.
             if partial_error is None:
                 for key in list(new_by):
                     if key.startswith(board["slug"].lower() + "|" + board["ats"] + "|"):
                         del new_by[key]
             new_by.update(candidates)
-            statuses[board_id] = {"status": "PARTIAL" if partial_error and rows else "FAILED" if partial_error else "COMPLETE", "rows_read": len(rows),
+            statuses[board_id] = {"status": "PARTIAL" if partial_error and (rows or board["ats"] == "workable") else "FAILED" if partial_error else "COMPLETE", "rows_read": len(rows),
                                   "candidates": len(candidates), "full_jds_hydrated": enriched,
                                   "scope": "targeted_keywords" if board.get("search_terms") else "whole_board", "detail_requests":detail_metrics}
             if partial_error:
