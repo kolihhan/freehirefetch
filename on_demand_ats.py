@@ -16,7 +16,8 @@ import re
 import ats_discovery as ats
 
 HOSTS = {"greenhouse": "boards-api.greenhouse.io",
-         "ashby": "api.ashbyhq.com", "lever": "api.lever.co"}
+         "ashby": "api.ashbyhq.com", "lever": "api.lever.co",
+         "workable": "apply.workable.com"}
 MAX_BYTES = 64_000_000
 
 def now():
@@ -127,7 +128,11 @@ def validate_request(data):
         if b["ats"] in HOSTS:
             if "url" in b:
                 raise ValueError("unexpected URL for board")
-            ats.validate(b)
+            if b["ats"] == "workable":
+                if not b["markets"] or not set(b["markets"]) <= set(ats.REGIONS):
+                    raise ValueError("invalid markets")
+            else:
+                ats.validate(b)
         else:
             if not b["markets"] or not set(b["markets"]) <= set(ats.REGIONS):
                 raise ValueError("invalid markets")
@@ -141,6 +146,48 @@ def validate_request(data):
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+def workable_rows(board, data):
+    """Preserve location observations separately from the global shortcode identity."""
+    if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+        raise ValueError("invalid Workable listing")
+    rows = []
+    seen = set()
+    titles = {}
+    for j in data["jobs"]:
+        if not isinstance(j, dict):
+            raise ValueError("invalid Workable row")
+        identity = j.get("shortcode")
+        title = j.get("title")
+        if (not isinstance(identity, str) or not re.fullmatch(r"[A-Z0-9]{10}", identity)
+                or not isinstance(title, str) or not title.strip()):
+            raise ValueError("invalid Workable role identity")
+        url = "https://apply.workable.com/j/" + identity
+        if j.get("url") != url or j.get("application_url") not in (None, "", url+"/apply"):
+            raise ValueError("Workable route identity mismatch")
+        if identity in titles and titles[identity] != title:
+            raise ValueError("conflicting titles for Workable shortcode")
+        titles[identity] = title
+        locations = j.get("locations")
+        if not isinstance(locations, list) or any(not isinstance(x, dict) for x in locations):
+            raise ValueError("invalid Workable locations")
+        visible = [loc for loc in locations if loc.get("hidden") is False]
+        for loc in visible or [{}]:
+            code = loc.get("countryCode")
+            market = code if code in board["markets"] else None
+            location = ", ".join(str(loc[k]) for k in ("city", "region", "country") if loc.get(k))
+            row = {"id": identity, "title": title, "url": url,
+                   "apply_url": j.get("application_url") or "",
+                   "location": location, "country_code": code, "market": market,
+                   "description": j.get("description") or "",
+                   "posted_at": j.get("published_on") or "",
+                   "employment": j.get("employment_type") or ""}
+            key = json.dumps(row, sort_keys=True, ensure_ascii=False)
+            if key not in seen:
+                seen.add(key)
+                rows.append(row)
+    return rows
+
 
 def fetch_board(board, directory):
     key = board["ats"]+"-"+board["slug"]
@@ -170,8 +217,11 @@ def fetch_board(board, directory):
     try:
         # Reuse source-specific parsing, not discovery.run(), cached detail,
         # publication state, or old feeds.
-        with patch.object(ats, "request_json", live_request):
-            rows=ats.listing(board)
+        if board["ats"] == "workable":
+            rows=workable_rows(board, live_request("https://apply.workable.com/api/v1/widget/accounts/" + board["slug"] + "?details=true"))
+        else:
+            with patch.object(ats, "request_json", live_request):
+                rows=ats.listing(board)
         normalized=[]
         for row in rows:
             item=dict(row)
@@ -180,7 +230,8 @@ def fetch_board(board, directory):
             # Greenhouse's mapped posted_at is actually updated_at.
             if board["ats"]=="greenhouse":
                 item["updated_at"]=item.pop("posted_at",None)
-            item["market"]=ats.market_for(str(item.get("location","")), board)
+            if board["ats"] != "workable":
+                item["market"]=ats.market_for(str(item.get("location","")), board)
             item["ai_signal"]=bool(ats.AI_TERMS.search(str(item.get("title",""))+" "+item["jd"]))
             normalized.append(item)
         write(directory/(key+".jobs.json"), normalized)
@@ -189,6 +240,7 @@ def fetch_board(board, directory):
         write(directory/(key+".review.json"), relevant)
         meta.update(status="BOARD_JSON_RETRIEVED", rows=len(normalized),
             identity_rows=sum(bool(x.get("id") and x.get("url")) for x in normalized),
+            distinct_ids=len({x["id"] for x in normalized if x.get("id")}),
             jd_rows=sum(bool(x["jd"]) for x in normalized),
             review_rows=len(relevant))
     except Exception as e:
