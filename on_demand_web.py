@@ -11,6 +11,8 @@ import socket
 import socketserver
 import threading
 import time
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -213,11 +215,58 @@ def assess(target,obs):
         return "TEXT_IDENTITY_UNCONFIRMED"
     return "TEXT_RETRIEVED"
 
+def teamtailor_rss(raw, url):
+    """Read public Teamtailor RSS listing observations, never a live application verdict."""
+    p=public_url(url)
+    if not re.fullmatch(r"[a-z0-9-]+\.teamtailor\.com",p.hostname or "") or p.path!="/jobs.rss":
+        raise ValueError("unsupported Teamtailor RSS endpoint")
+    if len(raw)>MAX_RAW or b"\x00" in raw:
+        raise ValueError("unsupported RSS size or encoding")
+    # Decode before parsing and reject DTD/entity declarations (including internal entities).
+    text=raw.decode("utf-8-sig")
+    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b",text,re.I):
+        raise ValueError("DTD/entity declarations not allowed")
+    root=ET.fromstring(text)
+    channel=root.find("channel")
+    if root.tag!="rss" or channel is None:
+        raise ValueError("invalid RSS channel")
+    ns={"l":"https://teamtailor.com/locations"}
+    rows=[]
+    seen={}
+    for item in channel.findall("item"):
+        guid=(item.findtext("guid") or "").strip().lower()
+        title=(item.findtext("title") or "").strip()
+        link=(item.findtext("link") or "").strip()
+        route=public_url(link)
+        if (not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",guid)
+                or not title or route.hostname!=p.hostname
+                or not re.fullmatch(r"/jobs/[0-9]+(?:-[^/]+)?/?",route.path)):
+            raise ValueError("invalid RSS role identity")
+        if guid in seen:
+            raise ValueError("duplicate RSS GUID within page")
+        seen[guid]=link
+        posted=(item.findtext("pubDate") or "").strip()
+        date=parsedate_to_datetime(posted) if posted else None
+        if date and date.tzinfo is None:
+            raise ValueError("RSS publication date lacks timezone")
+        locations=[]
+        for loc in item.findall("l:locations/l:location",ns):
+            country=(loc.findtext("l:country",namespaces=ns) or "").strip()
+            city=(loc.findtext("l:city",namespaces=ns) or "").strip()
+            market={"singapore":"SG","malaysia":"MY","china":"CN"}.get(country.casefold())
+            locations.append({"country":country,"city":city,"market":market})
+        rows.append({"id":guid,"title":title,"url":link,
+                     "description":item.findtext("description") or "",
+                     "published_at":date.isoformat() if date else "",
+                     "locations":locations,"remote_status":item.findtext("remoteStatus") or ""})
+    return rows
+
+
 def fetch_http(target,proxy):
     obs={"method":"HTTP","requested_url":target["url"],"requested_at":now()}
     try:
         opener=build_opener(ProxyHandler({"https":proxy}),PublicRedirect)
-        req=Request(target["url"],headers={"User-Agent":"PublicJobReader/1.0","Accept":"text/html,application/json","Cache-Control":"no-cache","Pragma":"no-cache"})
+        req=Request(target["url"],headers={"User-Agent":"PublicJobReader/1.0","Accept":"text/html,application/json,application/rss+xml","Cache-Control":"no-cache","Pragma":"no-cache"})
         with opener.open(req,timeout=18) as res:
             obs.update(http_status=res.status,final_url=res.geturl(),received_at=now(),
                        headers={k:res.headers.get(k) for k in ("Date","Age","Cache-Control","Content-Type","ETag","X-Cache","Retry-After")})
@@ -232,6 +281,15 @@ def fetch_http(target,proxy):
             parser=TextPage(obs["final_url"])
             parser.feed(raw.decode("utf-8","replace"))
             obs.update(parser.result())
+        elif "application/rss+xml" in ct and target["kind"]=="listing":
+            try:
+                rows=teamtailor_rss(raw,obs["final_url"])
+            except (ValueError,ET.ParseError) as exc:
+                obs.update(status="RSS_PARSE_ERROR",text="",error=str(exc)[:250])
+                return obs,raw
+            obs.update(status="RSS_LISTING_RETRIEVED",text=json.dumps(rows,ensure_ascii=False),
+                       rss_rows=len(rows),rss_scope="one page, completeness unverified")
+            return obs,raw
         elif "json" in ct or "text/plain" in ct:
             obs.update(title="",text=raw.decode("utf-8","replace"),links=[])
         else:
@@ -393,7 +451,7 @@ def main():
         server.shutdown();server.server_close()
     write(a.out/"summary.json",{"request_id":data["request_id"],"completed_at":now(),"results":results,
         "semantics":"Public HTTP/browser evidence; no origin freshness guarantee or application eligibility. No credentials, POST, clicks or CAPTCHA bypass."})
-    return 0 if all(x["status"]=="TEXT_RETRIEVED" for x in results) else 1
+    return 0 if all(x["status"] in ("TEXT_RETRIEVED","RSS_LISTING_RETRIEVED") for x in results) else 1
 
 if __name__=="__main__":
     raise SystemExit(main())
