@@ -81,7 +81,7 @@ The candidate feeds are **not capped per market**. SG contract/fixed-term ordina
 
 `feed/clean/index.json` exposes this evidence under `source_run_health.freehire`, including the ingestion timestamp, candidate snapshot alignment and per-window statistics. A matched ingestion at most three hours old is recent; missing/legacy health stays unknown, and mismatched or stale candidate snapshots never claim a current observation. Recent partial windows remain explicitly partial. This is discovery evidence, not vacancy liveness or applicant eligibility.
 
-`health.json` records `scan_windows` with page counts, provider totals, unique and duplicate rows, and coverage status. `REPORTED_WINDOW_COMPLETE` means the observed rows reconcile with the provider-reported total, not that the whole market is covered. `CAPPED`, `UNSTABLE`, and `NOT_SCANNED` are explicitly partial; short nonterminal pages, malformed rows, and missing totals fail the run before replacing existing public state. The existing window caps and schedule are unchanged.
+`health.json` records `scan_windows` with page counts, provider totals, unique and duplicate rows, and coverage status. `REPORTED_WINDOW_COMPLETE` means the observed rows reconcile with the provider-reported total, not that the whole market is covered. `CAPPED`, `UNSTABLE`, and `NOT_SCANNED` are explicitly partial; a short nonterminal page is retried once at the same offset. A recovered window is explicitly UNSTABLE and records short_page_retries. Persistent short pages, malformed rows, and missing totals fail the run before replacing existing public state. The existing window caps and schedule are unchanged.
 
 ## Maintained external source decisions (2026-12-01 MYT)
 

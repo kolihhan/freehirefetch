@@ -159,26 +159,32 @@ def _fetch_category_window(
     jobs: list[dict] = []
     totals: list[int] = []
     identities: set[str] = set()
+    short_page_retries = 0
     for offset in page_offsets(max_rows=cap, page_size=page_size):
         limit = min(page_size, cap - offset)
-        payload = fetch_json(build_params(country, mode, offset, limit,
-                                          categories=categories, query=query))
-        if not isinstance(payload, dict):
-            raise RuntimeError("FreeHire returned malformed payload")
-        meta = payload.get("meta")
-        data = payload.get("data")
-        if not isinstance(meta, dict) or not isinstance(data, list):
-            raise RuntimeError("FreeHire response missing data/meta")
-        ignored = meta.get("ignored_params") or []
-        if ignored:
-            raise RuntimeError(f"FreeHire ignored requested params: {', '.join(map(str, ignored))}")
-        if not isinstance(meta.get("total"), int) or isinstance(meta["total"], bool) or meta["total"] < 0:
-            raise RuntimeError("FreeHire response missing or invalid total")
-        total = meta["total"]
-        if len(data) > limit or any(not isinstance(item, dict) for item in data):
-            raise RuntimeError("FreeHire returned invalid page rows")
-        if len(data) < limit and offset + len(data) < total:
-            raise RuntimeError(f"FreeHire short nonterminal page: {country} offset={offset}, rows={len(data)}, total={total}")
+        for attempt in range(2):
+            payload = fetch_json(build_params(country, mode, offset, limit,
+                                              categories=categories, query=query))
+            if not isinstance(payload, dict):
+                raise RuntimeError("FreeHire returned malformed payload")
+            meta = payload.get("meta")
+            data = payload.get("data")
+            if not isinstance(meta, dict) or not isinstance(data, list):
+                raise RuntimeError("FreeHire response missing data/meta")
+            ignored = meta.get("ignored_params") or []
+            if ignored:
+                raise RuntimeError(f"FreeHire ignored requested params: {', '.join(map(str, ignored))}")
+            if not isinstance(meta.get("total"), int) or isinstance(meta["total"], bool) or meta["total"] < 0:
+                raise RuntimeError("FreeHire response missing or invalid total")
+            total = meta["total"]
+            if len(data) > limit or any(not isinstance(item, dict) for item in data):
+                raise RuntimeError("FreeHire returned invalid page rows")
+            if len(data) < limit and offset + len(data) < total:
+                if attempt == 0:
+                    short_page_retries += 1
+                    continue
+                raise RuntimeError(f"FreeHire short nonterminal page: {country} offset={offset}, rows={len(data)}, total={total}")
+            break
         totals.append(total)
         jobs.extend(data)
         identities.update(job_identity(job) for job in data)
@@ -188,7 +194,7 @@ def _fetch_category_window(
     duplicate_rows = len(jobs) - len(identities)
     if not totals:
         status = "NOT_SCANNED"
-    elif duplicate_rows or len(set(totals)) > 1 or len(jobs) > totals[-1]:
+    elif short_page_retries or duplicate_rows or len(set(totals)) > 1 or len(jobs) > totals[-1]:
         status = "UNSTABLE"
     elif len(jobs) < totals[-1]:
         status = "CAPPED"
@@ -203,6 +209,7 @@ def _fetch_category_window(
             "reported_total_last": totals[-1] if totals else None,
             "rows": len(jobs), "unique_rows": len(identities),
             "duplicate_rows": duplicate_rows, "status": status,
+            "short_page_retries": short_page_retries,
         })
     return jobs
 
