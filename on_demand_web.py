@@ -317,7 +317,7 @@ def employer_json(raw, url):
                 raise ValueError("Amazon listing country mismatch")
             url_value="https://www.amazon.jobs"+path
             apply_url=string(row,"url_next_step")
-            if apply_url and apply_url!="https://account.amazon.jobs/jobs/"+identity+"/apply":
+            if apply_url and apply_url not in tuple("https://"+host+"/jobs/"+identity+"/apply" for host in ("account.amazon.jobs","account.amazon.com")):
                 raise ValueError("Amazon apply route mismatch")
             location=string(row,"location",True)
             market="CN"
