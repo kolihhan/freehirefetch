@@ -12,7 +12,6 @@ import socketserver
 import threading
 import time
 import xml.etree.ElementTree as ET
-from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -20,6 +19,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit, urljoin
 from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 from browser_liveness import BLOCKED_RE, CLOSED_RE, APPLY_RE
+from teamtailor_feed import teamtailor_rss
 
 MAX_RAW=8_000_000
 MAX_TEXT=150_000
@@ -214,53 +214,6 @@ def assess(target,obs):
     if expected and not obs["expected_title_match"]:
         return "TEXT_IDENTITY_UNCONFIRMED"
     return "TEXT_RETRIEVED"
-
-def teamtailor_rss(raw, url):
-    """Read public Teamtailor RSS listing observations, never a live application verdict."""
-    p=public_url(url)
-    if not re.fullmatch(r"[a-z0-9-]+\.teamtailor\.com",p.hostname or "") or p.path!="/jobs.rss":
-        raise ValueError("unsupported Teamtailor RSS endpoint")
-    if len(raw)>MAX_RAW or b"\x00" in raw:
-        raise ValueError("unsupported RSS size or encoding")
-    # Decode before parsing and reject DTD/entity declarations (including internal entities).
-    text=raw.decode("utf-8-sig")
-    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b",text,re.I):
-        raise ValueError("DTD/entity declarations not allowed")
-    root=ET.fromstring(text)
-    channel=root.find("channel")
-    if root.tag!="rss" or channel is None:
-        raise ValueError("invalid RSS channel")
-    ns={"l":"https://teamtailor.com/locations"}
-    rows=[]
-    seen={}
-    for item in channel.findall("item"):
-        guid=(item.findtext("guid") or "").strip().lower()
-        title=(item.findtext("title") or "").strip()
-        link=(item.findtext("link") or "").strip()
-        route=public_url(link)
-        if (not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",guid)
-                or not title or route.hostname!=p.hostname
-                or not re.fullmatch(r"/jobs/[0-9]+(?:-[^/]+)?/?",route.path)):
-            raise ValueError("invalid RSS role identity")
-        if guid in seen:
-            raise ValueError("duplicate RSS GUID within page")
-        seen[guid]=link
-        posted=(item.findtext("pubDate") or "").strip()
-        date=parsedate_to_datetime(posted) if posted else None
-        if date and date.tzinfo is None:
-            raise ValueError("RSS publication date lacks timezone")
-        locations=[]
-        for loc in item.findall("l:locations/l:location",ns):
-            country=(loc.findtext("l:country",namespaces=ns) or "").strip()
-            city=(loc.findtext("l:city",namespaces=ns) or "").strip()
-            market={"singapore":"SG","malaysia":"MY","china":"CN"}.get(country.casefold())
-            locations.append({"country":country,"city":city,"market":market})
-        rows.append({"id":guid,"title":title,"url":link,
-                     "description":item.findtext("description") or "",
-                     "published_at":date.isoformat() if date else "",
-                     "locations":locations,"remote_status":item.findtext("remoteStatus") or ""})
-    return rows
-
 
 def fetch_http(target,proxy):
     obs={"method":"HTTP","requested_url":target["url"],"requested_at":now()}

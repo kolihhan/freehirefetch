@@ -20,7 +20,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
+from teamtailor_feed import teamtailor_rss, MAX_RAW as RSS_MAX_RAW
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 API_TIMEOUT = 20
@@ -29,7 +31,7 @@ DETAIL_SUCCESS_TTL = timedelta(hours=20)
 DETAIL_FAILURE_TTL = timedelta(hours=4)
 MAX_BOARD_SECONDS = 40  # bounded failure isolation on GitHub's Linux runner
 USER_AGENT = "job-resources-ats-discovery/1.0 (public-job-board-feed; GitHub Actions)"
-ALLOWED_ATS = {"greenhouse", "ashby", "lever", "smartrecruiters", "workday", "workable"}
+ALLOWED_ATS = {"greenhouse", "ashby", "lever", "smartrecruiters", "workday", "workable", "teamtailor"}
 AI_TERMS = re.compile(
     r"\b(llm|nlp|rag|genai|agentic|agents?|mcp|retrieval|"
     r"machine learning|deep learning|artificial intelligence|"
@@ -129,6 +131,9 @@ def validate(board: dict) -> None:
     if board["ats"] == "workable":
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", board["slug"]):
             raise ValueError("invalid Workable board slug")
+    if board["ats"] == "teamtailor":
+        if not re.fullmatch(r"[a-z0-9-]{1,63}", board["slug"]):
+            raise ValueError("invalid Teamtailor board slug")
     if board["ats"] == "workday":
         parsed = urlparse(board.get("career_url", ""))
         if parsed.scheme != "https" or not re.fullmatch(
@@ -280,9 +285,65 @@ def workable_snapshot_rows(board, data):
     return result
 
 
+class RSSNoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def request_rss(url):
+    req = Request(url, headers={"User-Agent":USER_AGENT,"Accept":"application/rss+xml"})
+    with build_opener(RSSNoRedirect).open(req, timeout=API_TIMEOUT) as response:
+        if response.geturl() != url or "application/rss+xml" not in response.headers.get("Content-Type",""):
+            raise ValueError("unexpected Teamtailor response")
+        raw = response.read(RSS_MAX_RAW + 1)
+    if len(raw) > RSS_MAX_RAW:
+        raise ValueError("Teamtailor RSS exceeds size limit")
+    return raw
+
+
+def teamtailor_listing(board, page_size=100, max_pages=10):
+    """Bounded pagination; repeated/oversized pages fail closed.
+
+    Never treat an offset scan as a guaranteed consistent snapshot.
+    """
+    base = "https://" + board["slug"] + ".teamtailor.com/jobs.rss"
+    seen_guid, seen_route = set(), set()
+    result = []
+    short = False
+    for page in range(max_pages):
+        url = base + "?offset=" + str(page * page_size) + "&per_page=" + str(page_size)
+        try:
+            rows = teamtailor_rss(request_rss(url), url)
+        except ET.ParseError as exc:
+            raise ValueError("invalid Teamtailor RSS") from exc
+        if not rows:
+            return result
+        if short or len(rows) > page_size:
+            raise ValueError("inconsistent Teamtailor page size")
+        for row in rows:
+            guid = row["id"]
+            route_id = re.match(r"/jobs/(\d+)",urlparse(row["url"]).path)[1]
+            if guid in seen_guid or route_id in seen_route:
+                raise ValueError("repeated Teamtailor role across pages")
+            seen_guid.add(guid)
+            seen_route.add(route_id)
+            grouped = {}
+            for loc in row["locations"]:
+                market = loc["market"]
+                if market in board["markets"]:
+                    grouped.setdefault(market,set()).add(", ".join(x for x in (loc["city"],loc["country"]) if x))
+            for market, locations in sorted(grouped.items()):
+                result.append({"id":guid,"title":row["title"],"url":row["url"],
+                               "location":"; ".join(sorted(locations)),"market":market,
+                               "description":row["description"],"posted_at":row["published_at"],
+                               "remote_status":row["remote_status"]})
+        short = len(rows) < page_size
+    raise PartialListing(result,["Teamtailor pagination cap reached; completeness unverified"])
+
+
 def snapshot_key(board, raw):
     key = board["slug"].lower() + "|" + board["ats"] + "|" + str(raw.get("id"))
-    if board["ats"] == "workable":
+    if board["ats"] in {"workable", "teamtailor"}:
         key += "|" + str(raw.get("market"))
     return key
 
@@ -290,6 +351,8 @@ def snapshot_key(board, raw):
 def listing(board: dict) -> list[dict]:
     validate(board)
     ats, slug = board["ats"], quote(board["slug"])
+    if ats == "teamtailor":
+        return teamtailor_listing(board)
     if ats == "workable":
         data = request_json("https://apply.workable.com/api/v1/widget/accounts/" + slug + "?details=true")
         return workable_snapshot_rows(board, data)
@@ -514,7 +577,7 @@ def enrich_listed_details(board: dict, rows: list[dict], *, limit: int = 10, clo
 def normalize(board: dict, raw: dict, now: str, previous: dict | None = None) -> dict | None:
     title = plain(raw.get("title"))
     loc = plain(raw.get("location"))
-    market = raw.get("market") if board["ats"] == "workable" else market_for(loc, board)
+    market = raw.get("market") if board["ats"] in {"workable","teamtailor"} else market_for(loc, board)
     if market not in board["markets"]:
         market = None
     if not market or not TECH_TITLES.search(title) or NON_ENGINEERING_TITLE.search(title):
@@ -680,15 +743,15 @@ def run(root: Path, config: list[dict], *, clock: str | None = None, discovery: 
             # Workable widget responses lack a verified completeness counter.
             # Until completeness is proven, a successful read can add/update but
             # never remove prior observations. Mark it partial, not exhausted.
-            if board["ats"] == "workable" and partial_error is None:
-                partial_error = "Widget listing completeness unverified; retained prior observations"
+            if board["ats"] in {"workable","teamtailor"} and partial_error is None:
+                partial_error = "Listing completeness unverified; retained prior observations"
             # Replace only the successfully enumerated board; a failed board NEVER creates fake closures.
             if partial_error is None:
                 for key in list(new_by):
                     if key.startswith(board["slug"].lower() + "|" + board["ats"] + "|"):
                         del new_by[key]
             new_by.update(candidates)
-            statuses[board_id] = {"status": "PARTIAL" if partial_error and (rows or board["ats"] == "workable") else "FAILED" if partial_error else "COMPLETE", "rows_read": len(rows),
+            statuses[board_id] = {"status": "PARTIAL" if partial_error and (rows or board["ats"] in {"workable","teamtailor"}) else "FAILED" if partial_error else "COMPLETE", "rows_read": len(rows),
                                   "candidates": len(candidates), "full_jds_hydrated": enriched,
                                   "scope": "targeted_keywords" if board.get("search_terms") else "whole_board", "detail_requests":detail_metrics}
             if partial_error:
