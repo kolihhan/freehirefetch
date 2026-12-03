@@ -577,10 +577,16 @@ def enrich_listed_details(board: dict, rows: list[dict], *, limit: int = 10, clo
 def normalize(board: dict, raw: dict, now: str, previous: dict | None = None) -> dict | None:
     title = plain(raw.get("title"))
     loc = plain(raw.get("location"))
-    market = raw.get("market") if board["ats"] in {"workable","teamtailor"} else market_for(loc, board)
+    # Opt-in sources collect explicit-market observations; role signals are
+    # review metadata, not an upstream eligibility/retention gate.
+    opt_in = board["ats"] in {"workable","teamtailor"}
+    market = raw.get("market") if opt_in else market_for(loc, board)
     if market not in board["markets"]:
         market = None
-    if not market or not TECH_TITLES.search(title) or NON_ENGINEERING_TITLE.search(title):
+    if not market or not title:
+        return None
+    technical = bool(TECH_TITLES.search(title) and not NON_ENGINEERING_TITLE.search(title))
+    if not opt_in and not technical:
         return None
     desc = plain(raw.get("description"))
     previous = previous or {}
@@ -591,14 +597,16 @@ def normalize(board: dict, raw: dict, now: str, previous: dict | None = None) ->
         retained = True
     primary = bool(CORE_AI_ENGINEERING_TITLE.search(title) and AI_TERMS.search(title))
     jd_ai = bool(AI_TERMS.search(desc))
-    if not (primary or jd_ai or (market == "MY" and board.get("my_swe") and TECH_TITLES.search(title))):
+    ai_signal = technical and (primary or jd_ai)
+    my_secondary = technical and market == "MY" and board.get("my_swe")
+    if not opt_in and not (ai_signal or my_secondary):
         return None
     url = str(raw.get("url") or "")
     if not url.startswith("https://") or not raw.get("id"):
         return None
-    lane = "AI" if primary or jd_ai else "MY_SWE_SECONDARY"
-    # Priority is for cheap downstream review ordering, never an APPLY/eligibility verdict.
-    priority = "HIGH" if primary else "MEDIUM" if jd_ai else "LOW"
+    lane = "AI" if ai_signal else "MY_SWE_SECONDARY" if my_secondary else "GENERAL"
+    # Keep the historical heuristic only as a review hint, never a fit verdict.
+    priority = "HIGH" if ai_signal and primary else "MEDIUM" if ai_signal else "LOW"
     key = snapshot_key(board, raw)
     digest = hashlib.sha256(json.dumps([title, loc, desc[:8000], url, str(raw.get("employment") or ""),
                                          str(raw.get("apply_url") or ""), str(raw.get("salary_summary") or ""),
