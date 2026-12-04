@@ -477,7 +477,6 @@ def apply_retention(
 
 def load_public_state(root: Path) -> tuple[dict, list[dict], dict]:
     seen_path = root / "state" / "seen.json"
-    events_path = root / "feed" / "events.jsonl"
     health_path = root / "health.json"
 
     if seen_path.exists():
@@ -485,9 +484,7 @@ def load_public_state(root: Path) -> tuple[dict, list[dict], dict]:
     else:
         seen = {}
 
-    events: list[dict] = []
-    if events_path.exists() or (root / "feed" / "index.json").exists():
-        events = list(iter_events(root))
+    events = list(iter_events(root, allow_empty=True))
 
     if health_path.exists():
         health = json.loads(health_path.read_text(encoding="utf-8"))
