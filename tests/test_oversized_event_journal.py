@@ -41,6 +41,31 @@ class OversizedEventJournalTests(unittest.TestCase):
             with self.assertRaises((OSError, ValueError)):
                 worker.load_public_state(root)
 
+    def test_missing_index_never_replaces_retained_journal(self):
+        for evidence in ("health", "pages"):
+            with self.subTest(evidence=evidence), tempfile.TemporaryDirectory() as td:
+                root = Path(td)
+                pages = root / "feed/pages"
+                pages.mkdir(parents=True)
+                shard = pages / "0000000041-0000000041.jsonl"
+                if evidence == "health":
+                    (root / "health.json").write_text('{"retained_events":1,"last_seq":41}')
+                else:
+                    shard.write_text('{"seq":41}\n')
+                with self.assertRaisesRegex(ValueError, "journal index missing"):
+                    worker.load_public_state(root)
+                with self.assertRaisesRegex(ValueError, "journal index missing"):
+                    feed_pages.build_pages(root)
+                self.assertFalse((root / "feed/index.json").exists())
+                if evidence == "pages":
+                    self.assertEqual(shard.read_text(), '{"seq":41}\n')
+
+    def test_empty_bootstrap_still_allowed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self.assertEqual(worker.load_public_state(root)[1], [])
+            self.assertEqual(feed_pages.build_pages(root)["pages"], [])
+
     def test_small_legacy_log_remains_available(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -54,12 +79,16 @@ class OversizedEventJournalTests(unittest.TestCase):
     def test_real_committed_journal_lossless_sharding(self):
         source = Path(__file__).resolve().parents[1]
         log = source / "feed/events.jsonl"
-        if not log.exists():
-            self.skipTest("real legacy journal not present")
+        if not log.exists() and not (source / "feed/index.json").exists():
+            self.skipTest("real journal not present")
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "feed").mkdir()
-            shutil.copyfile(log, root / "feed/events.jsonl")
+            if log.exists():
+                shutil.copyfile(log, root / "feed/events.jsonl")
+            else:
+                shutil.copyfile(source / "feed/index.json", root / "feed/index.json")
+                shutil.copytree(source / "feed/pages", root / "feed/pages")
             shutil.copyfile(source / "health.json", root / "health.json")
             before = list(feed_pages.iter_events(root))
             index = feed_pages.build_pages(root, max_monolith_bytes=1)
