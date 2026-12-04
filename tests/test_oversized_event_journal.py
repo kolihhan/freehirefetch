@@ -1,5 +1,6 @@
 """Regression: oversized journal must publish without losing retained events."""
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -49,3 +50,21 @@ class OversizedEventJournalTests(unittest.TestCase):
             feed_pages.build_pages(root, max_monolith_bytes=1000)
             self.assertTrue(log.exists())
             self.assertEqual(worker.load_public_state(root)[1], [{"seq": 1}])
+
+    def test_real_committed_journal_lossless_sharding(self):
+        source = Path(__file__).resolve().parents[1]
+        log = source / "feed/events.jsonl"
+        if not log.exists():
+            self.skipTest("real legacy journal not present")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "feed").mkdir()
+            shutil.copyfile(log, root / "feed/events.jsonl")
+            shutil.copyfile(source / "health.json", root / "health.json")
+            before = list(feed_pages.iter_events(root))
+            index = feed_pages.build_pages(root, max_monolith_bytes=1)
+            self.assertFalse((root / "feed/events.jsonl").exists())
+            self.assertEqual(list(feed_pages.iter_events(root)), before)
+            self.assertEqual(sum(p["count"] for p in index["pages"]), len(before))
+            self.assertEqual(index["last_seq"], before[-1]["seq"])
+            print(f"REAL_JOURNAL_REPLAY events={len(before)} pages={len(index['pages'])}")

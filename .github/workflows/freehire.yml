@@ -63,7 +63,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A feed state/seen.json health.json
+          git add -A feed/index.json feed/pages feed/candidates.json feed/coldstart.json state/seen.json health.json
+          # Stage removal of the optional mirror, but do not name an absent untracked path.
+          if [[ -e feed/events.jsonl ]] || git ls-files --error-unmatch feed/events.jsonl >/dev/null 2>&1; then
+            git add -A -- feed/events.jsonl
+          fi
           if git diff --cached --quiet; then
             echo "No public-state changes."
             exit 0
