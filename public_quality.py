@@ -15,6 +15,7 @@ from application_probe import identity
 from hydrate_cn_jobpro_jd import official_url
 from candidate_snapshot import _atomic_write_text
 from role_tags import tag_role
+from feed_pages import iter_events
 
 MARKETS = {"SG","CN","MY"}
 JD_MAX_AGE = timedelta(hours=24)
@@ -255,29 +256,25 @@ def build(rows,now,probes=()):
 
 def recover_freehire_events(root, after, through):
     """Recover original scored evidence, never re-score legacy compact events."""
-    rel="feed/events.jsonl"
     audit={"status":"NOT_SCANNED","events_without_evidence":0,
            "recovered_rows":0,"invalid_evidence_rows":0,"events_with_empty_evidence":0}
     if through is None or (after is not None and after>=through):
         return [],audit
     latest={}
     try:
-        with (root/rel).open(encoding="utf-8") as handle:
-            for line in handle:
-                if not line.strip(): continue
-                event=json.loads(line)
-                if not isinstance(event,dict): raise ValueError("invalid event")
-                observed=timestamp(event.get("detected_at"))
-                seq=event.get("seq")
-                key=event.get("identity")
-                if (observed is None or observed>through or
-                    (after is not None and observed<=after) or
-                    type(seq) is not int or not isinstance(key,str) or not key or
-                    event.get("kind") not in {"NEW","CHANGED"}):
-                    continue
-                if key not in latest or seq>latest[key]["seq"]:
-                    latest[key]=event
-    except (OSError,ValueError,TypeError) as exc:
+        for event in iter_events(root):
+            if not isinstance(event,dict): raise ValueError("invalid event")
+            observed=timestamp(event.get("detected_at"))
+            seq=event.get("seq")
+            key=event.get("identity")
+            if (observed is None or observed>through or
+                (after is not None and observed<=after) or
+                type(seq) is not int or not isinstance(key,str) or not key or
+                event.get("kind") not in {"NEW","CHANGED"}):
+                continue
+            if key not in latest or seq>latest[key]["seq"]:
+                latest[key]=event
+    except (OSError,ValueError,TypeError,KeyError) as exc:
         audit["status"]="UNAVAILABLE:"+type(exc).__name__
         return [],audit
     audit["status"]="SCANNED_RETAINED_LOG"
@@ -408,7 +405,8 @@ def collect(root, now=None):
         if keys & delta_keys or any(k in recovered_keys and recovered_keys[k]!=seq for k in keys):
             continue
         for key in keys: recovered_keys[key]=seq
-        add(x,"freehire","feed/events.jsonl",observed_at=observed,
+        journal_path = "feed/events.jsonl" if (root/"feed/events.jsonl").exists() else "feed/index.json"
+        add(x,"freehire",journal_path,observed_at=observed,
             excerpt=x.get("description_excerpt"),discovery_freshness="RETAINED_UNVERIFIED",
             source_run_status="EVENT_CANDIDATE_RECOVERY",jd_kind="listing_only")
         audit["recovered_rows"]+=1

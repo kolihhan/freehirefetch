@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from feed_pages import iter_events
 
 API_URL = "https://freehire.me/api/v1/jobs/search"
 API_MAX_ROWS = 10_000
@@ -485,10 +486,8 @@ def load_public_state(root: Path) -> tuple[dict, list[dict], dict]:
         seen = {}
 
     events: list[dict] = []
-    if events_path.exists():
-        for line in events_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                events.append(json.loads(line))
+    if events_path.exists() or (root / "feed" / "index.json").exists():
+        events = list(iter_events(root))
 
     if health_path.exists():
         health = json.loads(health_path.read_text(encoding="utf-8"))

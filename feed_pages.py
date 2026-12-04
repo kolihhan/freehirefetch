@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 
 DEFAULT_PAGE_SIZE = 50
+# Leave headroom below GitHub's 100 MiB per-blob limit.
+MAX_MONOLITH_BYTES = 90 * 1024 * 1024
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
@@ -34,7 +36,54 @@ def _jsonl(rows: list[dict]) -> str:
     )
 
 
-def build_pages(root: Path, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
+def iter_events(root: Path):
+    """Read the working/legacy monolith, or validated published sequence pages."""
+    feed = root / "feed"
+    monolith = feed / "events.jsonl"
+    if monolith.exists():
+        with monolith.open(encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    yield json.loads(line)
+        return
+
+    index = json.loads((feed / "index.json").read_text(encoding="utf-8"))
+    previous = None
+    first = None
+    total = 0
+    for page in index["pages"]:
+        lo, hi, count = page["first_seq"], page["last_seq"], page["count"]
+        expected = f"feed/pages/{lo:010d}-{hi:010d}.jsonl"
+        if page["path"] != expected or type(count) is not int or count < 1:
+            raise ValueError("invalid journal page metadata")
+        rows = []
+        with (root / expected).open(encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                event = json.loads(line)
+                seq = event.get("seq") if isinstance(event, dict) else None
+                if type(seq) is not int or (previous is not None and seq <= previous):
+                    raise ValueError("non-increasing journal sequence")
+                if first is None:
+                    first = seq
+                previous = seq
+                rows.append(event)
+        if len(rows) != count or rows[0]["seq"] != lo or rows[-1]["seq"] != hi:
+            raise ValueError("journal page count or sequence mismatch")
+        total += len(rows)
+        yield from rows
+    if total and (first != index["first_seq"] or previous != index["last_seq"]):
+        raise ValueError("journal index sequence mismatch")
+    health_path = root / "health.json"
+    if health_path.exists():
+        health = json.loads(health_path.read_text(encoding="utf-8"))
+        if "retained_events" in health and health["retained_events"] != total:
+            raise ValueError("journal retention count mismatch")
+
+
+def build_pages(root: Path, page_size: int = DEFAULT_PAGE_SIZE, *,
+                max_monolith_bytes: int = MAX_MONOLITH_BYTES) -> dict:
     if page_size < 1:
         raise ValueError("page_size must be >= 1")
 
@@ -46,13 +95,11 @@ def build_pages(root: Path, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
 
     health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.exists() else {}
     events: list[dict] = []
-    if events_path.exists():
-        for raw in events_path.read_text(encoding="utf-8").splitlines():
-            if raw.strip():
-                event = json.loads(raw)
-                if not isinstance(event, dict) or not isinstance(event.get("seq"), int):
-                    raise ValueError("every feed event must be an object with integer seq")
-                events.append(event)
+    if events_path.exists() or (feed_dir / "index.json").exists():
+        for event in iter_events(root):
+            if not isinstance(event, dict) or type(event.get("seq")) is not int:
+                raise ValueError("every feed event must be an object with integer seq")
+            events.append(event)
 
     events.sort(key=lambda event: event["seq"])
     seqs = [event["seq"] for event in events]
@@ -94,6 +141,10 @@ def build_pages(root: Path, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
         feed_dir / "index.json",
         json.dumps(index, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
     )
+    # The page index is now complete; keep the redundant legacy file only
+    # while it is small enough to publish. Never trim retained events for size.
+    if events_path.exists() and events_path.stat().st_size > max_monolith_bytes:
+        events_path.unlink()
     return index
 
 
