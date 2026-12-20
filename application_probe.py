@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse, urljoin, unquote, parse_qs
 from hydrate_cn_jobpro_jd import official_url, FEISHU_HOSTS, normalized_title
+from role_tags import tag_role
 
 ROOT = Path(__file__).resolve().parent
 TARGET = ROOT / "feed/ats/application-probes.json"
@@ -376,14 +377,19 @@ def load_jobs(root):
                 desc = str(j.get("description_text") or j.get("api_description_text") or descriptions.get((j.get("key"), url)) or j.get("description_excerpt") or "")
                 technical = re.search(r"\b(?:software|backend|full.stack|research|engineer|scientist|developer)\b|开发|工程师|研究", title, re.I)
                 signals = {m.group(0).casefold() for m in CORE.finditer(desc)}
-                if not ident or not j.get("key") or not (CORE.search(title) or (technical and len(signals) >= 3)) or HARD_TITLE.search(title):
+                first_party_full = (p.parent.name == "markets" and j.get("evidence") == "full_jd"
+                                    and not j.get("description_truncated") and bool(desc))
+                grade = "FIRST_PARTY_FULL" if first_party_full else "EXCERPT"
+                tags = tag_role(title, desc, grade, j)
+                core_duty = tags["ai_depth"] in {"MODEL_RESEARCH_OR_EVALUATION", "AI_SYSTEM_DEVELOPMENT"}
+                if not ident or not j.get("key") or not (CORE.search(title) or (technical and (core_duty or len(signals) >= 3))) or HARD_TITLE.search(title):
                     continue
                 if excluded_contract(title, j.get("employment_type","")):
                     continue
                 # Preserve primary-source representation, also index aliases.
                 k = (market, ident)
                 if k not in rows:
-                    rows[k] = dict(j, aliases=[])
+                    rows[k] = dict(j, aliases=[], probe_quality="CORE_FULL" if first_party_full and core_duty else "OTHER")
                 elif j["key"] != rows[k]["key"]:
                     rows[k]["aliases"].append(j["key"])
     research = root/"feed/sg-research/current.json"
@@ -502,7 +508,15 @@ def select(rows, previous, limit, fresh_keys=()):
     direct = [j for j in rows if urlparse(j.get("url","")).hostname not in MARKETPLACE_HOSTS]
     proxy = [j for j in rows if urlparse(j.get("url","")).hostname in MARKETPLACE_HOSTS]
     proxy_cap = min(len(proxy), max(1, int(limit*.15)))
-    chosen = balanced(direct, limit - proxy_cap)
+    direct_budget = limit - proxy_cap
+    # Up to 75% of direct checks go to substantive first-party AI duties.
+    # The remaining capacity follows the original oldest-first rotation.
+    # Unused quality capacity flows back to exploration.
+    priority_pool = [j for j in direct if j.get("probe_quality") == "CORE_FULL"]
+    chosen = balanced(priority_pool, int(direct_budget * .75))
+    chosen_keys = {j["key"] for j in chosen}
+    chosen += balanced([j for j in direct if j["key"] not in chosen_keys],
+                       direct_budget - len(chosen))
     sample = balanced(proxy, min(proxy_cap, limit-len(chosen)))
     seen = {j["key"] for j in chosen}
     return chosen + sample + balanced([j for j in direct if j["key"] not in seen], limit-len(chosen)-len(sample))
@@ -554,6 +568,10 @@ async def run(root, limit, workers):
             "counts_this_run":dict(Counter(r["status"] for r in results)),
             "host_counts_this_run": {host: dict(Counter(r["status"] for r in results if urlparse(r["url"]).hostname == host)) for host in sorted({urlparse(r["url"]).hostname for r in results})},
             "selected":len(selected), "incomplete":len(selected)-len(results),
+            "quality_selected":dict(Counter(j.get("probe_quality","OTHER") for j in selected)),
+            "quality_completed":dict(Counter(j.get("probe_quality","OTHER") for j,_ in completed)),
+            "quality_status":{quality:dict(Counter(r["status"] for j,r in completed if j.get("probe_quality","OTHER")==quality))
+                              for quality in sorted({j.get("probe_quality","OTHER") for j,_ in completed})},
             "new_ats_attempted":sum(j["key"] in fresh_keys for j,_ in completed),
             "never_checked_attempted":sum(j["key"] not in prev for j,_ in completed),
             "pending_never_checked":sum(j["key"] not in current for j in rows),
