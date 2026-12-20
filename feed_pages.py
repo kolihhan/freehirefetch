@@ -36,7 +36,7 @@ def _jsonl(rows: list[dict]) -> str:
     )
 
 
-def iter_events(root: Path):
+def iter_events(root: Path, *, allow_empty: bool = False):
     """Read the working/legacy monolith, or validated published sequence pages."""
     feed = root / "feed"
     monolith = feed / "events.jsonl"
@@ -47,7 +47,14 @@ def iter_events(root: Path):
                     yield json.loads(line)
         return
 
-    index = json.loads((feed / "index.json").read_text(encoding="utf-8"))
+    index_path = feed / "index.json"
+    if not index_path.exists() and allow_empty:
+        health_path = root / "health.json"
+        health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.exists() else {}
+        if health.get("retained_events", 0) or any((feed / "pages").glob("*.jsonl")):
+            raise ValueError("journal index missing despite retained event evidence")
+        return
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     previous = None
     first = None
     total = 0
@@ -95,11 +102,10 @@ def build_pages(root: Path, page_size: int = DEFAULT_PAGE_SIZE, *,
 
     health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.exists() else {}
     events: list[dict] = []
-    if events_path.exists() or (feed_dir / "index.json").exists():
-        for event in iter_events(root):
-            if not isinstance(event, dict) or type(event.get("seq")) is not int:
-                raise ValueError("every feed event must be an object with integer seq")
-            events.append(event)
+    for event in iter_events(root, allow_empty=True):
+        if not isinstance(event, dict) or type(event.get("seq")) is not int:
+            raise ValueError("every feed event must be an object with integer seq")
+        events.append(event)
 
     events.sort(key=lambda event: event["seq"])
     seqs = [event["seq"] for event in events]
