@@ -2,6 +2,149 @@
   "version": 1,
   "jobs": [
     {
+      "id": "job:e1e1b3bf835bcd1eb58f4aa0",
+      "title": "数据技术及产品部-RL Data Rubric 算法设计专家-Work",
+      "company": "Alibaba Group",
+      "url": "https://freehire.me/api/v1/go/shu-ju-ji-zhu-ji-chan-pin-bu-rl-data-rubric-suan-fa-she-ji-zhuan-jia-work-alibaba-group-sjhzk2vw?src=web",
+      "locations": [
+        "Beijing; Hangzhou"
+      ],
+      "observed_markets": [
+        "CN"
+      ],
+      "location_markets": [
+        "CN"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
+      "identity_conflict": false,
+      "identity_quality": "AGGREGATOR_ID",
+      "fresh_full_jd": false,
+      "jd_ref": null,
+      "jd_checked_at": null,
+      "excerpt": "1. Reward / Rubric 设计：和领域专家一起把领域专业判断（漏洞是否成立、时序是否收敛、回答是否可用等）拆成可自动化验证的评分规则，覆盖硬验证（工具退出码 / 规则）+ 数值指标 + milestone + LLM judge 的多层组合；根据任务特性选择合适的奖励形态——dense reward（过程 / 分步奖励）、sparse reward（结果奖励）、process / outcome reward、reward shaping 与多目标加权，设计可训练、抗 hacking 的奖励信号。 2. RLVR / RLHF 训练落地与反查：用设计出的 reward / rubric 真实训练模型（SFT / GRPO / DPO / RLVR / RLHF），独立跑通训练闭环，从训练曲线与 benchmark 结果反查 reward 与数据的问题，形成\"设计 → 训练 → 反查\"迭代闭环。 3. Reward Hacking 识别与改正：识别评分规则里可能被模型钻空子的路径，定位训练中出现的 hacking 现象并改正规则 / reward，对已上线 rubric 做持续 hacking 检测与规则加固。 4. RL 数据筛选与领域标注转化：对海量候选数据做面向 RL 的精筛，识别\"表面合理但实际错误\"、难度合适、覆盖度合理的样本，设计筛选阈",
+      "observations": [
+        {
+          "source": "freehire",
+          "source_file": "feed/coldstart.json",
+          "provider_source": "alibaba",
+          "external_id": ":100025040005",
+          "market": "CN",
+          "source_url": "https://freehire.me/api/v1/go/shu-ju-ji-zhu-ji-chan-pin-bu-rl-data-rubric-suan-fa-she-ji-zhuan-jia-work-alibaba-group-sjhzk2vw?src=web",
+          "observed_at": "2026-12-18T22:26:19.105491Z",
+          "discovery_freshness": "RETAINED_UNVERIFIED",
+          "source_run_status": "COLDSTART_RECOVERY",
+          "jd_kind": "listing_only",
+          "posted_at": "2026-12-17T01:18:08Z",
+          "location": "Beijing; Hangzhou",
+          "company": "Alibaba Group",
+          "title": "数据技术及产品部-RL Data Rubric 算法设计专家-Work",
+          "countries": [
+            "cn"
+          ]
+        }
+      ],
+      "application_evidence": [],
+      "role_tags": {
+        "ai_depth": "UNKNOWN",
+        "degree": "UNKNOWN",
+        "employment": "UNKNOWN",
+        "evidence": [
+          {
+            "field": "seniority",
+            "origin": "TITLE_OR_METADATA",
+            "quote": "专家"
+          }
+        ],
+        "experience_min_mentions": [],
+        "graduation_cohorts": [],
+        "phd_preferred_signal": false,
+        "role_family": "UNKNOWN",
+        "seniority": "SENIOR_TITLE",
+        "text_evidence_grade": "THIRD_PARTY_TEXT",
+        "work_location_or_authorization_restriction": false,
+        "source_file": "feed/coldstart.json",
+        "retained_jd_ref": null,
+        "source": "freehire",
+        "source_checked_at": "2026-12-18T22:26:19.105491Z",
+        "identity_conflict": false
+      },
+      "content_fingerprint": "518898da50db8b99dcec2716d235a72bf52272112aa38fe31878454cd600a899",
+      "duplicate_review": []
+    },
+    {
+      "id": "job:e1dac1b9be9928c179d0d5c0",
+      "title": "AI工程师",
+      "company": "某东莞电力/热力/燃气/水务公司",
+      "url": "https://www.liepin.com/a/82036237.shtml",
+      "locations": [
+        "深圳"
+      ],
+      "observed_markets": [
+        "CN"
+      ],
+      "location_markets": [
+        "CN"
+      ],
+      "location_status": "EXPLICIT_LOCATION_SIGNAL",
+      "identity_conflict": false,
+      "identity_quality": "UNVERIFIED_URL",
+      "fresh_full_jd": false,
+      "jd_ref": null,
+      "jd_checked_at": null,
+      "excerpt": "",
+      "observations": [
+        {
+          "source": "liepin",
+          "source_file": "feed/cn-native/liepin-raw.json",
+          "market": "CN",
+          "url": "https://www.liepin.com/a/82036237.shtml",
+          "observed_at": "2026-11-29T08:30:44.873Z",
+          "discovery_freshness": "UNKNOWN",
+          "source_run_status": "SOURCE_SAMPLE_COMPLETED",
+          "jd_kind": "listing_only",
+          "posted_at": "2026-11-27",
+          "salary": "20-35k",
+          "experience": "3-5年",
+          "education": "统招本科",
+          "location": "深圳",
+          "company": "某东莞电力/热力/燃气/水务公司",
+          "title": "AI工程师"
+        }
+      ],
+      "application_evidence": [],
+      "role_tags": {
+        "role_family": "AI_ENGINEERING",
+        "ai_depth": "AI_TITLE_ONLY",
+        "seniority": "UNKNOWN",
+        "degree": "UNKNOWN",
+        "phd_preferred_signal": false,
+        "experience_min_mentions": [],
+        "employment": "UNKNOWN",
+        "graduation_cohorts": [],
+        "work_location_or_authorization_restriction": false,
+        "text_evidence_grade": "TITLE_ONLY",
+        "evidence": [
+          {
+            "field": "role_family",
+            "quote": "AI工程",
+            "origin": "TITLE"
+          },
+          {
+            "field": "ai_depth",
+            "quote": "AI工程",
+            "origin": "TITLE"
+          }
+        ],
+        "source_file": "feed/cn-native/liepin-raw.json",
+        "retained_jd_ref": null,
+        "source": "liepin",
+        "source_checked_at": "2026-11-29T08:30:44.873Z",
+        "identity_conflict": false
+      },
+      "content_fingerprint": "c504951a6f25c8dfa2a5b0438c9305d0cc75a6f0b1438146a107b9500168f75a",
+      "duplicate_review": []
+    },
+    {
       "id": "job:e1d101530dbb2ce1f066b01e",
       "title": "Data Scientist Specialist",
       "company": "maxine",
@@ -1731,167 +1874,6 @@
         "identity_conflict": false
       },
       "content_fingerprint": "3b38ae37d4ecd89a3212f5e2c47eb8a69d7871b3223584cc3a2091c92803eac3",
-      "duplicate_review": []
-    },
-    {
-      "id": "job:e0c4e2c50c7d1f9be4115294",
-      "title": "Senior Specialist, Data Science (AI/ML Spatial Omics & Digital Pathology), Quantitative Biosciences",
-      "company": "msd.phenompro.com",
-      "url": "https://freehire.me/api/v1/go/senior-specialist-data-science-ai-ml-spatial-omics-digital-pathology-quantitative-biosciences-msd-phenompro-com-vcik67sh?src=web",
-      "locations": [
-        "Singapore, Singapore"
-      ],
-      "observed_markets": [
-        "SG"
-      ],
-      "location_markets": [
-        "SG"
-      ],
-      "location_status": "EXPLICIT_LOCATION_SIGNAL",
-      "identity_conflict": false,
-      "identity_quality": "AGGREGATOR_ID",
-      "fresh_full_jd": false,
-      "jd_ref": null,
-      "jd_checked_at": null,
-      "excerpt": "Job Description Title: Senior Specialist, Data Science (AI/ML Spatial Omics & Digital Pathology), Quantitative Biosciences At our company, we are committed to becoming the premier, research-intensive biopharmaceutical company and are dedicated to providing leading innovations and solutions for today and the future. Our Research Scientists serve as the driving force behind our Innovations. We identify and target mechanisms or pathways invo",
-      "observations": [
-        {
-          "source": "freehire",
-          "source_file": "feed/coldstart.json",
-          "provider_source": "phenom",
-          "external_id": "msd.phenompro.com:MSD1GBR430373ENGB",
-          "market": "SG",
-          "source_url": "https://freehire.me/api/v1/go/senior-specialist-data-science-ai-ml-spatial-omics-digital-pathology-quantitative-biosciences-msd-phenompro-com-vcik67sh?src=web",
-          "observed_at": "2026-12-18T22:26:19.105491Z",
-          "discovery_freshness": "RETAINED_UNVERIFIED",
-          "source_run_status": "COLDSTART_RECOVERY",
-          "jd_kind": "listing_only",
-          "posted_at": "2026-12-15T00:00:00Z",
-          "employment_type": "contract",
-          "location": "Singapore, Singapore",
-          "company": "msd.phenompro.com",
-          "title": "Senior Specialist, Data Science (AI/ML Spatial Omics & Digital Pathology), Quantitative Biosciences",
-          "countries": [
-            "sg"
-          ]
-        }
-      ],
-      "application_evidence": [],
-      "role_tags": {
-        "ai_depth": "UNKNOWN",
-        "degree": "UNKNOWN",
-        "employment": "CONTRACT_SIGNAL",
-        "evidence": [
-          {
-            "field": "employment",
-            "origin": "TITLE_OR_METADATA",
-            "quote": "contract"
-          },
-          {
-            "field": "seniority",
-            "origin": "TITLE_OR_METADATA",
-            "quote": "Senior"
-          }
-        ],
-        "experience_min_mentions": [],
-        "graduation_cohorts": [],
-        "phd_preferred_signal": false,
-        "role_family": "UNKNOWN",
-        "seniority": "SENIOR_TITLE",
-        "text_evidence_grade": "THIRD_PARTY_TEXT",
-        "work_location_or_authorization_restriction": false,
-        "source_file": "feed/coldstart.json",
-        "retained_jd_ref": null,
-        "source": "freehire",
-        "source_checked_at": "2026-12-18T22:26:19.105491Z",
-        "identity_conflict": false
-      },
-      "content_fingerprint": "8ceeaa0c2c7dcda1faa458957ac3b059698ed96c026aa70261ee3402a62c7604",
-      "duplicate_review": []
-    },
-    {
-      "id": "job:e0b91c5a19ede71220e3fc7e",
-      "title": "千问事业部-高级AI应用开发工程师-广州",
-      "company": "Alibaba Group",
-      "url": "https://freehire.me/api/v1/go/qian-wen-shi-ye-bu-gao-ji-aiying-yong-kai-fa-gong-cheng-shi-yan-zhou-alibaba-group-xu3fqgip?src=web",
-      "locations": [
-        "Guangzhou"
-      ],
-      "observed_markets": [
-        "CN"
-      ],
-      "location_markets": [
-        "CN"
-      ],
-      "location_status": "EXPLICIT_LOCATION_SIGNAL",
-      "identity_conflict": false,
-      "identity_quality": "AGGREGATOR_ID",
-      "fresh_full_jd": false,
-      "jd_ref": null,
-      "jd_checked_at": null,
-      "excerpt": "1. 熟练运用AI Coding技术落地Java后端服务的设计、开发及Bug修复工作，通过AI工具重构开发流程、优化工作链路，提升开发效率与交付质量。有harness相关建设和优化经验； 2. 负责海量网页内容的抽取、清洗、结构化处理，以及相关数据服务的Java后端系统设计、开发与迭代升级，保障数据处理的准确性与高效性； 3. 参与团队技术栈升级，推动传统规则抽取方案向机器学习/深度学习方案转型，负责抽取模型的工程化落地与全流程优化； 4. 设计并实现高可用、高吞吐的网页抽取服务架构，参与产品功能模块的数据分析与业务理解，助力产品迭代优化； 5. 与产品、后端、数据团队紧密协作，梳理业务需求，将技术方案转化为可落地的产品功能，支撑业务快速发展。 1. 统招本科及以上学历，计算机、通信、数学相关专业者优先，2年以上相关行业从业经验； 2. 计算机基础知识扎实，熟练使用一门后端语言(Java\\NodeJs\\Python)，优先掌握Java + JavaScript开发语言，有相关语言大型项目实践经验； 3. 深度理解当前AI Coding开发范式 ，擅长运用主流AI Coding模型（含harness）开展后端服务设计、开发工作，并能基于实践优化开发工作流； 4. 热爱数据分析、有意向在算法、模型发展更佳，熟悉网页结构与分析、",
-      "observations": [
-        {
-          "source": "freehire",
-          "source_file": "feed/coldstart.json",
-          "provider_source": "alibaba",
-          "external_id": ":100045300001",
-          "market": "CN",
-          "source_url": "https://freehire.me/api/v1/go/qian-wen-shi-ye-bu-gao-ji-aiying-yong-kai-fa-gong-cheng-shi-yan-zhou-alibaba-group-xu3fqgip?src=web",
-          "observed_at": "2026-12-18T22:26:19.105491Z",
-          "discovery_freshness": "RETAINED_UNVERIFIED",
-          "source_run_status": "COLDSTART_RECOVERY",
-          "jd_kind": "listing_only",
-          "posted_at": "2026-11-06T02:55:42Z",
-          "location": "Guangzhou",
-          "company": "Alibaba Group",
-          "title": "千问事业部-高级AI应用开发工程师-广州",
-          "countries": [
-            "cn"
-          ]
-        }
-      ],
-      "application_evidence": [],
-      "role_tags": {
-        "ai_depth": "AI_TITLE_ONLY",
-        "degree": "BACHELOR_MIN_SIGNAL",
-        "employment": "UNKNOWN",
-        "evidence": [
-          {
-            "field": "role_family",
-            "origin": "TITLE",
-            "quote": "AI应用"
-          },
-          {
-            "field": "ai_depth",
-            "origin": "TITLE",
-            "quote": "AI应用"
-          },
-          {
-            "field": "seniority",
-            "origin": "TITLE_OR_METADATA",
-            "quote": "高级"
-          },
-          {
-            "field": "degree",
-            "origin": "THIRD_PARTY_TEXT",
-            "quote": "本科及以上"
-          }
-        ],
-        "experience_min_mentions": [],
-        "graduation_cohorts": [],
-        "phd_preferred_signal": false,
-        "role_family": "AI_ENGINEERING",
-        "seniority": "SENIOR_TITLE",
-        "text_evidence_grade": "THIRD_PARTY_TEXT",
-        "work_location_or_authorization_restriction": false,
-        "source_file": "feed/coldstart.json",
-        "retained_jd_ref": null,
-        "source": "freehire",
-        "source_checked_at": "2026-12-18T22:26:19.105491Z",
-        "identity_conflict": false
-      },
-      "content_fingerprint": "c80a4e4a521b8a417f69fc6ab60da12de2c15ba5145fdd04e5bda8b069b5e4f8",
       "duplicate_review": []
     }
   ]
