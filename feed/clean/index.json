@@ -122,7 +122,7 @@
     }
   },
   "version": 1,
-  "generated_at": "2026-12-20T17:31:01.805540+00:00",
+  "generated_at": "2026-12-20T17:43:39.392087+00:00",
   "file_reads": {
     "feed/ats/health.json": "FILE_READ",
     "feed/market-api/health.json": "FILE_READ",
@@ -130,6 +130,7 @@
     "feed/devglobal/health.json": "FILE_READ",
     "feed/devglobal/devglobal-sg-candidates.json": "FILE_READ",
     "feed/devglobal/devglobal-my-candidates.json": "FILE_READ",
+    "feed/devglobal/devglobal-cn-candidates.json": "UNAVAILABLE:FileNotFoundError",
     "feed/candidates.json": "FILE_READ",
     "health.json": "FILE_READ",
     "feed/coldstart.json": "FILE_READ",
@@ -2615,7 +2616,7 @@
   ],
   "snapshot_id": "5577042ce67ff29b566b9f8140b17cdc0f2a26ec0f0556702c7973e4b6bcc102",
   "consumption": "Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
-  "projection_seconds": 9.874,
+  "projection_seconds": 7.502,
   "scope": "latest firehose delta + retained scored event recovery + coldstart recovery + available source snapshots; legacy event evidence may be absent, location signals not work authorization, JD references not live routes",
   "review_index": {
     "version": 1,
