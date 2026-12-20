@@ -3,7 +3,7 @@ name: Refresh Clean Public Feed
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["FreeHire Ingestion", "FreeHire Cold Start", "ATS Discovery and Application Evidence", "CN Native Public Discovery", "Public ATS Playwright Liveness"]
+    workflows: ["FreeHire Ingestion", "FreeHire Cold Start", "ATS Discovery and Application Evidence", "Independent Job Aggregators", "CN Native Public Discovery", "Public ATS Playwright Liveness"]
     types: [completed]
     branches: [main]
   push:

@@ -390,13 +390,15 @@ def request_page(provider, market, query, page, fetch):
     return payload["jobs"], payload["has_next"], normalize_aidevboard
 
 
-def collect(market, *, fetch=get_json, max_pages=2, coverage_pages=None):
+def collect(market, *, fetch=get_json, max_pages=2, coverage_pages=None, providers=("freehire", "aidevboard")):
     if (market not in MARKETS or max_pages < 1 or
             (coverage_pages is not None and not max_pages <= coverage_pages <= 10)):
         raise ValueError("unsupported market or page budget")
+    if not providers or any(p not in {"freehire", "aidevboard"} for p in providers):
+        raise ValueError("unknown provider selection")
     jobs = {}
     reports = {}
-    for provider in ("freehire", "aidevboard"):
+    for provider in providers:
         # The MY AI Dev Jobs API currently returns malformed payloads; CN native
         # language windows also fail there. Keep the existing baseline probes
         # for recovery, and expand the healthy FreeHire query paths instead.
@@ -482,14 +484,15 @@ def collect(market, *, fetch=get_json, max_pages=2, coverage_pages=None):
     return {"market":market,"jobs":list(jobs.values()),"providers":reports}
 
 
-def run(out_dir, *, fetch=get_json, max_pages=2, coverage_pages=None):
+def run(out_dir, *, fetch=get_json, max_pages=2, coverage_pages=None, providers=("freehire", "aidevboard")):
     out_dir.mkdir(parents=True, exist_ok=True)
     health = {}
     market_results = {}
     for market in MARKETS:
-        result = collect(market,fetch=fetch,max_pages=max_pages,coverage_pages=coverage_pages)
+        result = collect(market,fetch=fetch,max_pages=max_pages,coverage_pages=coverage_pages,providers=providers)
         market_results[market] = result
-        health[market] = result["providers"]
+        health[market] = {p: {"status": "NOT_SCANNED"} for p in ("freehire", "aidevboard") if p not in providers}
+        health[market].update(result["providers"])
         # A partial window is not evidence that an unseen role disappeared.
         # Keep it explicitly stale; coverage below still counts fresh observations only.
         target = out_dir / f"{market}.json"
@@ -513,7 +516,7 @@ def run(out_dir, *, fetch=get_json, max_pages=2, coverage_pages=None):
     (out_dir / "health.json").write_text(json.dumps(health,indent=2)+"\n")
     (out_dir / "platform-coverage.md").write_text(platform_coverage(market_results))
     if all(health[m][p]["status"] == "UNAVAILABLE"
-           for m in MARKETS for p in ("freehire", "aidevboard")):
+           for m in MARKETS for p in providers):
         raise RuntimeError("All API markets unavailable; NOT a zero-job result")
     return health
 
@@ -524,10 +527,12 @@ def main():
     p.add_argument("--max-pages",type=int,choices=range(1,11),default=3)
     p.add_argument("--coverage-pages",type=int,choices=range(1,11),
                    help="Opt-in bounded SG/MY precision-window page cap (broad and CN budgets unchanged)")
+    p.add_argument("--provider", choices=("freehire", "aidevboard"), action="append", help="Run only selected APIs; retain other-source rows as unverified")
     args=p.parse_args()
     if args.coverage_pages is not None and args.coverage_pages < args.max_pages:
         p.error("--coverage-pages must be >= --max-pages")
-    run(args.out_dir,max_pages=args.max_pages,coverage_pages=args.coverage_pages)
+    run(args.out_dir,max_pages=args.max_pages,coverage_pages=args.coverage_pages,
+        providers=tuple(dict.fromkeys(args.provider)) if args.provider else ("freehire", "aidevboard"))
 
 
 if __name__=="__main__":

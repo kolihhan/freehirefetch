@@ -33,6 +33,22 @@ class DevGlobalTests(unittest.TestCase):
         self.assertEqual(r["coverage"],"PARTIAL_COVERAGE")
         self.assertEqual(len(r["pages"]),2)
         self.assertEqual(len(r["items"]),50)
+    def test_cn_market_chinese_ai_titles_and_location(self):
+        rows=m.parse_roles({"jobs":[
+            {"id":1,"title":"大模型智能体研发工程师","company":"A","location":"上海"},
+            {"id":2,"title":"AI Engineer","company":"B","location":"Singapore"},
+        ]},"CN")
+        self.assertEqual([r["source_id"] for r in rows],["1"])
+        self.assertEqual(rows[0]["market"],"CN")
+    def test_market_scan_combines_queries_and_dedupes(self):
+        seen=[]
+        def fetch(url):
+            seen.append(url)
+            return {"jobs":[{"id":1,"title":"AI Engineer","company":"A","location":"Singapore"}]}
+        result=m.scan_market("SG",fetch)
+        self.assertEqual(len(seen),3)
+        self.assertEqual(len(result["items"]),1)
+        self.assertEqual({p["query"] for p in result["pages"]},{"AI","LLM","Agent"})
     def test_empty_source_is_not_invented(self):
         r=m.scan("MY",lambda u:{"jobs":[]})
         self.assertEqual(r["items"],[])

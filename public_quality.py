@@ -328,7 +328,7 @@ def collect(root, now=None):
     # DevGlobal is a supplementary aggregator, never employer-authored JD or apply proof.
     devglobal_health=read("feed/devglobal/health.json")
     run_health["devglobal"]=devglobal_health
-    for market in ("SG","MY"):
+    for market in ("SG","MY","CN"):
         rel=f"feed/devglobal/devglobal-{market.lower()}-candidates.json"; d=read(rel)
         report=devglobal_health.get(market,{})
         if d.get("market")!=market: continue

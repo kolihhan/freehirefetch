@@ -32,6 +32,12 @@ Each SG/MY shard may scan up to FreeHire's 10,000-row window. Results are unione
 
 FreeHire's public search window is capped at 10,000 rows **per query window**, 100 rows per request. Sharding improves Singapore and Malaysia coverage but still does not imply exhaustive market coverage.
 
+## Independent maintained aggregators
+
+The `Independent Job Aggregators` Action runs every four hours and on relevant code pushes. It fetches AI Dev Jobs' documented public read API and Dev Global Jobs' documented API independently of FreeHire, for SG/MY/CN, with bounded pages, no account, paid service, or private applicant data. The AI Dev Jobs scan preserves old FreeHire proxy rows as retained/unverified rather than rescanning or deleting that source. Dev Global Jobs searches AI, LLM, Agent and additional CN-language queries. The separate read-only JobRadar job collects bounded CN social/campus source links in its Actions log; it does not republish its JD corpus. Source health remains separate; failure is not a zero-job result. The existing clean-feed publisher merges the source snapshots; the private job-resources consumer still verifies and filters.
+
+Powered by [Dev Global Jobs](https://devglobaljobs.com); original source links are retained. [AI Dev Jobs public API](https://aidevboard.com/docs). [Dev Global Jobs developer documentation](https://devglobaljobs.com/developers).
+
 ## Legacy public ATS discovery (manual recovery only)
 
 Routine collection uses maintained aggregators. PR [#59](https://github.com/kolihhan/freehirefetch/pull/59) disabled automatic ATS, browser-liveness and CN-native workflows; their retained public snapshots are historical/unverified until explicitly checked.
@@ -55,7 +61,7 @@ All **public, profile-agnostic source batches** run here, not in `job-resources`
 
 - `ats_discovery.py` pulls employer-controlled ATS boards and publishes `feed/ats/markets/{SG,MY,CN}.json` for exact IDs. Full employer-published JDs stay in `feed/ats/jd/{market}-{shard}.json`; `feed/ats/jd/index.json` **v2** maps exact canonical job URL and title to its shard and last successful source check time.
 - `market_api_collect.py` uses the public FreeHire/AI Dev Jobs APIs to produce `feed/market-api/{SG,MY,CN}.json`, `health.json` and `platform-coverage.md`. API aliases are not native-board scans. When an entire market's API sources fail, keep the last usable public snapshot and report the outage explicitly.
-- The manual-only `.github/workflows/ats-discovery.yml` owns both legacy public collection paths. Source identity, JD text, freshness, provider failures and generic technical title signals are public **evidence**, never applicant fit, eligibility, Gmail dedupe, APPLY/CHECK or permission to contact an employer.
+- The manual-only `.github/workflows/ats-discovery.yml` retains legacy full collection; the new independent Action refreshes the separate maintained aggregator APIs without enabling legacy crawlers. Source identity, JD text, freshness, provider failures and generic technical title signals are public **evidence**, never applicant fit, eligibility, Gmail dedupe, APPLY/CHECK or permission to contact an employer.
 - CN native public sources: `.github/workflows/cn-native-discovery.yml` may run on explicit dispatch only, using bounded rotating Liepin public JSON queries and three official-company discovery queries through pinned `@ha7ch/job-pro@1.2.1`. It publishes `feed/cn-native/liepin-raw.json`, `jobpro-{ai,backend,swe}.json` and `health.json`. This is **not** exhaustive China/BOSS/牛客 market coverage, and the 164 sampled Liepin jobs in the first verified run are not qualified applications. Public run: https://github.com/kolihhan/freehirefetch/actions/runs/42822277162.
 - `kolihhan/job-resources` consumes these **already-published** artifacts. It does not repeat ATS/API batch collection; the user's private matching rules, lifecycle, evidence decisions, application and all outbound communication belong exclusively there. A full JD here is never proof an application is already submitted.
 

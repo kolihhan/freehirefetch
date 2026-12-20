@@ -168,6 +168,23 @@ class FreeJobAPIContractTests(unittest.TestCase):
         self.assertIn("| CN | BOSS直聘 | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |",table)
         self.assertIn("API proxy ≠ native search",table)
 
+    def test_independent_provider_scan_retains_unscanned_freehire(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prior = api.normalize_freehire(dict(FREEHIRE, url="https://sg.jobstreet.com/job/95782664"), "SG")
+            (root / "SG.json").write_text(json.dumps({"jobs": [prior]}))
+            calls = []
+            def independent(url):
+                calls.append(url)
+                assert urlparse(url).hostname == "aidevboard.com"
+                return fake_api(url)
+            health = api.run(root, fetch=independent, max_pages=1, providers=("aidevboard",))
+            self.assertTrue(calls)
+            self.assertEqual(health["SG"]["freehire"]["status"], "NOT_SCANNED")
+            jobs = json.loads((root / "SG.json").read_text())["jobs"]
+            self.assertEqual({j["source"].split(":")[0]: j["discovery_freshness"] for j in jobs},
+                             {"freehire": "RETAINED_UNVERIFIED", "aidevboard": "OBSERVED_THIS_RUN"})
+
     def test_merged_providers_dedupe_on_employer_url(self):
         result=api.collect("SG",fetch=fake_api,max_pages=2)
         self.assertEqual(len(result["jobs"]),1)
