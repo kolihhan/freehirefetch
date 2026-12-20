@@ -9,6 +9,7 @@ on:
       - '.github/workflows/independent-aggregators.yml'
       - 'market_api_collect.py'
       - 'collect_devglobal_source.py'
+      - 'collect_curated_aggregators.py'
   schedule:
     - cron: '49 */4 * * *'
 
@@ -97,3 +98,19 @@ jobs:
           if not seen:
               raise SystemExit('No valid job links returned; source acceptance failed')
           PY
+
+  # Read source facts only. No full source corpus copied to git or republished.
+  curated-trials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.13'
+      - name: Check broad discovery rules
+        run: python collect_curated_aggregators.py --self-test
+      - name: Read Workopia and Riley public snapshots
+        run: python collect_curated_aggregators.py
