@@ -191,6 +191,33 @@ class QualityTests(unittest.TestCase):
             self.assertEqual(row["provider_identities"],[["linkedin","4495907441"]])
             self.assertEqual(row["identity_quality"],"AGGREGATOR_ID")
 
+    def test_review_index_prioritizes_evidenced_early_career_ai_without_dropping_roles(self):
+        rows = [
+            dict(source="freehire", title="Senior AI Engineer", company="A", market="SG",
+                 location="Singapore", url="https://freehire.me/jobs/senior",
+                 excerpt="Build LLM agents. Requirements: 5+ years of engineering experience."),
+            dict(source="freehire", title="AI Engineer", company="B", market="SG",
+                 location="Singapore", url="https://freehire.me/jobs/title-only"),
+            dict(source="market-api", title="Junior AI Engineer", company="C", market="SG",
+                 location="Singapore", url="https://sg.jobstreet.com/job/123",
+                 excerpt="Build LLM agents and develop RAG systems."),
+        ]
+        jobs, _ = build(rows, NOW)
+        jobs.sort(key=lambda j: j["title"].startswith("Junior"))
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            meta = write_review_index(jobs, base, "test")
+            page = json.loads((base / "review-SG-000.json").read_text())
+            ranked = [dict(zip(page["columns"], row)) for row in page["rows"]]
+            self.assertEqual(ranked[0]["title"], "Junior AI Engineer")
+            self.assertEqual({r["id"] for r in ranked}, {j["id"] for j in jobs})
+            self.assertEqual(meta["markets"]["SG"]["count"], 3)
+            for r in ranked:
+                j = next(j for j in jobs if j["id"] == r["id"])
+                self.assertEqual(r["fingerprint"], j["content_fingerprint"])
+                self.assertEqual(r["detail_path"], f"feed/clean/roles-{jobs.index(j)//25:04d}.json")
+            self.assertTrue(all(not r["fresh_full_jd"] for r in ranked))
+
     def test_review_index_preserves_generic_titles_and_unknown_locations(self):
         rows = [
             dict(source="freehire",market="SG",title="Software Engineer",company="A",location="Singapore",

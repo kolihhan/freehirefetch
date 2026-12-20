@@ -245,7 +245,7 @@ def configure_worker() -> None:
         "CN": CN_CATEGORY_SHARDS,
         "MY": SG_CATEGORY_SHARDS,
     }
-    worker.MARKET_TITLE_QUERIES = {"CN": CN_TITLE_QUERIES, "SG": SG_TITLE_QUERIES}
+    worker.MARKET_TITLE_QUERIES = {"CN": CN_TITLE_QUERIES, "SG": SG_TITLE_QUERIES, "MY": SG_TITLE_QUERIES}
     worker.BOOTSTRAP_EMIT_DAYS = BOOTSTRAP_EMIT_DAYS
     worker.fetch_market = _capturing_fetch_market
     worker.run = _run_with_candidate_snapshot

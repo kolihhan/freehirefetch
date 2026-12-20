@@ -506,6 +506,31 @@ REVIEW_COLUMNS = ("id","fingerprint","detail_path","company","title","url","loca
                   "experience_min_mentions","employment","work_location_or_authorization_restriction",
                   "fresh_full_jd","source_states","route_statuses","evidence_quotes","provider_identities")
 
+def review_priority(row):
+    """Evidence-first review ordering, never an exclusion or live/fit claim."""
+    r = dict(zip(REVIEW_COLUMNS, row))
+    lower_priority = (
+        r["identity_conflict"]
+        or r["seniority"] == "SENIOR_TITLE"
+        or r["degree"] in {"PHD_REQUIRED_SIGNAL", "PHD_TITLE_SIGNAL"}
+        or r["employment"] == "INTERNSHIP"
+        or any(n >= 3 for n in r["experience_min_mentions"])
+    )
+    ai_evidence = r["ai_depth"] in {"AI_SYSTEM_DEVELOPMENT", "MODEL_RESEARCH_OR_EVALUATION"}
+    recent_observation = any(state == "OBSERVED_THIS_RUN" for _, state in r["source_states"])
+    verified_route = any(fresh and status in {"LIVE_FORM", "API_LISTED"}
+                         for _, status, fresh in r["route_statuses"])
+    return (
+        bool(lower_priority),
+        not ai_evidence,
+        not verified_route,
+        not recent_observation,
+        r["identity_quality"] != "EXACT_ROLE",
+        not r["fresh_full_jd"],
+        r["seniority"] != "EARLY_CAREER_TITLE",
+        r["id"],
+    )
+
 def write_review_index(jobs, base, snapshot_id):
     """Compact routing index, not an eligibility or liveness verdict.
     Explicit-location roles appear in their indicated markets. Unresolved roles
@@ -540,6 +565,7 @@ def write_review_index(jobs, base, snapshot_id):
     result = {}
     current = set()
     for market, rows in buckets.items():
+        rows.sort(key=review_priority)
         pages = []
         for offset in range(0, len(rows), REVIEW_PAGE_SIZE):
             name = f"review-{market}-{offset//REVIEW_PAGE_SIZE:03d}.json"
@@ -555,7 +581,7 @@ def write_review_index(jobs, base, snapshot_id):
     for file in base.glob("review-*.json"):
         if file.name not in current: file.unlink()
     return {"version":1,"snapshot_id":snapshot_id,"page_size":REVIEW_PAGE_SIZE,
-            "markets":result,"scope":"Discovery routing only; unknown locations retained, no eligibility or liveness verdict. Compare stable ID and fingerprint across pinned snapshots."}
+            "markets":result,"ordering":"evidence-first early-career technical review; all rows retained", "scope":"Discovery routing only; unknown locations retained, no eligibility or liveness verdict. Compare stable ID and fingerprint across pinned snapshots."}
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument("--root",type=Path,default=Path(".")); args=p.parse_args()

@@ -11,6 +11,15 @@ class SGResearchRecoveryTests(unittest.TestCase):
     def test_production_title_window(self):
         self.assertIn('title:"research assistant"', firehose.SG_TITLE_QUERIES[0])
 
+    def test_malaysia_gets_same_category_independent_recovery(self):
+        with patch.object(worker, "MARKET_TITLE_QUERIES", {}), \
+             patch.object(worker, "DEFAULT_CATEGORIES"), \
+             patch.object(worker, "MARKET_CATEGORY_SHARDS"), \
+             patch.object(worker, "BOOTSTRAP_EMIT_DAYS"), \
+             patch.object(worker, "fetch_market"), patch.object(worker, "run"):
+            firehose.configure_worker()
+            self.assertEqual(worker.MARKET_TITLE_QUERIES.get("MY"), firehose.SG_TITLE_QUERIES)
+
     def test_ai_engineering_recovery_dedupes_against_research_and_categories(self):
         research_query, ai_query = firehose.SG_TITLE_QUERIES
         self.assertIn('title:"LLM engineer"', ai_query)
