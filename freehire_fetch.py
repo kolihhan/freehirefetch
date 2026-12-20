@@ -161,8 +161,13 @@ def _fetch_category_window(
     totals: list[int] = []
     identities: set[str] = set()
     short_page_retries = 0
-    for offset in page_offsets(max_rows=cap, page_size=page_size):
-        limit = min(page_size, cap - offset)
+    # A mutable offset is necessary when a short upstream page forces a smaller retry.
+    # Never accept a short nonterminal page or advance past unverified rows.
+    page_offsets(max_rows=0, page_size=page_size)  # Validate the requested size.
+    offset = 0
+    active_page_size = page_size
+    while offset < cap:
+        limit = min(active_page_size, cap - offset)
         for attempt in range(2):
             payload = fetch_json(build_params(country, mode, offset, limit,
                                               categories=categories, query=query))
@@ -183,6 +188,11 @@ def _fetch_category_window(
             if len(data) < limit and offset + len(data) < total:
                 if attempt == 0:
                     short_page_retries += 1
+                    # Large windows sometimes return short pages; retry the same
+                    # offset with a smaller request, never skipping the missing tail.
+                    if limit >= 50:
+                        limit = max(25, limit // 2)
+                        active_page_size = limit
                     continue
                 raise RuntimeError(f"FreeHire short nonterminal page: {country} offset={offset}, rows={len(data)}, total={total}")
             break
@@ -191,6 +201,7 @@ def _fetch_category_window(
         identities.update(job_identity(job) for job in data)
         if offset + len(data) >= total or len(jobs) >= cap:
             break
+        offset += len(data)
 
     duplicate_rows = len(jobs) - len(identities)
     if not totals:

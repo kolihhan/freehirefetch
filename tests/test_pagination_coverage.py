@@ -76,6 +76,37 @@ class PaginationCoverageTests(unittest.TestCase):
         self.assertEqual(calls, [0, 0])
         self.assertEqual(coverage, [])
 
+    def test_large_short_page_recovers_with_smaller_limit_without_gaps(self):
+        calls = []
+        def fetch(params):
+            offset, limit = params["offset"], params["limit"]
+            calls.append((offset, limit))
+            count = min(limit, 251 - offset)
+            if (offset, limit) == (100, 100):
+                count = 98
+            return {"data": [{"public_slug": str(i)} for i in range(offset, offset + count)],
+                    "meta": {"total": 251}}
+        coverage = []
+        rows = worker._fetch_category_window(fetch, "SG", "full", (), 300, 100,
+                                             coverage=coverage)
+        self.assertEqual(calls, [(0, 100), (100, 100), (100, 50), (150, 50), (200, 50), (250, 50)])
+        self.assertEqual([r["public_slug"] for r in rows], list(map(str, range(251))))
+        self.assertEqual(coverage[0]["status"], "UNSTABLE")
+        self.assertEqual(coverage[0]["short_page_retries"], 1)
+
+    def test_large_short_page_fails_if_smaller_retry_also_short(self):
+        calls = []
+        def fetch(params):
+            offset, limit = params["offset"], params["limit"]
+            calls.append((offset, limit))
+            return {"data": [{"public_slug": str(i)} for i in range(offset, offset + limit - 2)],
+                    "meta": {"total": 250}}
+        coverage = []
+        with self.assertRaisesRegex(RuntimeError, "short nonterminal"):
+            worker._fetch_category_window(fetch, "SG", "full", (), 300, 100, coverage=coverage)
+        self.assertEqual(calls, [(0, 100), (0, 50)])
+        self.assertEqual(coverage, [])
+
     def test_early_empty_page_fails(self):
         with self.assertRaisesRegex(RuntimeError, "nonterminal"):
             self.collect({0: {"data": [], "meta": {"total": 4}}})
