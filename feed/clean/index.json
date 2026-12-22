@@ -107,7 +107,7 @@
     }
   },
   "version": 1,
-  "generated_at": "2026-12-22T11:46:11.732870+00:00",
+  "generated_at": "2026-12-22T12:11:02.202867+00:00",
   "file_reads": {
     "feed/ats/health.json": "FILE_READ",
     "feed/market-api/health.json": "FILE_READ",
@@ -547,7 +547,7 @@
         },
         "aidevboard": {
           "status": "PARTIAL",
-          "successful_pages": 1,
+          "successful_pages": 2,
           "accepted_exact_urls": 3
         }
       },
@@ -571,8 +571,8 @@
         },
         "aidevboard": {
           "status": "PARTIAL",
-          "successful_pages": 10,
-          "accepted_exact_urls": 31
+          "successful_pages": 6,
+          "accepted_exact_urls": 30
         }
       }
     },
@@ -644,21 +644,21 @@
         "coverage": "PARTIAL_COVERAGE",
         "pages": 0,
         "failed_pages": 3,
-        "observed_at": "2026-12-22T02:27:12.458032+00:00",
+        "observed_at": "2026-12-22T12:10:22.607565+00:00",
         "usable_candidates": 0
       },
       "MY": {
         "coverage": "PARTIAL_COVERAGE",
         "pages": 0,
         "failed_pages": 3,
-        "observed_at": "2026-12-22T02:27:13.211801+00:00",
+        "observed_at": "2026-12-22T12:10:23.105347+00:00",
         "usable_candidates": 0
       },
       "CN": {
         "coverage": "PARTIAL_COVERAGE",
         "pages": 0,
         "failed_pages": 5,
-        "observed_at": "2026-12-22T02:27:13.962653+00:00",
+        "observed_at": "2026-12-22T12:10:24.194263+00:00",
         "usable_candidates": 0
       }
     },
@@ -2241,7 +2241,7 @@
     {
       "path": "feed/clean/roles-0248.json",
       "count": 25,
-      "sha256": "dace7dfae4b9b2eadb8c7652fca37c255a1a9f1c02ff141f13da0606268cfa08"
+      "sha256": "9dd4d6c0401604d03ad7d61fda05e1ba73559692633f8b930e69f5666b42a969"
     },
     {
       "path": "feed/clean/roles-0249.json",
@@ -2649,13 +2649,13 @@
       "sha256": "034a7376215af26bc948b97e57f1bc85d6810796ffd06885501269bb454f38b0"
     }
   ],
-  "snapshot_id": "0cf5a2f1abe463f7fcd2a108ca3e4c77392909fd7f050a7f72f889eea3513857",
+  "snapshot_id": "55e63614618d69bd5916e656545ffb9bfc434ec2adfae37d0f193a951e16120b",
   "consumption": "Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
-  "projection_seconds": 6.513,
+  "projection_seconds": 5.96,
   "scope": "latest firehose delta + retained scored event recovery + coldstart recovery + available source snapshots; legacy event evidence may be absent, location signals not work authorization, JD references not live routes",
   "review_index": {
     "version": 1,
-    "snapshot_id": "0cf5a2f1abe463f7fcd2a108ca3e4c77392909fd7f050a7f72f889eea3513857",
+    "snapshot_id": "55e63614618d69bd5916e656545ffb9bfc434ec2adfae37d0f193a951e16120b",
     "page_size": 150,
     "markets": {
       "SG": {
@@ -2664,117 +2664,117 @@
           {
             "path": "feed/clean/review-SG-000.json",
             "count": 150,
-            "sha256": "d59fbc3c7085c20a646adff6201fd0177ab960aab0e04fb19f4d37f534520da7"
+            "sha256": "bbf37ce384f67430e71c7419127f8fad842a1a98d0f64b403ee4319e0666a87b"
           },
           {
             "path": "feed/clean/review-SG-001.json",
             "count": 150,
-            "sha256": "646004c57039606b7b38cc466018c3b83f4d3c2f89a200e5b2a8dc36f6bd1bda"
+            "sha256": "5cce71f0e6991ee16eff6645740cd9cc7096489d47d263cd34b668b0ca505ce0"
           },
           {
             "path": "feed/clean/review-SG-002.json",
             "count": 150,
-            "sha256": "ceebfc6cd97de31d160e74c4b87562bda6cc45c9a063df801299ad6f0417f964"
+            "sha256": "0349040a642a2a798f3140b9bcd9d051d859f9dcdbeffed939745f67a0298364"
           },
           {
             "path": "feed/clean/review-SG-003.json",
             "count": 150,
-            "sha256": "c500ed808f13b79162696e8be66512725d3bb1e4aad37da9119d7f19a7f687a2"
+            "sha256": "c772798a489cfc5abd908917c30d6b5f92a149f249ce81a9a1401f30b6f5cf39"
           },
           {
             "path": "feed/clean/review-SG-004.json",
             "count": 150,
-            "sha256": "6e6b1ec57e875c05da70abc75d63aff31b2cb194db5b1b2b290cc1f11b8beced"
+            "sha256": "293df74c1ab8bd9cd7bdb3ca2a9e7fc5150e84e7bf266984b77e58c580adceaa"
           },
           {
             "path": "feed/clean/review-SG-005.json",
             "count": 150,
-            "sha256": "096139b009f455005eb309a2059204193d41d9dd7f95196d78fa871df670696d"
+            "sha256": "3db828d67fa01761fc7fbc76918d63cc838979dd191b302eb5b845502fad28d4"
           },
           {
             "path": "feed/clean/review-SG-006.json",
             "count": 150,
-            "sha256": "239b5fe76a2765bcb54605ec3738f8866debeda0d1f16d48fbd2dc42dee246a2"
+            "sha256": "622bc336e74df78af2a78d24fc266acd7245c84574471c3295a454b63beb5d32"
           },
           {
             "path": "feed/clean/review-SG-007.json",
             "count": 150,
-            "sha256": "a1a87ba3345a36e7a9a2d024d9077ee363f02fc394f92d72549f9ed4fa13ab4b"
+            "sha256": "e672627d741707414903f3fabf3337e5ad16e77028e5cf5dd560c6a4a26a8423"
           },
           {
             "path": "feed/clean/review-SG-008.json",
             "count": 150,
-            "sha256": "b7759784d77fb9dfe221265f7f6c14c1023e82c02885717d8fb173d840194106"
+            "sha256": "7cab49b63679f7bf853e2d1ba3b186caab7c8d4aa011d38888e881fb1cea5548"
           },
           {
             "path": "feed/clean/review-SG-009.json",
             "count": 150,
-            "sha256": "bef4199b0ef42cdd0a9b16eec6625e47048ccea49b691b11b068b1a0e271fd09"
+            "sha256": "d69174cda4178f150c45b7c0369bd5ab0ec6b93aa71bbdd1a648543f2e981e73"
           },
           {
             "path": "feed/clean/review-SG-010.json",
             "count": 150,
-            "sha256": "2852288d567535b1fac0b91181498fb1e15174b569055c67572156a14b99f43c"
+            "sha256": "d2b66b54eddc9819e7557de862e52cf1e0f76cb0981edb986b4940ddae5e30dc"
           },
           {
             "path": "feed/clean/review-SG-011.json",
             "count": 150,
-            "sha256": "b508a8c882c60fdac51646fa44f86cb65632142aae671a297b8e9a76b8fcf2a9"
+            "sha256": "650f10fcd3e2a3fba3a61fd6c75ed498036c33091bf8dab94645669b7c86ce77"
           },
           {
             "path": "feed/clean/review-SG-012.json",
             "count": 150,
-            "sha256": "5ceef26c1f00e56fb832af396eba037f8d6998546109b1712be5479db1bbf055"
+            "sha256": "4a82ea352214e707fb792b2a22ecadc505bbc0b73b9d9715becb444f678ab4f7"
           },
           {
             "path": "feed/clean/review-SG-013.json",
             "count": 150,
-            "sha256": "e9535d418e1528933e7dd732629ee0776af9933a2676749d9766f702db753cb1"
+            "sha256": "9ba3bffe4ed793ace9d31b6767ae2576b287ad0bf7d22181e82a547b157d5034"
           },
           {
             "path": "feed/clean/review-SG-014.json",
             "count": 150,
-            "sha256": "369f77e96d16f5d8f73bf3910a121095c9bd3002a76fcdbc34a70b8d2cd013b3"
+            "sha256": "984da1fc252f95d96e96e97db6bf9cd21c8730701cf69355204f7865ff9a077b"
           },
           {
             "path": "feed/clean/review-SG-015.json",
             "count": 150,
-            "sha256": "69b95100418f04dd8b0c9ba1dbb492841902f96d5eed963b0dac95468b277624"
+            "sha256": "8a9f837cb07e5a7efbca9e54fc1388d89fb863831292d7ff9ec9e46c975516dc"
           },
           {
             "path": "feed/clean/review-SG-016.json",
             "count": 150,
-            "sha256": "931360b303727c0e3c1e786b2a930d734a605796941afc2f75973f9311417144"
+            "sha256": "a24a43a0995550352de289b24ccb8c9db99aa9794e323dd9b21bd9c8a5a3917c"
           },
           {
             "path": "feed/clean/review-SG-017.json",
             "count": 150,
-            "sha256": "8fda37ac4f515dbc796ac1152f0ce6fda8f9a409ddf52cd4ab20b110cecc5e40"
+            "sha256": "1e0cfc94787fcc3b83de9f613c62951a64549c6caba2020b9417e2c37b47a9ef"
           },
           {
             "path": "feed/clean/review-SG-018.json",
             "count": 150,
-            "sha256": "35b9a44b52afd8b12ef6c8ac66942926465dd6ed0ba79e92c607ac21245e1686"
+            "sha256": "e643232629011cc341d878fdec34957c3512834a0ce96a5054f871473966a84a"
           },
           {
             "path": "feed/clean/review-SG-019.json",
             "count": 150,
-            "sha256": "b5d999cbc52ce2a82629c1fb872a3de2ebeb2952c581221cdd95ae4894423da8"
+            "sha256": "4a02895a693bc7ea0abe8b4686ac84057610302f922187c1813bcdb396f3752a"
           },
           {
             "path": "feed/clean/review-SG-020.json",
             "count": 150,
-            "sha256": "efd3dd7d2b6dafe303a1e7b87e423f2b522fee9150b42f1355185021d4044831"
+            "sha256": "28afb9de58c67af95fcb6b41835240f1fd7ccefd2f1435f5e3e88648c94acd8d"
           },
           {
             "path": "feed/clean/review-SG-021.json",
             "count": 150,
-            "sha256": "e1e526e812bfe16477b978371e0ea49002fc5854c438002487a56deeb487413b"
+            "sha256": "ac1ecf7b66b9c15ff7506ab93b75c20f3111ddc2987a594e7406427bba64d365"
           },
           {
             "path": "feed/clean/review-SG-022.json",
             "count": 28,
-            "sha256": "0877e9c12f9d99d16b28b5fdd8630b6df346975968b713b72ed0e32d21f26c91"
+            "sha256": "c5676682681e44a9118791a925a2f51926d25b1b5f26cf50ca101940ce84d027"
           }
         ]
       },
@@ -2784,32 +2784,32 @@
           {
             "path": "feed/clean/review-MY-000.json",
             "count": 150,
-            "sha256": "548aa4bb61eae7ad7173411a07e0fab214501cdfe7cf766c16fa5853dcdd1878"
+            "sha256": "0b9757f2032bf0c747dc7405593fd9279b715ce145e0669e3b512dd752523e68"
           },
           {
             "path": "feed/clean/review-MY-001.json",
             "count": 150,
-            "sha256": "db607e6b83d15ffeed1e84b44e0e712eeca59c77d063f2c5830d8809a38f3fba"
+            "sha256": "64a6eca91c1132a8aa020c895c812b256de0b68cd23a61e8eccdcf1f479118f1"
           },
           {
             "path": "feed/clean/review-MY-002.json",
             "count": 150,
-            "sha256": "41e140425e77f3e98e65f192f8d8a2a7d0cec59a273fed99d701dc5ec386cc01"
+            "sha256": "0f159230242f05196f38c47732f2983552ecec0914a07aa3627637e0af6ec48c"
           },
           {
             "path": "feed/clean/review-MY-003.json",
             "count": 150,
-            "sha256": "42e2fe625b598a3427d1b33b6112bd9d1e2a4362fdbaca9ffbeac2128c950fa7"
+            "sha256": "533e00b1692bdb7db0537a5ccd439b063f678389714addb73cdb7f8447c8b5f0"
           },
           {
             "path": "feed/clean/review-MY-004.json",
             "count": 150,
-            "sha256": "d85e865364500cfe54b05f67775c5dbcbd82e898cb1e8626a5c06a54ac1b2f26"
+            "sha256": "1f4219bca31bb183025e63b7746d1c10f127b7b63ba295f907a4020742958501"
           },
           {
             "path": "feed/clean/review-MY-005.json",
             "count": 100,
-            "sha256": "2c207ea97bb666d0fbdc05854fb1dff1fe4ed1d9db4aefac94fbd682870dc2de"
+            "sha256": "c495e89f1622f3c50c75925907222049ce778366a9d34e8349e18c928105ef5e"
           }
         ]
       },
@@ -2819,152 +2819,152 @@
           {
             "path": "feed/clean/review-CN-000.json",
             "count": 150,
-            "sha256": "9630aebaa903e7aabe512fb4fee0f93b576ab1cc261224e75b97239f12f21c75"
+            "sha256": "9fa3c10c9d6050e6280afac1466c422f522e1136e3223aac4aeda9e78cab87e1"
           },
           {
             "path": "feed/clean/review-CN-001.json",
             "count": 150,
-            "sha256": "13b78e8de2dab13146596bd41ae34d6c9d2117635fcbbd60bac8a5c8bc120797"
+            "sha256": "82b86a0948865fc1c61d6781b89d706fb99ea14ec487fbaa10781b99b451c4e5"
           },
           {
             "path": "feed/clean/review-CN-002.json",
             "count": 150,
-            "sha256": "466a6f37de6a45701ed29841f3e3f44d4b7a3e4cba05533e473fabaa5a5cf83a"
+            "sha256": "64e1a10fabe38a759c90eaf159a106aa19b6f565156495c3e4fd34adcefc1014"
           },
           {
             "path": "feed/clean/review-CN-003.json",
             "count": 150,
-            "sha256": "2dd164ccb68467a0636fd8e37319d6e9f846d121e8585a893a1541cef80c741c"
+            "sha256": "ae7806ad12b41fcb771286b471e2887f4e80232b464c047f2b4755ba6d4c91fd"
           },
           {
             "path": "feed/clean/review-CN-004.json",
             "count": 150,
-            "sha256": "998a4e69aa60c820c8aa8e8bd1c1f2ddf8d09995a6ced6e62cf773c4066c7351"
+            "sha256": "5d1ba11ffe80643da66b2557d6c334d4b54b69ec5f4ea7fb22f5c8ef28228411"
           },
           {
             "path": "feed/clean/review-CN-005.json",
             "count": 150,
-            "sha256": "57f9bb9fb00593acc098b88af560c088d684ee919804fc5dd1a17769efdbe14f"
+            "sha256": "a1273e52d3e2b0e7420cf73c0b115441135fcd0fd8855909627c0a51bf297738"
           },
           {
             "path": "feed/clean/review-CN-006.json",
             "count": 150,
-            "sha256": "5da0288fdf59afdcf9b36697a46a5f0300d7278f230d69549af2dc6ee89a6dea"
+            "sha256": "dbba3236d8ebe36d595f71c6700bb98ff754f538d7945357df181c452fe40de8"
           },
           {
             "path": "feed/clean/review-CN-007.json",
             "count": 150,
-            "sha256": "9b8a3903c70e86e7d6837e92154c3ff5b6ba2e211ace0e33863d85390f725622"
+            "sha256": "4b2176f88f3ba8c965e38276d4a45cc3803392414ea011f82ada7d60e1378949"
           },
           {
             "path": "feed/clean/review-CN-008.json",
             "count": 150,
-            "sha256": "2478ac98e21ffe1f735f73dc6c334ae09484d031b54be163b7ede322edc5f065"
+            "sha256": "27d092ad0c5aa9bcb37ac2a46d08d561916660b1dfc7b2ed94dc6c6e6d873149"
           },
           {
             "path": "feed/clean/review-CN-009.json",
             "count": 150,
-            "sha256": "06338f150226c3c7f63f26ea9ad5dbafe4ec38267f9447b7d0c77361b243429e"
+            "sha256": "5e7b82041da7fd514c5684df0e9a5b1d4f63b8939b6a2efdda7b1284f49b0a5b"
           },
           {
             "path": "feed/clean/review-CN-010.json",
             "count": 150,
-            "sha256": "497736824430c3d6a817b3561f9064a2e395259e1cb16e269117f0780fe566fb"
+            "sha256": "9519b5d353528e0496954700ffc079dfd650a6cd245895378c4fba5ca27ff7d0"
           },
           {
             "path": "feed/clean/review-CN-011.json",
             "count": 150,
-            "sha256": "6cc61d62284aaa83d93f2f31afbe8cfa7962016d152c854a3a78b5caef6e02b5"
+            "sha256": "8731d3b266e64fd97f3b8017fcab9f24a2f69f93c8d0f22f178fb43e90f0329f"
           },
           {
             "path": "feed/clean/review-CN-012.json",
             "count": 150,
-            "sha256": "1199c53ab111c4ff1ff9bf869096644fdbc19e22f8e8c8fcb87e445c815a99a0"
+            "sha256": "d3c0fd0e5a0ed32a60e68da4e3b6a8b3bb30c3f0faa1c135575ecf7fd8007f2f"
           },
           {
             "path": "feed/clean/review-CN-013.json",
             "count": 150,
-            "sha256": "8bb06c4058bd1e85e9500281a92ad9bcb0e4b8ec3553beb76ddf9807ecec3156"
+            "sha256": "035292d356bef827b4172163eeb2e1d72eabb6a7373e23b819c47f38feb92f4f"
           },
           {
             "path": "feed/clean/review-CN-014.json",
             "count": 150,
-            "sha256": "e37a6cade4c9044a350519ca2068c5c07c8d1caf1d98e70a89ea08e1076c4414"
+            "sha256": "5501b9a8ee8467aca1560fadf1022a2e8f1dd002ef1fafb8515e81ef76091d5b"
           },
           {
             "path": "feed/clean/review-CN-015.json",
             "count": 150,
-            "sha256": "0d463a9e7fa9c1ecdfe12b4189fc261b4c60728c6bdb892504e05234e365d06a"
+            "sha256": "19a527488612d2290c74f0462698772c06a1ab0477b03e2438a2aee2bb95db33"
           },
           {
             "path": "feed/clean/review-CN-016.json",
             "count": 150,
-            "sha256": "babc09dbd75fadf5b2af3d9ba6fcf6b6d18d5cf5315e383e7fab1fe1a44fdc8f"
+            "sha256": "d9cc9deafdf9d51945c9a14089244769acf200e8cac69f64b0526cf6aa662524"
           },
           {
             "path": "feed/clean/review-CN-017.json",
             "count": 150,
-            "sha256": "f393c5cd6334e4009ee57690c94a09556cb9ee591e5adbc9b3e4bca4972f77b8"
+            "sha256": "25d4b2806917f16152d3d62775c876dbd75fdcf33c13842b7752040bc44a6ba8"
           },
           {
             "path": "feed/clean/review-CN-018.json",
             "count": 150,
-            "sha256": "38111c5764625122427587906ca9c0030527526ad7f7e22c450ff9712caecfcf"
+            "sha256": "d5b034f280c789d1558c61054ef991293bafdcae87cce6199062964b2ee2b126"
           },
           {
             "path": "feed/clean/review-CN-019.json",
             "count": 150,
-            "sha256": "b00cca74d449dc22b88b0554af24a9ce2cb1c3635b8144903bba9d2f66d4c57d"
+            "sha256": "b7895bf91eca5c3e6448541592f3804bbec458dc2f558248ac3a33e285301e5c"
           },
           {
             "path": "feed/clean/review-CN-020.json",
             "count": 150,
-            "sha256": "c1c924c7812830e2670880a98a29650c65e22b554dc5279c48c62dacbbb46509"
+            "sha256": "8c0a8cdd3dab9c052d35503edc0b3d0a3aad6394e9a5b0f7f71c313b4d730df3"
           },
           {
             "path": "feed/clean/review-CN-021.json",
             "count": 150,
-            "sha256": "341f3a8d5e9542e726c6233cdb8855b0596486dd029caaf5dcaa5d3cdfe273ce"
+            "sha256": "5beeae1eab401be5bc913503c84142bc2c3d6b3f0080fab6a55ab1b2172edea8"
           },
           {
             "path": "feed/clean/review-CN-022.json",
             "count": 150,
-            "sha256": "b03ebb4b21f9e15948a280fba88448b439831aa7adb1ad405356c73105c3f62d"
+            "sha256": "868f722451f87bb9ae362d3e05b6525cfd18470f31669acb4e57677dc6834db0"
           },
           {
             "path": "feed/clean/review-CN-023.json",
             "count": 150,
-            "sha256": "32c5dbf2c56f8f99bd87233888da57d8cf5bd8127b2a45c26c20b743ea7bf8aa"
+            "sha256": "03de28e589b6d0ec6b28f5c2d18243fee2e95df62aa11b9ee29b13ff755919f8"
           },
           {
             "path": "feed/clean/review-CN-024.json",
             "count": 150,
-            "sha256": "44381d6daf388f13026a2fdbfade19030856eec4b4a50bf797ec5afe57eaabd1"
+            "sha256": "f64eeedb9f72bf4f7395d2fcdec4dc86a487b5725a2b2fbfef5cdfdea000b854"
           },
           {
             "path": "feed/clean/review-CN-025.json",
             "count": 150,
-            "sha256": "164e3123a9cc405b25187fab77608af171ddd74e3f84a728b9cda22ff017ae05"
+            "sha256": "c1dab0a20b7f56718d2aa12b5a9bd569d898c12f81c3bcf8fc964ee857e89e34"
           },
           {
             "path": "feed/clean/review-CN-026.json",
             "count": 150,
-            "sha256": "0670e61b9dc3585dab593ec8ce41ca29561a5d65241ffa6924d32be9685c3986"
+            "sha256": "2701b4800b4005f6e46dd49385f10b25dde033bed0cfccda83775e4b893904f6"
           },
           {
             "path": "feed/clean/review-CN-027.json",
             "count": 150,
-            "sha256": "0f3d844670db5c663666e4a2256c09fd4e6d464b3efb284c8fcf679f22361b32"
+            "sha256": "475b2533e34738bd548b9032712a65d2599504b67cf08a96be0e04541a582b46"
           },
           {
             "path": "feed/clean/review-CN-028.json",
             "count": 150,
-            "sha256": "dafc6a18e721ccd59c64657179d6a4ce8b2843228b370065c96f180177eabeb5"
+            "sha256": "f9bb912ed298baedd3d3a35d5cb1e399c82a3a0bf82e1470d5f2b077899487ac"
           },
           {
             "path": "feed/clean/review-CN-029.json",
             "count": 35,
-            "sha256": "925c31b7e66bd4ac6b8261619f73ea62ffac9232f34a62f4fdd95c9b7547de5a"
+            "sha256": "0129103c13cb87f88802c1e37cfc37ffb412b92f6f34f6ad28e7cb8dd3717aa0"
           }
         ]
       },
@@ -2974,17 +2974,17 @@
           {
             "path": "feed/clean/review-UNRESOLVED-000.json",
             "count": 150,
-            "sha256": "1570bb8c6a554e65bbae4aa2e85d4391ed630d14598e2f6f128da7320f27ad34"
+            "sha256": "05f4c5d7ed719118f22465d9a4563c478e3034cebcb4e893eaa2cc2032dab1d2"
           },
           {
             "path": "feed/clean/review-UNRESOLVED-001.json",
             "count": 150,
-            "sha256": "1fb2c4d0eb57253df704463265f133ac5fa811b4cb10c78f12297d59ba8c43b3"
+            "sha256": "033b59d552faf8d5c7c272cae11bb99c3c684ca24f468eba904ed8223b62a278"
           },
           {
             "path": "feed/clean/review-UNRESOLVED-002.json",
             "count": 111,
-            "sha256": "f6c876db4af7f9891298113118cafc854ceb4a46b363db95bce4a4fadf375aa8"
+            "sha256": "5255db76b9d39d0af2137f90fd08ebb9ce0ab562445fb872a9d00ba170398361"
           }
         ]
       }
