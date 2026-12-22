@@ -6,8 +6,8 @@
     "aidevboard": {
       "status": "PARTIAL",
       "full_text_fallback_pages": 0,
-      "successful_pages": 10,
-      "accepted_exact_urls": 31,
+      "successful_pages": 6,
+      "accepted_exact_urls": 30,
       "page_size": 50,
       "max_pages_per_query": 2,
       "coverage_pages": null,
@@ -50,17 +50,17 @@
         },
         {
           "q": "Agentic AI",
-          "rows": 10,
-          "truncated": false,
-          "new_exact_urls": 1,
+          "rows": 0,
+          "truncated": true,
+          "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
           "extra_new_exact_urls": 0
         },
         {
           "q": "NLP",
-          "rows": 1,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -68,7 +68,7 @@
         },
         {
           "q": "RAG",
-          "rows": 50,
+          "rows": 0,
           "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
@@ -86,8 +86,8 @@
         },
         {
           "q": "Generative AI",
-          "rows": 13,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -113,10 +113,13 @@
         }
       ],
       "errors": [
-        "RAG:page2:ValueError:AI Dev Jobs degraded response",
+        "Agentic AI:page1:ValueError:AI Dev Jobs degraded response",
+        "NLP:page1:ValueError:AI Dev Jobs degraded response",
+        "RAG:page1:ValueError:AI Dev Jobs degraded response",
         "Applied AI:page1:ValueError:AI Dev Jobs degraded response",
+        "Generative AI:page1:ValueError:AI Dev Jobs degraded response",
         "Applied Scientist:page1:ValueError:AI Dev Jobs degraded response",
-        "Retrieval Engineer:page1:ValueError:AI Dev Jobs degraded response"
+        "Retrieval Engineer:page1:TimeoutError:The read operation timed out"
       ]
     }
   },
@@ -162,9 +165,9 @@
         }
       ],
       "errors": [
-        "AI Engineer:page1:ValueError:AI Dev Jobs jobs[] missing",
-        "LLM:page1:ValueError:AI Dev Jobs jobs[] missing",
-        "Research Engineer:page1:ValueError:AI Dev Jobs jobs[] missing"
+        "AI Engineer:page1:ValueError:AI Dev Jobs degraded response",
+        "LLM:page1:ValueError:AI Dev Jobs degraded response",
+        "Research Engineer:page1:ValueError:AI Dev Jobs degraded response"
       ]
     }
   },
@@ -175,7 +178,7 @@
     "aidevboard": {
       "status": "PARTIAL",
       "full_text_fallback_pages": 0,
-      "successful_pages": 1,
+      "successful_pages": 2,
       "accepted_exact_urls": 3,
       "page_size": 50,
       "max_pages_per_query": 2,
@@ -201,8 +204,8 @@
         },
         {
           "q": "Research Engineer",
-          "rows": 0,
-          "truncated": true,
+          "rows": 1,
+          "truncated": false,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -210,8 +213,7 @@
         }
       ],
       "errors": [
-        "AI Engineer:page1:ValueError:AI Dev Jobs degraded response",
-        "Research Engineer:page1:ValueError:AI Dev Jobs degraded response"
+        "AI Engineer:page1:ValueError:AI Dev Jobs degraded response"
       ]
     }
   }

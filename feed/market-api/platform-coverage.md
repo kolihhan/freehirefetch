@@ -8,7 +8,7 @@ Native/platform-wide scans are not performed by this Action. All source hits bel
 | SG | JobStreet | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | SG | Indeed | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | SG | MyCareersFuture | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
-| SG | Employer ATS / other | 31 | 0 | API_PROXY_ONLY |
+| SG | Employer ATS / other | 30 | 0 | API_PROXY_ONLY |
 | MY | LinkedIn | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | MY | JobStreet | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
 | MY | Indeed | 0 | 0 | NOT_VERIFIED_BY_THIS_ACTION |
