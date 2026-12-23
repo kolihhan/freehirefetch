@@ -1,6 +1,6 @@
 {
-  "input_observations": 8869,
-  "valid_observations": 8869,
+  "input_observations": 8877,
+  "valid_observations": 8877,
   "invalid_observations": 0,
   "invalid_details": [],
   "conflict_details": [
@@ -35,7 +35,7 @@
       ]
     }
   ],
-  "unique_roles": 8276,
+  "unique_roles": 8284,
   "possible_duplicate_pairs": 50,
   "possible_duplicate_roles": 86,
   "duplicate_observations": 593,
@@ -50,7 +50,7 @@
   },
   "source_observations": {
     "devglobal": 8,
-    "freehire": 6015,
+    "freehire": 6023,
     "official-ats": 616,
     "market-api": 990,
     "sg-research": 12,
@@ -61,44 +61,44 @@
   },
   "role_tag_counts": {
     "role_family": {
-      "AI_ENGINEERING": 4289,
+      "AI_ENGINEERING": 4293,
       "AI_RESEARCH": 320,
-      "SOFTWARE_ENGINEERING": 1420,
-      "UNKNOWN": 1901,
-      "RESEARCH_UNSPECIFIED": 228,
+      "SOFTWARE_ENGINEERING": 1422,
+      "UNKNOWN": 1902,
+      "RESEARCH_UNSPECIFIED": 229,
       "OTHER_RESEARCH": 17,
       "NON_TECHNICAL": 101
     },
     "ai_depth": {
-      "AI_SYSTEM_DEVELOPMENT": 1722,
+      "AI_SYSTEM_DEVELOPMENT": 1725,
       "MODEL_RESEARCH_OR_EVALUATION": 752,
-      "AI_PRODUCT_CONTEXT_ONLY": 1170,
-      "UNKNOWN": 2353,
-      "AI_TITLE_ONLY": 2162,
+      "AI_PRODUCT_CONTEXT_ONLY": 1172,
+      "UNKNOWN": 2355,
+      "AI_TITLE_ONLY": 2163,
       "NON_AI_RESEARCH_SIGNAL": 16,
       "NOT_CORE_AI": 101
     },
     "seniority": {
-      "SENIOR_TITLE": 2175,
-      "UNKNOWN": 5807,
+      "SENIOR_TITLE": 2176,
+      "UNKNOWN": 5814,
       "EARLY_CAREER_TITLE": 294
     },
     "degree": {
-      "UNKNOWN": 6359,
+      "UNKNOWN": 6367,
       "BACHELOR_MIN_SIGNAL": 1288,
       "PHD_TITLE_SIGNAL": 18,
       "MASTER_MIN_SIGNAL": 607,
       "PHD_REQUIRED_SIGNAL": 4
     },
     "employment": {
-      "UNKNOWN": 7050,
+      "UNKNOWN": 7058,
       "CONTRACT_SIGNAL": 194,
       "PERMANENT_SIGNAL": 395,
       "INTERNSHIP": 315,
       "FULL_TIME_UNSPECIFIED_TERM": 322
     },
     "text_evidence_grade": {
-      "THIRD_PARTY_TEXT": 5004,
+      "THIRD_PARTY_TEXT": 5012,
       "EXCERPT": 1713,
       "FIRST_PARTY_FULL": 545,
       "FIRST_PARTY_RETAINED": 249,
@@ -107,7 +107,7 @@
     }
   },
   "version": 1,
-  "generated_at": "2026-12-23T06:37:41.197273+00:00",
+  "generated_at": "2026-12-23T07:22:04.235163+00:00",
   "file_reads": {
     "feed/ats/health.json": "FILE_READ",
     "feed/market-api/health.json": "FILE_READ",
@@ -663,11 +663,11 @@
       }
     },
     "freehire": {
-      "last_success": "2026-12-23T00:33:04.445023Z",
+      "last_success": "2026-12-23T07:20:54.676330Z",
       "mode": "delta",
       "requested_mode": "delta",
       "mode_reason": "REQUESTED",
-      "previous_success_gap_hours": 5.113,
+      "previous_success_gap_hours": 6.797,
       "coverage_status": "REPORTED_WINDOWS_COMPLETE",
       "scan_windows": [
         {
@@ -679,13 +679,13 @@
           "duplicate_rows": 0,
           "pages": 2,
           "query": null,
-          "reported_total_first": 125,
-          "reported_total_last": 125,
+          "reported_total_first": 128,
+          "reported_total_last": 128,
           "row_cap": 10000,
-          "rows": 125,
+          "rows": 128,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 125
+          "unique_rows": 128
         },
         {
           "categories": [
@@ -699,13 +699,13 @@
           "duplicate_rows": 0,
           "pages": 2,
           "query": null,
-          "reported_total_first": 107,
-          "reported_total_last": 107,
+          "reported_total_first": 115,
+          "reported_total_last": 115,
           "row_cap": 10000,
-          "rows": 107,
+          "rows": 115,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 107
+          "unique_rows": 115
         },
         {
           "categories": [
@@ -735,13 +735,13 @@
           "duplicate_rows": 0,
           "pages": 2,
           "query": null,
-          "reported_total_first": 158,
-          "reported_total_last": 158,
+          "reported_total_first": 164,
+          "reported_total_last": 164,
           "row_cap": 10000,
-          "rows": 158,
+          "rows": 164,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 158
+          "unique_rows": 164
         },
         {
           "categories": [
@@ -753,13 +753,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": null,
-          "reported_total_first": 39,
-          "reported_total_last": 39,
+          "reported_total_first": 40,
+          "reported_total_last": 40,
           "row_cap": 10000,
-          "rows": 39,
+          "rows": 40,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 39
+          "unique_rows": 40
         },
         {
           "categories": [],
@@ -767,13 +767,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": "title:\"research engineer\" OR title:\"research assistant\" OR title:\"applied scientist\" OR title:\"research associate\" OR title:\"research scientist\"",
-          "reported_total_first": 21,
-          "reported_total_last": 21,
+          "reported_total_first": 29,
+          "reported_total_last": 29,
           "row_cap": 10000,
-          "rows": 21,
+          "rows": 29,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 21
+          "unique_rows": 29
         },
         {
           "categories": [],
@@ -781,13 +781,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": "title:\"LLM engineer\" OR title:\"AI engineer\" OR title:\"agent engineer\" OR title:\"NLP engineer\"",
-          "reported_total_first": 53,
-          "reported_total_last": 53,
+          "reported_total_first": 48,
+          "reported_total_last": 48,
           "row_cap": 10000,
-          "rows": 53,
+          "rows": 48,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 53
+          "unique_rows": 48
         },
         {
           "categories": [
@@ -801,13 +801,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": null,
-          "reported_total_first": 34,
-          "reported_total_last": 34,
+          "reported_total_first": 24,
+          "reported_total_last": 24,
           "row_cap": 10000,
-          "rows": 34,
+          "rows": 24,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 34
+          "unique_rows": 24
         },
         {
           "categories": [
@@ -827,13 +827,13 @@
           "duplicate_rows": 0,
           "pages": 2,
           "query": null,
-          "reported_total_first": 120,
-          "reported_total_last": 120,
+          "reported_total_first": 118,
+          "reported_total_last": 118,
           "row_cap": 10000,
-          "rows": 120,
+          "rows": 118,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 120
+          "unique_rows": 118
         },
         {
           "categories": [],
@@ -841,13 +841,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": "title:大模型 OR title:智能体 OR title:自然语言处理",
-          "reported_total_first": 27,
-          "reported_total_last": 27,
+          "reported_total_first": 17,
+          "reported_total_last": 17,
           "row_cap": 10000,
-          "rows": 27,
+          "rows": 17,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 27
+          "unique_rows": 17
         },
         {
           "categories": [
@@ -858,13 +858,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": null,
-          "reported_total_first": 38,
-          "reported_total_last": 38,
+          "reported_total_first": 36,
+          "reported_total_last": 36,
           "row_cap": 10000,
-          "rows": 38,
+          "rows": 36,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 38
+          "unique_rows": 36
         },
         {
           "categories": [
@@ -878,13 +878,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": null,
-          "reported_total_first": 26,
-          "reported_total_last": 26,
+          "reported_total_first": 21,
+          "reported_total_last": 21,
           "row_cap": 10000,
-          "rows": 26,
+          "rows": 21,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 26
+          "unique_rows": 21
         },
         {
           "categories": [
@@ -894,13 +894,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": null,
-          "reported_total_first": 33,
-          "reported_total_last": 33,
+          "reported_total_first": 27,
+          "reported_total_last": 27,
           "row_cap": 10000,
-          "rows": 33,
+          "rows": 27,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 33
+          "unique_rows": 27
         },
         {
           "categories": [
@@ -914,13 +914,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": null,
-          "reported_total_first": 50,
-          "reported_total_last": 50,
+          "reported_total_first": 44,
+          "reported_total_last": 44,
           "row_cap": 10000,
-          "rows": 50,
+          "rows": 44,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 50
+          "unique_rows": 44
         },
         {
           "categories": [
@@ -932,13 +932,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": null,
-          "reported_total_first": 10,
-          "reported_total_last": 10,
+          "reported_total_first": 9,
+          "reported_total_last": 9,
           "row_cap": 10000,
-          "rows": 10,
+          "rows": 9,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 10
+          "unique_rows": 9
         },
         {
           "categories": [],
@@ -946,13 +946,13 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": "title:\"research engineer\" OR title:\"research assistant\" OR title:\"applied scientist\" OR title:\"research associate\" OR title:\"research scientist\"",
-          "reported_total_first": 2,
-          "reported_total_last": 2,
+          "reported_total_first": 3,
+          "reported_total_last": 3,
           "row_cap": 10000,
-          "rows": 2,
+          "rows": 3,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 2
+          "unique_rows": 3
         },
         {
           "categories": [],
@@ -960,40 +960,40 @@
           "duplicate_rows": 0,
           "pages": 1,
           "query": "title:\"LLM engineer\" OR title:\"AI engineer\" OR title:\"agent engineer\" OR title:\"NLP engineer\"",
-          "reported_total_first": 11,
-          "reported_total_last": 11,
+          "reported_total_first": 10,
+          "reported_total_last": 10,
           "row_cap": 10000,
-          "rows": 11,
+          "rows": 10,
           "short_page_retries": 0,
           "status": "REPORTED_WINDOW_COMPLETE",
-          "unique_rows": 11
+          "unique_rows": 10
         }
       ],
       "markets": {
         "CN": {
-          "fetched": 162,
-          "title_hard_drops": 23
+          "fetched": 148,
+          "title_hard_drops": 22
         },
         "MY": {
-          "fetched": 161,
-          "title_hard_drops": 23
+          "fetched": 141,
+          "title_hard_drops": 21
         },
         "SG": {
-          "fetched": 507,
-          "title_hard_drops": 86
+          "fetched": 527,
+          "title_hard_drops": 91
         }
       },
-      "candidate_generated_at": "2026-12-23T00:33:04.445023Z",
+      "candidate_generated_at": "2026-12-23T07:20:54.676330Z",
       "snapshot_alignment": "MATCHED",
-      "ingestion_recency": "STALE",
+      "ingestion_recency": "RECENT",
       "recency_threshold_hours": 3,
       "event_recovery": {
         "status": "SCANNED_RETAINED_LOG",
         "events_without_evidence": 0,
-        "recovered_rows": 133,
+        "recovered_rows": 138,
         "invalid_evidence_rows": 0,
-        "events_with_empty_evidence": 828,
-        "latest_event_identities": 976
+        "events_with_empty_evidence": 839,
+        "latest_event_identities": 1076
       }
     }
   },
@@ -1001,1980 +1001,1980 @@
     {
       "path": "feed/clean/roles-0000.json",
       "count": 25,
-      "sha256": "f8290517b4056ae97b37c6a05cc0b8af068824f257ba0e551d6eb4fe58c505eb"
+      "sha256": "333e7693cd1cb109ad8683e8e29bbf4f220b888e1e23361f6a66f8ea931d74eb"
     },
     {
       "path": "feed/clean/roles-0001.json",
       "count": 25,
-      "sha256": "babcd84b8812e19af0384efd8e832b93389ec2646704171160b63444dfcce7db"
+      "sha256": "2d7ccbbbb3bced1f98355d95c2205505fdc61f0d6185842c3138a05a990836da"
     },
     {
       "path": "feed/clean/roles-0002.json",
       "count": 25,
-      "sha256": "be2b645c5cd4d6bd652bfdcb501cf239c9c1c126f928922a96dbcf6fd85bf259"
+      "sha256": "bb435f3cb61fc678ba23a40f837299c7a1e7d25fb184efd80e7f9bd6d75e23f3"
     },
     {
       "path": "feed/clean/roles-0003.json",
       "count": 25,
-      "sha256": "5ecbe2806a40578b8b22e133b64013c7130acbca0636ed27541d10c9cd115f28"
+      "sha256": "f9b6862fb77cbfdf4bb65d3609daa68176fd2980051570a5b6aff088bbe41de8"
     },
     {
       "path": "feed/clean/roles-0004.json",
       "count": 25,
-      "sha256": "d1267bcd0cecd7b1876e57c31c340eda77e88b543106e26f700b79c4d8a44a13"
+      "sha256": "cd04198fb7daecf5d2ee3ca3bd5cddc5a836f05a8935599e9fec56e0807b6d4e"
     },
     {
       "path": "feed/clean/roles-0005.json",
       "count": 25,
-      "sha256": "8f429507b271847df9d289a2bb405c182f26a3fe0f745324d6c9c733e209dd6f"
+      "sha256": "dbfa1464b8ca91060fa15167772f1a39b7557ac1bd7249e4c2fe7b533839b114"
     },
     {
       "path": "feed/clean/roles-0006.json",
       "count": 25,
-      "sha256": "77ac9ce6bb8abf2827fef52c99ba69b6213d0f280e9629f55e394aab253c8887"
+      "sha256": "e407508296457acd3af799fdb1658372cfd7ec8ef05eae0b5d6b1bb06433c3b3"
     },
     {
       "path": "feed/clean/roles-0007.json",
       "count": 25,
-      "sha256": "b41c2175757017ff371b6e046f98036b1736a578a8d0edb4e9c3d79fcdddedbf"
+      "sha256": "d007de74a49ce036ea92ec3f2462dbbb176e174e6e48f5e55fdb52b7b2517828"
     },
     {
       "path": "feed/clean/roles-0008.json",
       "count": 25,
-      "sha256": "a4274de5c9ff9effe747c6fe5e6fca25a14ae0abd4b7da7700a5f8496bb61113"
+      "sha256": "b266d7fc4b544c382e87bf01ce0cf3da9a544c63ab763af869f93475e511b8a8"
     },
     {
       "path": "feed/clean/roles-0009.json",
       "count": 25,
-      "sha256": "21a109b6f6433cb7deb5bd702c6ba0aee33d4d17416f45e456014d7ca051791e"
+      "sha256": "4a50db95e146a5d53d7f82d201d79b9bd46ac3c0ee212df6b4ba72c2e855db10"
     },
     {
       "path": "feed/clean/roles-0010.json",
       "count": 25,
-      "sha256": "5f072b315442b57ed97cb18fa7c26c3089912471f9df410f9b34519396b1fc15"
+      "sha256": "3b1e27e0014d6149877d076ec08bd3dfdf4368cd63eb3ad7dcdb7654abddc8a5"
     },
     {
       "path": "feed/clean/roles-0011.json",
       "count": 25,
-      "sha256": "d15d1c49bcdf954faf97d5c90c3d17710d61a14b1d90dee9204db3fda0617df9"
+      "sha256": "07bb4573b167c9dd4857df7def4595bc3e32ce8bb30bccfd1824252e26af2136"
     },
     {
       "path": "feed/clean/roles-0012.json",
       "count": 25,
-      "sha256": "706dcf288ceb8c211efc52897b6fdeb84837faa8267293a22696584872696d44"
+      "sha256": "53005a7f8d1f38a3bce19370684ab00e80dcd7cce21f004233aba211a41321cb"
     },
     {
       "path": "feed/clean/roles-0013.json",
       "count": 25,
-      "sha256": "153b93100818940895e332bd8906821b55a984a840cb675d4e96a952589fa6f9"
+      "sha256": "826a6bdfdfbbe5d249402c6619c669bd18e0f05d94b161166e04da35dffa6915"
     },
     {
       "path": "feed/clean/roles-0014.json",
       "count": 25,
-      "sha256": "e0a1b3000b81b9f14cdd7806ed22e0f8ca639e55ab9b348949ce7fe06885e291"
+      "sha256": "3a172e485ef58577318bea1d18308575bec6df08ffe3793dd671a8d2d91e231f"
     },
     {
       "path": "feed/clean/roles-0015.json",
       "count": 25,
-      "sha256": "c20153f1ec6974e07f9e2bfea6cc1409d87e4af3881bd4dfd725f5de7aaec0b8"
+      "sha256": "88b570bcfdc1db56dee2a367be4acb085938b43f8c93c7764f5949985eff07fe"
     },
     {
       "path": "feed/clean/roles-0016.json",
       "count": 25,
-      "sha256": "46e8344b9c7ecf2439f0e48efda48f798248c33adf6450dfb8c29b1126694e6e"
+      "sha256": "718535005e1588cc422b33f7c7add1d626ac2119780ba51490d8331cd7a3e44f"
     },
     {
       "path": "feed/clean/roles-0017.json",
       "count": 25,
-      "sha256": "e00669b5865536b1c243e3c03c2ace2b709a863cde4f056677ce23832d55f451"
+      "sha256": "48e129d980fe9fcd5b6d381f32e778f941947d373abbd243235c09266a3fdd53"
     },
     {
       "path": "feed/clean/roles-0018.json",
       "count": 25,
-      "sha256": "a5d028687a66c3be4dbd5daf8322433bb682515683e7512c48632b46c223b041"
+      "sha256": "f08bbcc8922ea2904c0d63b4a42af81939a0fe1989daa2aa0d0e30991b487187"
     },
     {
       "path": "feed/clean/roles-0019.json",
       "count": 25,
-      "sha256": "50ff174c5be35dfaadb1d461357e60be4420566692d4f4d279792cdcc6b50051"
+      "sha256": "36a845672401f150ba752f9cf003f0278863e5c77a6314eb2376670dad1bd5de"
     },
     {
       "path": "feed/clean/roles-0020.json",
       "count": 25,
-      "sha256": "078e30835dac8ac14fccd5884a404bb66c9105b410d8b07c79c550f7e6c211f2"
+      "sha256": "3b4b26219569a1d003f83e6532a377f08769f1c36e354e288d3810f2d933bde7"
     },
     {
       "path": "feed/clean/roles-0021.json",
       "count": 25,
-      "sha256": "70754c717e2d80cb293decc8e4dc805c6c3732870b3027bcdc9cf17aaba5d90d"
+      "sha256": "affbe9fccef57960c5612b68bcbb8f79c3b2f6d71eaa12f5a7050a81332becd4"
     },
     {
       "path": "feed/clean/roles-0022.json",
       "count": 25,
-      "sha256": "058d40a1e1c00517bc1fc7236bde0b139ce72cbe543de515af1b8b73a20f66f0"
+      "sha256": "ad49434e209d85a47ed5ad30d466008836902ee3ae84aefac4f6a682e6f90ed9"
     },
     {
       "path": "feed/clean/roles-0023.json",
       "count": 25,
-      "sha256": "9f3e4405d144f7328ad2cb0bad301f874692b668925185f5439bf8ce625b5810"
+      "sha256": "438a2bbea5ad665eba12a2cf0fef814e48cd6e1b4aa889f46069f5de636225f9"
     },
     {
       "path": "feed/clean/roles-0024.json",
       "count": 25,
-      "sha256": "183b4f3e5a4f631bd39bc713306fc24e1abf69a41551eda4a5dbd835d4504e49"
+      "sha256": "6764b6aff8634374d21f576992b6fb77084a19d9adf08e3f11508fea8d90d719"
     },
     {
       "path": "feed/clean/roles-0025.json",
       "count": 25,
-      "sha256": "ea13c9b493e9c8378df54f6178fa5be893625ae0e0a94d636a76d8e29a97ae44"
+      "sha256": "db38454751d45128acf97d30283402ea600a68354e7baa3206b5fd604e7cc866"
     },
     {
       "path": "feed/clean/roles-0026.json",
       "count": 25,
-      "sha256": "91ccd0db081504f370fe065da70be918373c723ae36f049e5f0d0393b0f98194"
+      "sha256": "e2216286e5c796c56a235dcb87de72932ed1bf3ee4328139f3bf0f5386e59757"
     },
     {
       "path": "feed/clean/roles-0027.json",
       "count": 25,
-      "sha256": "2a83bfc59351949adfd5b6828569b449d9e69c578d084188a8602c0dd345ef37"
+      "sha256": "5900ff335fe10ec4cfc08eacd1b6f5eafd95bed4611608653510dc41032eff11"
     },
     {
       "path": "feed/clean/roles-0028.json",
       "count": 25,
-      "sha256": "0b1f5038b7eb0ecbfd211d0b4acecab43df89b94fae52115084b35c5a7f2f3f6"
+      "sha256": "521f44cec01ae22fa063dd2b3fd6b592a7ab6e2ca0c227c0d077bd5ff38968d8"
     },
     {
       "path": "feed/clean/roles-0029.json",
       "count": 25,
-      "sha256": "5f5d95f9d89545d8b18b92130cd9d405ac0e8d25c168fc88bfedce6c47ae0a11"
+      "sha256": "2199df08ad352663235a069deee470cb10f8dade3993e1b5406fe46c22eaa1db"
     },
     {
       "path": "feed/clean/roles-0030.json",
       "count": 25,
-      "sha256": "063e8d9dd1dc888b4eb50a8234b531128dcc5634c0b3eaff5c0eca4838e2bbb6"
+      "sha256": "9e3fc9c6ac136feec4cf5a5b44d0840e640731e37667ae3642c1b33da4b7476e"
     },
     {
       "path": "feed/clean/roles-0031.json",
       "count": 25,
-      "sha256": "95f0f04849656a31fe08b195e11535f69254634daa5bbf5d6b73607eee3fa5b5"
+      "sha256": "e7905bd8adc6819dc68ecf7f4062057e6017f1d3fef40a860baafd2a58b6bc5c"
     },
     {
       "path": "feed/clean/roles-0032.json",
       "count": 25,
-      "sha256": "fa01ec3276fc4b9c932667b7bc11f7639dba42f219d08ee4e1d4c3cc0e2faf6f"
+      "sha256": "5d571ae14e81b3a1b32f4f6ba09f31aa52efb891af467e908c2bb9fa8b92431b"
     },
     {
       "path": "feed/clean/roles-0033.json",
       "count": 25,
-      "sha256": "6051099748cb0894e2ace4cbbd2825b1f4e030aec4e12fdd6c299d353a9cb161"
+      "sha256": "f39e691f0efdcf2ef0b5946c20e6700f054a8c2c9bef62917815f545c4123ff8"
     },
     {
       "path": "feed/clean/roles-0034.json",
       "count": 25,
-      "sha256": "f1e11ac7dbfdc1c820f7b8d52defaa3c2adf136041aefebeec9a9b3706a42d28"
+      "sha256": "6642c0075048f087a0d8fce5e45f3a1cb6fe35c34cd92be402a2af71de080fa9"
     },
     {
       "path": "feed/clean/roles-0035.json",
       "count": 25,
-      "sha256": "c8f7bb8d9e1a8e1a3064f24dbcee8c2b6e77b152bc74d8442434fc6247d15bba"
+      "sha256": "3a9a6dc99d3745537a18e53377c91e2e5e64040073d2668a087d1ce6073dbf18"
     },
     {
       "path": "feed/clean/roles-0036.json",
       "count": 25,
-      "sha256": "3d44841fd69d96aa4ad511f9d28ade841d07467bd6e1d57e2387e8ee058f8ecf"
+      "sha256": "65c3b28968d965ebcfaede1532a3dafff286b6a332f2a1a5dc10901077c5517d"
     },
     {
       "path": "feed/clean/roles-0037.json",
       "count": 25,
-      "sha256": "81a4ea36d66db94287b5f23371a448e27e3a2d6e8bd864c8309405b9d1e8ecf8"
+      "sha256": "953e37b3b6104011a73a4871e6177d4b6d5c9288b1d01483d693170672b3466d"
     },
     {
       "path": "feed/clean/roles-0038.json",
       "count": 25,
-      "sha256": "295e05a46a82836363b1886d272406709a58cf99e696dc5c62719a84f18db737"
+      "sha256": "78cac51305181630490a3d4cc64a5496eff85f3046c7283e3afdc719b1444ca1"
     },
     {
       "path": "feed/clean/roles-0039.json",
       "count": 25,
-      "sha256": "da649b70df855c3214999bdba33b9caf47d62ae37e2ed2dc630c91f2e8a153b6"
+      "sha256": "9a936dc1970665db8a81550c4fd97d816b2a49b0e88c07122ec8d2bf126f7a99"
     },
     {
       "path": "feed/clean/roles-0040.json",
       "count": 25,
-      "sha256": "98dfc648593dc6e6c70d8c87bb46e0ac5b7c2f3d8b4274f4b68ee738c4a1535e"
+      "sha256": "36c273cfd0b4d994ab68a9775c6fe0017441a1f370e863d94e7de035301147fb"
     },
     {
       "path": "feed/clean/roles-0041.json",
       "count": 25,
-      "sha256": "d87b9f8267b7702ed5fbe9d8dc9fd102ca850733bd1a19faaeaeb58c57e08fb1"
+      "sha256": "90a9e650b0395250ca93e6e7941883982c42e77a8faffd81b9a3914f2418b091"
     },
     {
       "path": "feed/clean/roles-0042.json",
       "count": 25,
-      "sha256": "5f72e369927a8fa66337b7b8b94d1cc73d44b784887f8acd2ecb3cee3b2f7297"
+      "sha256": "d0c5779b2ce4c73cded65bf811f7551da4653a3d1cd28a1aec5d9b6b899717f0"
     },
     {
       "path": "feed/clean/roles-0043.json",
       "count": 25,
-      "sha256": "385df87cbccc815b3b5bbbd0d4a89a10935a3e3ce432cd289ca3be054da62b03"
+      "sha256": "1e4df1cb2e8c05651f3accf501408978c83aab5fb6f56fd77131f3a52a322721"
     },
     {
       "path": "feed/clean/roles-0044.json",
       "count": 25,
-      "sha256": "bd96a0883021d4f9837217c3252787ce22c01d0b26d6ba5a3eff018f11dbab0b"
+      "sha256": "59e52bc28a29f2ea79ad1c50c8e904faa5c260a29a0b59d0ce25e74e8cd479a6"
     },
     {
       "path": "feed/clean/roles-0045.json",
       "count": 25,
-      "sha256": "2b5d20440c7b2a5fcaf2417c1fe218c51634514fb7eb9168992957b40245b256"
+      "sha256": "46736b4be48dbc28511b4536cd43f72905b0dafeee8116e3049cf13b46d458b6"
     },
     {
       "path": "feed/clean/roles-0046.json",
       "count": 25,
-      "sha256": "9224d68f28e0f42fe8ed78d3bf31566ff8c9d5dbaa3a51702783d5dfab611849"
+      "sha256": "dcee31d3270f54c554b3c4108a0fb6dcc949a4296d2129c14a439e3042cd4ce9"
     },
     {
       "path": "feed/clean/roles-0047.json",
       "count": 25,
-      "sha256": "cb452a421dfc08e49cf191062084c484517dd271be045fb44665345b4eef0fb3"
+      "sha256": "670de12795a727e11df45a432402df90a57a51092076b25e1570ffa3fb29bb1b"
     },
     {
       "path": "feed/clean/roles-0048.json",
       "count": 25,
-      "sha256": "6ffb74a53bf42b967c30e7f225d8556b2fc2e8e94c1ffb52f5f08238632e2496"
+      "sha256": "6e565813c704d6b35ae75ecb1a34dda2b9762fe5b0a735e1f1378ebf385ff6fc"
     },
     {
       "path": "feed/clean/roles-0049.json",
       "count": 25,
-      "sha256": "eddf4beb89d6af0878735be4fe61948e719eff019bc01758109e1720768cf30a"
+      "sha256": "9639970ce7fe55740143ce3c35bf71988a44dc246121026d91bd270d876d5057"
     },
     {
       "path": "feed/clean/roles-0050.json",
       "count": 25,
-      "sha256": "b2cfa9e94ad6f60fee4f42e5946960979bd8309ccb8592a3e29f457f3e9bbb05"
+      "sha256": "427bbb7c09d902bbe1ffc3c590413bc5451a2d4153e42a46f5557418ec678ba0"
     },
     {
       "path": "feed/clean/roles-0051.json",
       "count": 25,
-      "sha256": "0213df9d2f43cb3ecd148bd7d00e5612221e564b62df9509db050c2f050cefcf"
+      "sha256": "3ab09fdf0be833a29f03f945288a10cb2b4d63495a9c56e10e0285706bf3a840"
     },
     {
       "path": "feed/clean/roles-0052.json",
       "count": 25,
-      "sha256": "6d84ba2c47357ff8cf87bd15e11b062e75f9676c3b59518830ae42c4868afa8a"
+      "sha256": "684714466442e99e978e3ec7985a99aac1b14f34eb2eb0888854ad227b9630c5"
     },
     {
       "path": "feed/clean/roles-0053.json",
       "count": 25,
-      "sha256": "0229390a7c221e8e5bdc2bfb3e987068311af0b3fbdcf7a02487fcd6df76c237"
+      "sha256": "3787207d320f1809d46b04a3d497e98aa9c327747cd8dea3280ccf5a9fd91bda"
     },
     {
       "path": "feed/clean/roles-0054.json",
       "count": 25,
-      "sha256": "93c916ab9fa0c12e02480cee263a330d603474cb1f1ccb5a2f3a3d562895e3d5"
+      "sha256": "3962537ed99f9618bb9414051812f6c8165c65ce67490ded6a73491a70dae26e"
     },
     {
       "path": "feed/clean/roles-0055.json",
       "count": 25,
-      "sha256": "a81fb3d8f1009a48291245ccc962ee26de67846529b4e902cb2e7fb683a5c3b2"
+      "sha256": "fcd1b7b6b74bb9f1455db60ea2ab8fc744896dedde995a0df87b2bffbe708b34"
     },
     {
       "path": "feed/clean/roles-0056.json",
       "count": 25,
-      "sha256": "4a250b2e989dc3786221fd43d436e48846c0364a9afab372c5f97e628f1ebd17"
+      "sha256": "efe0f80f2977981fab676362b493619cff9b9f8cf27eebc2ee543a64675f20ee"
     },
     {
       "path": "feed/clean/roles-0057.json",
       "count": 25,
-      "sha256": "5695d681706df4204b91ddf330c14c0125ace9aac94a96f1425c3f110032c666"
+      "sha256": "c8a32c55209e7702c21e159971816e5ba22568539f4cdba165ff0fa0156c4650"
     },
     {
       "path": "feed/clean/roles-0058.json",
       "count": 25,
-      "sha256": "22bfc1f0b9f8b8c55f194c8bcc60c7cea0c265a96c9f39415aaac1cdcd59ff5b"
+      "sha256": "f252397c54fe0f605584338a9f6e268001da9016c95878a49c93cb3196d45fbe"
     },
     {
       "path": "feed/clean/roles-0059.json",
       "count": 25,
-      "sha256": "308d17b4a3bd12475e5154ab285ea21f8c5201dbf0fa88ad4256c0cf18169f23"
+      "sha256": "166d365d4673a748f49ca0b2fe0a95326474105c9634302458bd814d23fe256a"
     },
     {
       "path": "feed/clean/roles-0060.json",
       "count": 25,
-      "sha256": "c51560cdf2eaab33a8c2c48a4980e0729686714d3338fb1e46e38b3bba944e9d"
+      "sha256": "e781a6abead95a81a1324b3ed60fbb004e188f89182ba52da04cfe89921dcb70"
     },
     {
       "path": "feed/clean/roles-0061.json",
       "count": 25,
-      "sha256": "11b5f5517136767e3026f9c1162b642b72bf95d1fffab83d13c806e649fa8598"
+      "sha256": "ad02bdf6d71291a7e0d133505529eb3f665cf34a195cec52ee2b11a9118dfaf3"
     },
     {
       "path": "feed/clean/roles-0062.json",
       "count": 25,
-      "sha256": "2d6332fdc4cbe616f371bfbed45c0c74b94e74ad6fa49be5d394c10286019f5d"
+      "sha256": "dfce8acb2b9b20ead899f9505eda08de976ee15b9779b90d2b653b62531da437"
     },
     {
       "path": "feed/clean/roles-0063.json",
       "count": 25,
-      "sha256": "2bcf52afc066eba840b764e6c6846166dd2e941dbaebc805fc5c31068580e770"
+      "sha256": "6287f4690ad19b847811a96e8c213f681a6367329a73fa60552ba51e1ecf34a9"
     },
     {
       "path": "feed/clean/roles-0064.json",
       "count": 25,
-      "sha256": "e29b7c6d76510b1ae2e1b57837534e32a38357a9f7c267446a8aba2d22c5e0bc"
+      "sha256": "e31b2ddf076a46e31fe144506a41c1a2e9e6e2add08e52f97e867987218e4c6d"
     },
     {
       "path": "feed/clean/roles-0065.json",
       "count": 25,
-      "sha256": "f1f8c73fc65f1f8eb36b76dac4abb4053383da57797faa73f3106aedd349db37"
+      "sha256": "d9d91a609a42f42b70f8aecfcde05fee746a13b7b511b3dddd30a0910f66a2de"
     },
     {
       "path": "feed/clean/roles-0066.json",
       "count": 25,
-      "sha256": "33639afaf719115134754b711f65b4999943ab9b7e558af38cbef87bcd3ae24f"
+      "sha256": "d4fb4deeadee09b1bf8e8def964e121b657026c220065f973d214fde7c0161db"
     },
     {
       "path": "feed/clean/roles-0067.json",
       "count": 25,
-      "sha256": "922b50f648952845a5ca81b2d73134cd3c5a343aee60127b117c13abcb53da2b"
+      "sha256": "6ba1fd42a80e570d317708d7788413ae54bc7a3f1bf8e9649ccc1bab6812cbbb"
     },
     {
       "path": "feed/clean/roles-0068.json",
       "count": 25,
-      "sha256": "710afd9aea8501e95b37f94fb387d110dbc71d9eac51d3ea136864d8e2f909d8"
+      "sha256": "89af7f6f175673e128e960ddd9390d306d45fcf6a9a6c8494255948f94749db4"
     },
     {
       "path": "feed/clean/roles-0069.json",
       "count": 25,
-      "sha256": "9d692200fc198c4eae41280c43f631eeb5c2675d033a37a83feb65c157e5b5dd"
+      "sha256": "4bbf1b1ffa0f7524116afdf623b1b2b323b82aa37a8ec469cf91d5140b679cf5"
     },
     {
       "path": "feed/clean/roles-0070.json",
       "count": 25,
-      "sha256": "1b9d5ca5f0986a966cfadf6328f0375d8fdbf5cff6a075652535579e24fe4c68"
+      "sha256": "97dd297963b4221675bff820ad67e1bb8e405543efa382a2a88854a6ce3b6a00"
     },
     {
       "path": "feed/clean/roles-0071.json",
       "count": 25,
-      "sha256": "bc30eb114577061445a09891cd5448c60f11e3fa028bb5553eb7b946b84cb508"
+      "sha256": "5596216e45423a75c26217bee5094594d38edec781df3dffd94984dbb40e7b76"
     },
     {
       "path": "feed/clean/roles-0072.json",
       "count": 25,
-      "sha256": "60b3391268fc1f1be92c414c2a914f4427e5d3af63c15f5ff05c500219b57014"
+      "sha256": "3a679915eba173b5bad4a22e3c1e5ab82f65214f36539b524e25ad7db3ad898c"
     },
     {
       "path": "feed/clean/roles-0073.json",
       "count": 25,
-      "sha256": "d1bd0f8711a6b3a953d5290bb890857698422ad6d7982542080012f7641df42d"
+      "sha256": "f2962b262271634b79e3e94ffbc7f313a8e26490e7a7d1c877a27755b5e10402"
     },
     {
       "path": "feed/clean/roles-0074.json",
       "count": 25,
-      "sha256": "a03218e407e99566a2b490fe619ab84175e9cb2913224043588d045fb895a070"
+      "sha256": "9810680c2bc03cf8f70338d31cfe868019385a26c045127544d61ea10c098cba"
     },
     {
       "path": "feed/clean/roles-0075.json",
       "count": 25,
-      "sha256": "4215db96555d5341c0b93c985befb35d067321a164317b8b664bde89b2372fc8"
+      "sha256": "e307eb4538ca7b4decbe18bd463dfced864bec350f216bf8276272ffb465dee7"
     },
     {
       "path": "feed/clean/roles-0076.json",
       "count": 25,
-      "sha256": "9f781733e84b14647d119a88e3c173cb8cf2b2f7e43f8b2f032e8645732820cd"
+      "sha256": "429ffe6995ab674d6669deda5a1e4d340d1faa2e41e53b8e4010e588d4919d74"
     },
     {
       "path": "feed/clean/roles-0077.json",
       "count": 25,
-      "sha256": "c870108bdf54c2ab5bfd5b8baeac57cda270972ada63e06a75249d1a7fc11d24"
+      "sha256": "28d28248db8f47d5373921f995e7664df79dd81c9aec3d8a3d12b693082d49c5"
     },
     {
       "path": "feed/clean/roles-0078.json",
       "count": 25,
-      "sha256": "6f30ec17f61a370dd48bed46b868e0f2432e0bbf33b71a9b0c0fa1453e691c3b"
+      "sha256": "ffe2b01db9c97df82d02569fdedf96143043d2dbe48ab91b673f97536f64aa78"
     },
     {
       "path": "feed/clean/roles-0079.json",
       "count": 25,
-      "sha256": "f46db524df96f3adab1d89a89b3b816e9bf3906b54db796e4583a20ce1464a9f"
+      "sha256": "0ea9eb134559b45339ab7aa69c6d0a28b1685b8c475199a562476da49a7ff9b7"
     },
     {
       "path": "feed/clean/roles-0080.json",
       "count": 25,
-      "sha256": "0f70d492f2f5a24442e185026e811adfe614c08483b97a487e9302aa8770c326"
+      "sha256": "946a8d501be335da636dcf053df1f5a7a584e02f1cae1238aea0d0e75e955faf"
     },
     {
       "path": "feed/clean/roles-0081.json",
       "count": 25,
-      "sha256": "4a2e815255a3740aabc2b205e0e5c0488755f43ebdd84989ec46d603a621f895"
+      "sha256": "155d4cbbc50e7e71b6e85228665e4cb8bce073b0a838966ba3ecca371a3cfe4b"
     },
     {
       "path": "feed/clean/roles-0082.json",
       "count": 25,
-      "sha256": "b6b8dc36e1139cba84869307341c6bcd924e93ad07636bbed4dc3beab6fd8402"
+      "sha256": "c27a6d7d2b33192f4593f8037236dacb2302b9ad41852f157af1ad07bd0b687a"
     },
     {
       "path": "feed/clean/roles-0083.json",
       "count": 25,
-      "sha256": "0a520b93b8b227cd5accd5210de4e667336b5568496011bd11730cbae683b47b"
+      "sha256": "25bb6c52439222f5b0100c30c00343ccc69b7ea6d304dd37aee06064efb67a78"
     },
     {
       "path": "feed/clean/roles-0084.json",
       "count": 25,
-      "sha256": "2bd2da99fa4768a9bd53371d3b68b02693bb24a91c007c0c66f9c0a516436b2d"
+      "sha256": "2ffed6176cf0741adfaf3ca56ff86b1285e96ce168ca9f2a0c0542feb46b712d"
     },
     {
       "path": "feed/clean/roles-0085.json",
       "count": 25,
-      "sha256": "c353e25e9c89e510c98b3a9983e3abf29b28b435336ff504ef147346840206ea"
+      "sha256": "ed2645fc16ba2e18daef618e8fbf9e94d2c25b38e0bd39c3a263c25747eec9bc"
     },
     {
       "path": "feed/clean/roles-0086.json",
       "count": 25,
-      "sha256": "0cd59daee449a09bdae8e8be2c38dc8d77dd29ca5c4b3996fc4470de97575f95"
+      "sha256": "ddf62453a8d74b2803ab0e461ea63ad82af3f7802f2a58aeb94bce171528afc8"
     },
     {
       "path": "feed/clean/roles-0087.json",
       "count": 25,
-      "sha256": "d49a1b5b6cc06b4bf6b0df6b1919e58bd54bb5ecf2e17894ad51c92ea9aaea62"
+      "sha256": "a4700c1d653f173585243b7faf5de655bdffa48c613904f17a6faa8a0993fadc"
     },
     {
       "path": "feed/clean/roles-0088.json",
       "count": 25,
-      "sha256": "dac2dc777f1f9713541c317b4debe07ad3612dd68752c48d82b0bf8baf8b7d8a"
+      "sha256": "656e2a82f0ec9f079d790b4da20adaee20dcb1903fc9fd3420227482225f1fed"
     },
     {
       "path": "feed/clean/roles-0089.json",
       "count": 25,
-      "sha256": "8565b373182ec03f075db715325e98d188249ad90fe427f8cec38fbd5fdecfea"
+      "sha256": "4247e924c0f04a43d67c18b2060039ac016c1fcded0df56cc95a9f00dfec12b5"
     },
     {
       "path": "feed/clean/roles-0090.json",
       "count": 25,
-      "sha256": "81a14bd57a96f2c10bea8ad7087d92885aa9dc4b96d64f8c974571790cd2f250"
+      "sha256": "df03a54868088293c904173e1506d95e979494aff29a455cdb706427965ae4a7"
     },
     {
       "path": "feed/clean/roles-0091.json",
       "count": 25,
-      "sha256": "b79b4d536bddf2e0fa7bc8698db1ef8b806de77d4fcc59bea02937a8818589c2"
+      "sha256": "2d503012055533f4552452b6695a290266ebe5579f4d96a9a0df6cda8ab48944"
     },
     {
       "path": "feed/clean/roles-0092.json",
       "count": 25,
-      "sha256": "eda8bccd962c4c2435d22a04110bce75d8255116e8c13505c879fcbc64cbecfc"
+      "sha256": "5b21a1cba5c744b7fb98e01a372b08cbeaedab9d22dd07da8561be48f1705bd7"
     },
     {
       "path": "feed/clean/roles-0093.json",
       "count": 25,
-      "sha256": "91689a9b47b7a7ff9b1c6b50f7726869682162b9de1983a94438792790a474bc"
+      "sha256": "2f4d63a0935adaa045de1551fa76c2c10d8bbbd07fd6aa0b140fc84bdcba3a9c"
     },
     {
       "path": "feed/clean/roles-0094.json",
       "count": 25,
-      "sha256": "e35a5e10de87ae372de09746c9811dd3aa429583f36faa8ba429ea280536c9b0"
+      "sha256": "068e99aa06a8adec79aa285f72fd6127a0093923cbff7f8248c6d432b15cfd2f"
     },
     {
       "path": "feed/clean/roles-0095.json",
       "count": 25,
-      "sha256": "ee883f83175f91b3caf09ec89c845976ae9c72f4fe94b94f712820351fd4d48c"
+      "sha256": "ce7f1fa710fb921825e1cd41f4757de6ec3d54e022557711468f90de43e5be99"
     },
     {
       "path": "feed/clean/roles-0096.json",
       "count": 25,
-      "sha256": "eb20d4db1c972c252d7e3379cd4edcf414d73b558512fa4cecf6c84f683b5a2b"
+      "sha256": "a38bdf2a53ad1c097defe8cd7be0b227576ffc7fef72eecf71c0d0a0bb1c2447"
     },
     {
       "path": "feed/clean/roles-0097.json",
       "count": 25,
-      "sha256": "c5a4d463137663fd246779f61715efaa73e88e849d200992ac83819185e3f0b1"
+      "sha256": "c931e3ee75ae3bed8359bbbcf4e8213cf6978cf827420504745771d8cd772bf5"
     },
     {
       "path": "feed/clean/roles-0098.json",
       "count": 25,
-      "sha256": "365de895df9defe1379f252cb0905382e28969600e292c75c944c7c2a1a71a28"
+      "sha256": "1cefa327d96c7f36cfc12b60d6ab24d948d537b569415fd1b25849fecbb90d7f"
     },
     {
       "path": "feed/clean/roles-0099.json",
       "count": 25,
-      "sha256": "3733dbbb73612d06c86b23d7896d5bd2d10a8e4b9fda5b6e8707ac87288607e9"
+      "sha256": "de5fa208d946840d30d6c32f94d04a3d6ad5b02ed219272f4089050e891a9cee"
     },
     {
       "path": "feed/clean/roles-0100.json",
       "count": 25,
-      "sha256": "8df863d7be181aa55ba5c84ff2b179089913abb39853ac19b28d456024bc5e4d"
+      "sha256": "c55f87f6833e3b3efd3ea7b38decaa0d2c7f88f1d31d11fdee68f308d43e33ae"
     },
     {
       "path": "feed/clean/roles-0101.json",
       "count": 25,
-      "sha256": "837d835f0865cb9fc118a5379fbb11d0d482b2aae92e6fc705acef5ddd23e7ab"
+      "sha256": "b081b7f7987e50e563c1b70fba3e80b70682698bca66be42db82ef8adb4fcd64"
     },
     {
       "path": "feed/clean/roles-0102.json",
       "count": 25,
-      "sha256": "f57ebfa64617cc2bd5dc3a67862f51d4226d97b837ee8f2139e269df11e2f8c3"
+      "sha256": "d05946cb2bee7e98a333ca628c5ee31f713fea446940edb84d0c9a3c25ae2590"
     },
     {
       "path": "feed/clean/roles-0103.json",
       "count": 25,
-      "sha256": "b7f7c1324cfa315b4a112673936b5ca80290b0da83b87fa157c263d9f361462b"
+      "sha256": "1bd02023bda771c6206406bbfe49eadbfe8fe7c8c055d5ba951d89523587117c"
     },
     {
       "path": "feed/clean/roles-0104.json",
       "count": 25,
-      "sha256": "e5ed37f26d859ca332240a0ffe784d21a4c9a695fbc60683ee4f57563eb80a94"
+      "sha256": "30bc199d5bb20efcc5050e4f43fcd2cf8e36c196987a68acf5fabc391dfe80a9"
     },
     {
       "path": "feed/clean/roles-0105.json",
       "count": 25,
-      "sha256": "69161a46ce88dbb5a779678044cb454eb281366bb636e4adc44730c38b32d7df"
+      "sha256": "c9cccb0af97ddd05a79baefcbe99beb7eb0d83291c843616d739d79cc27ea485"
     },
     {
       "path": "feed/clean/roles-0106.json",
       "count": 25,
-      "sha256": "fb69286ceb966b55fff4f9d26ec76dc2f30d657c30ffba854ee5e83be70a65c5"
+      "sha256": "a3df281586cdecfe7d2ce66b0a50f163ff48372e3050a2b6d321d4a032eb2fbc"
     },
     {
       "path": "feed/clean/roles-0107.json",
       "count": 25,
-      "sha256": "bc93d136a53436b282e17594bfd3530db478a7872101885dd7bdf7a69e16563b"
+      "sha256": "37e33bfba7da162fc462c0eac859c289cdaeb51c22b1905ac08a8fba4a10ae2f"
     },
     {
       "path": "feed/clean/roles-0108.json",
       "count": 25,
-      "sha256": "f1aabacd9d447fbcab592f42e649cb0fa1e5e9b74cd9c7797efb8d1838aebfc5"
+      "sha256": "c02a7471972e6070b5de26ad6907479d1a3d105f61cd12a3c0d470fa8c6542f1"
     },
     {
       "path": "feed/clean/roles-0109.json",
       "count": 25,
-      "sha256": "932ba6e5fb356b87b21e9830334c1510ce2df684db10edb959d98ec1348a516c"
+      "sha256": "dc9a6f482b3d35011f91e22f2190fdde223084f7c528e8a4cb90afd04e930da0"
     },
     {
       "path": "feed/clean/roles-0110.json",
       "count": 25,
-      "sha256": "92e3c76bbf21ef9aa14591208e4a5904737506100dbfe8f0007d6c038575cf63"
+      "sha256": "5548696447000a29af837fb60eeba12bcbc72b59624d785a464fe09573e3c1c2"
     },
     {
       "path": "feed/clean/roles-0111.json",
       "count": 25,
-      "sha256": "094b9b05966fe5fb92529bf46bd477edf16b4f8eb2a9967cd9708ca68daa60d2"
+      "sha256": "fca87d4af65a630e120eb49736c3de44bb1f4c1b2d4b61292180b48c9ee39641"
     },
     {
       "path": "feed/clean/roles-0112.json",
       "count": 25,
-      "sha256": "f1f28aa5d0d810d23ac8badd9f1941ac365304452954be0812e1f2855fc904d9"
+      "sha256": "b3ada0f28b4df70419971f9bbc777948ae9e9d22d47b2f8a00aff5991fd3108a"
     },
     {
       "path": "feed/clean/roles-0113.json",
       "count": 25,
-      "sha256": "4afa61a1c5f90e2d0fb35417a49e9dbb59f00a542d9a5f12628029321ce2d234"
+      "sha256": "ca0c1b1f108539a0188dde379127ce8b81046ab6519ec6b9ab3b3da88bcfbc35"
     },
     {
       "path": "feed/clean/roles-0114.json",
       "count": 25,
-      "sha256": "bb6a38525fc5b11175816bb4472d7c30cfb61620e77c200efe797aa87327e1ab"
+      "sha256": "4c22a633f6ceda907415212066f2028cfb8eb6272d53bcb382ef56d39e9532d8"
     },
     {
       "path": "feed/clean/roles-0115.json",
       "count": 25,
-      "sha256": "0677302767351fdbd7ccaebf6c15cbd49cca7488dd3e03176dcea1ff884d3340"
+      "sha256": "f6a3136c6970c3ee6fc0b374074e140d513d7131feebfcd3ba2cfa351d63b195"
     },
     {
       "path": "feed/clean/roles-0116.json",
       "count": 25,
-      "sha256": "ced6808c34ca02bc30f7db6d5d3a5d8d222656ea971d32fd93abe2a22e7c4fcd"
+      "sha256": "b520a87eac1a04544ce732caa52dda1f21b37cbbacb4028b1c2b7ecf94146efe"
     },
     {
       "path": "feed/clean/roles-0117.json",
       "count": 25,
-      "sha256": "bfe69db3cf1d053ab465cec86e4ae9c0faa091a8df80ae2b58a32c162b397a6e"
+      "sha256": "41702c251b1944741e5bafabccf038e9315a0772ac4a7aac9b39338c7ff3b751"
     },
     {
       "path": "feed/clean/roles-0118.json",
       "count": 25,
-      "sha256": "bf1a75a653fbe66ea1cecc76887863e607de4093d8eed45e0f4615e6fa5d3bd9"
+      "sha256": "07f81d57e49dba66fbdc495f7ff9aa85c7396911c568f821bde8a595290cd978"
     },
     {
       "path": "feed/clean/roles-0119.json",
       "count": 25,
-      "sha256": "7f5b99de10bd4aa36902ab4a041c08485448374b322c3cbc9c6512759048f431"
+      "sha256": "8ee95d6200182e5f68fdf0fb01872a5751e555e802fdfa37050d68caeac3be6a"
     },
     {
       "path": "feed/clean/roles-0120.json",
       "count": 25,
-      "sha256": "fd1b6600f49c4e057c864bac29247d52f8fb1db3c943ea5a35e2e42c4ea78349"
+      "sha256": "f9a7706e200cc7068c834287a09b7c4b405ccd56bde3596c5700d9529493f38f"
     },
     {
       "path": "feed/clean/roles-0121.json",
       "count": 25,
-      "sha256": "7e4b24b037d54005b28bbb0c268305306ae229d908786f7d2a3fde6fd91bc6f4"
+      "sha256": "6575fd4e7f68ed6cf05a5a6af2aac4c03eef256a87183255a7a1be9e5cf571e9"
     },
     {
       "path": "feed/clean/roles-0122.json",
       "count": 25,
-      "sha256": "bf08d215e2df347393f0842d5846b703b318e532777c24bdf97f57d4f2f54987"
+      "sha256": "f025ea06b96430a94ded0347f81b693db0bc99d468ebb3182296a4ba0d8b7716"
     },
     {
       "path": "feed/clean/roles-0123.json",
       "count": 25,
-      "sha256": "63fc21170e919008a773400375e4d68a3675a97d37f275cc8945784a2e86cba5"
+      "sha256": "f249f49a952b270233c1ba5f08cf85c2e4da6647df3415ca113e8120e12d5149"
     },
     {
       "path": "feed/clean/roles-0124.json",
       "count": 25,
-      "sha256": "7d8935fd6518ead13a294394bf26a260805fb2ac4112e33c9451c3529adb3691"
+      "sha256": "285ce54fbed3af8d7422b02d9264b24c2699fe5e204a51b84e39aec750490e1d"
     },
     {
       "path": "feed/clean/roles-0125.json",
       "count": 25,
-      "sha256": "b0217c872f1ec0ea5df404fac03cec5adf3744ea494aa300cbc767c45a6e61ea"
+      "sha256": "b6b5df0255481f77c6dec611d093bc403656c8942554092476bf30ff3c30f3c6"
     },
     {
       "path": "feed/clean/roles-0126.json",
       "count": 25,
-      "sha256": "e4c742d8dd980fedfdf5b2130f5e0e3dd1ae0f6e97eaf4087fd839dc3a0ea8da"
+      "sha256": "96d7cb0a79f5b1ecba4a0efe657208dc1e5515c6ad1b55a70e7245d98f60abb2"
     },
     {
       "path": "feed/clean/roles-0127.json",
       "count": 25,
-      "sha256": "5a2836cbe1298f2331234dc3c7c0d051f4d9b10257efc789043b445bafc1d10b"
+      "sha256": "45d8da9e373f5f91ae6d41939b9b2b2073659189ec2df925dcc58e5eb3ca5315"
     },
     {
       "path": "feed/clean/roles-0128.json",
       "count": 25,
-      "sha256": "997a12b5f43b31879502b1ba7ed1963ca9e436b059f19ad15a581e29d019b103"
+      "sha256": "b3a9ea6ff111754a2e026f1e908e90db8a245ab8b9466f543fa1bcbcb968fb0e"
     },
     {
       "path": "feed/clean/roles-0129.json",
       "count": 25,
-      "sha256": "932c5622e376ba2ad72d6bede2cb9bb98411d8350ad37468c350750e1c72f841"
+      "sha256": "2c6b173a2f536b15cf6a5a63326c07a34dbb10aea835a561ad485e9895efb8af"
     },
     {
       "path": "feed/clean/roles-0130.json",
       "count": 25,
-      "sha256": "88f692efbc1b9e1a6af154107ba334d19eb8ddc3fd9101eed32966bb53099548"
+      "sha256": "75f8c16335cef287eb7e189a8f2a6a613fe9ac00e94291b015bca7623908e827"
     },
     {
       "path": "feed/clean/roles-0131.json",
       "count": 25,
-      "sha256": "6f71e9631c9039a648999f63032db79b3e6c5c1494bddede7ee21b940308434d"
+      "sha256": "7f1d2cceadc6a4b29520393cdfaf6c118e31f6c1fb1bd09f4ee5c3dc0b89d24c"
     },
     {
       "path": "feed/clean/roles-0132.json",
       "count": 25,
-      "sha256": "eb4b1289c830acb24eb15a1017573f979cf7fc4eda9e647fd552d9253251da97"
+      "sha256": "b53fdc4aeb820bc27e3d521fdb856f0f0fc254df7a0bbd175a1375ac6b80b46f"
     },
     {
       "path": "feed/clean/roles-0133.json",
       "count": 25,
-      "sha256": "296912e26c7586d7d765c4ce6ca936c61723862a62699df7f4c36d76cdd8e275"
+      "sha256": "02535c20883fa4a1aa7ec77c3b61b030907170e2df1c1a9ddf584c5bf5e682bd"
     },
     {
       "path": "feed/clean/roles-0134.json",
       "count": 25,
-      "sha256": "0786f5edb7d3fd56f4452a2866778e0d76b9de9da94d21a587f128b2c0486495"
+      "sha256": "fe86052917627124d6b2e2b3b47a4c55596dfa81c0360a2c974d55429af625bd"
     },
     {
       "path": "feed/clean/roles-0135.json",
       "count": 25,
-      "sha256": "8e71a685c935cfea23bd2c8772935da9604a98ade5c9c4afe72c384234f9356f"
+      "sha256": "6c30676e84cf90c0392e51b8867cb309f173845b49e99d2e0b24f43d3e0f068c"
     },
     {
       "path": "feed/clean/roles-0136.json",
       "count": 25,
-      "sha256": "3d21786a1aae30fce2b91155af94fc0d586cb763696d4f57a90185a45c27dffd"
+      "sha256": "1fc60ebd03fe588ee97c736228b80525725458566a923b8ffc7d3c27923924b9"
     },
     {
       "path": "feed/clean/roles-0137.json",
       "count": 25,
-      "sha256": "1b0547294730faa71625d78efad6321f9ed855d5c8037af45bb238eef2105bee"
+      "sha256": "35493a9378e230c210752a5893aea4b7ef2a3ccf36efffe8a67114a4c58ad15f"
     },
     {
       "path": "feed/clean/roles-0138.json",
       "count": 25,
-      "sha256": "1e138e7236cb97481f4f2695b22952dec0141325dceeccef44d4293240cf9472"
+      "sha256": "adae54fe5984e696287a7838a3e0d1037868bb30ae45e1a83a71deeab358fba1"
     },
     {
       "path": "feed/clean/roles-0139.json",
       "count": 25,
-      "sha256": "f18a88d063587c644eca1645e188870df4679b97a6ef75e94d504ef28ceaf3e3"
+      "sha256": "1a5332a0e1c1c755c82896beb6dcc1380931600e5277337658236970bf326846"
     },
     {
       "path": "feed/clean/roles-0140.json",
       "count": 25,
-      "sha256": "b3f2f62e27cd6fc1d7694a99c677d0af2307ae31128dc5109976d3a953e5674e"
+      "sha256": "5762d99d71450deeb5dbd1f580eb2d3ca1ae443f7764c049e7f50f516c284f82"
     },
     {
       "path": "feed/clean/roles-0141.json",
       "count": 25,
-      "sha256": "c959a01c562867ebd16eb7961d928e7d333fe3a6b6011581451a932ddc209ee5"
+      "sha256": "13501f9067ba7a7a06bc555ca3a34da5d9cdbdec5c3727ebea0cca09f1ab33dc"
     },
     {
       "path": "feed/clean/roles-0142.json",
       "count": 25,
-      "sha256": "c206dba4e7e209746c1f9be3cfe40c45416291afd3475800d735da2b107f63d3"
+      "sha256": "b66b78cb37dc12ab73e6e9e0b8f402e8677dae812ed78cad9d4781446744c864"
     },
     {
       "path": "feed/clean/roles-0143.json",
       "count": 25,
-      "sha256": "16681aabf3d51169a40bd2df3dac0da913870163e1e1d055c90054f30cd3951c"
+      "sha256": "58c5215cdc9b91877df1dc6eee002d70d98232770d0498d76a0fa373b2cbbcce"
     },
     {
       "path": "feed/clean/roles-0144.json",
       "count": 25,
-      "sha256": "3d202de9495d4cfc9361e74d2d63f7b2e23eece991d724c67d6d8452ff57ec80"
+      "sha256": "dc926f9bd737626e1f83eb9534115d90b512ffa853a39044e342d03bad1f9a70"
     },
     {
       "path": "feed/clean/roles-0145.json",
       "count": 25,
-      "sha256": "4f2c38a4393f5f5d8f66cf15ae6b1b5dfd3e30cf5f598fb74c8b63eb1bf56c00"
+      "sha256": "5c90c88f14ad82e0b14240a0b4378fb7fd240da733ba8f0b59357e43a3a737c3"
     },
     {
       "path": "feed/clean/roles-0146.json",
       "count": 25,
-      "sha256": "4b42fd10f71028731515d1839c2415743b3c6e774f6802ba34c98c77d59f08ff"
+      "sha256": "815deff2cb115310c59f4b7e579af96e93bbf85602b92c41db03fd3d11253101"
     },
     {
       "path": "feed/clean/roles-0147.json",
       "count": 25,
-      "sha256": "5f9dbda9efc325265b5b5566f1c191aca5a6b5cceb2216200a1909fe4bec6319"
+      "sha256": "5338dd17987b9523f2bef17c30fd69ea7b57111a4e3fbb1957f0a65a1ee368a1"
     },
     {
       "path": "feed/clean/roles-0148.json",
       "count": 25,
-      "sha256": "8d5b722c9d0b8f1e00960df8ea42dd357202a73546ebd30d9c147729dde04193"
+      "sha256": "3b7f8b0347279f5da74682738262ca296f49274142aaebfa9c0a303edef79676"
     },
     {
       "path": "feed/clean/roles-0149.json",
       "count": 25,
-      "sha256": "bbcdbbf8e01a281d8249fd3f73e6247f311309ee6889b7ea05107fa9365469a9"
+      "sha256": "0eec67645576774b81e3b402ebaba85e4de142ddbc1ef75b8113dd11898e486f"
     },
     {
       "path": "feed/clean/roles-0150.json",
       "count": 25,
-      "sha256": "18cd68d5630844d305286d352db5853304338a3d00ffd9c79629f93ed196d86c"
+      "sha256": "4a15c09a562f6ad51eee31eb7e273637162eacfae9205405c0c0b5ae17d4abfe"
     },
     {
       "path": "feed/clean/roles-0151.json",
       "count": 25,
-      "sha256": "f296962c911a4364df4a4962237d2034307189734eecd3059c7f0f784fb95abd"
+      "sha256": "c33752901a29d007c55c148d7a2e4615b41a2523bce095e0af5b1ea6b5a0d387"
     },
     {
       "path": "feed/clean/roles-0152.json",
       "count": 25,
-      "sha256": "b152d3510dc11ed6676df9243f82068d43f0d9b461da668f21cb65a7a117b350"
+      "sha256": "a36c559121671fd80d6dd4c94c52519a98c810fc6c8ade24fb701d564afa5d2e"
     },
     {
       "path": "feed/clean/roles-0153.json",
       "count": 25,
-      "sha256": "3cf3dcf74e42c601899830041aa3ea70e5e9ae4a6b6dd3b7ab68332fae73a6b0"
+      "sha256": "b5a7f06212eb268935a74d67ce08eacc7efb2e493f6dfa3cf0d6ffa20f5a3038"
     },
     {
       "path": "feed/clean/roles-0154.json",
       "count": 25,
-      "sha256": "f10b4f7789527fbf67810abb2b84489e72a1a0db6538d368f981a99fe4617f07"
+      "sha256": "25aa3fe68a409b1738489e45dd7b57908fe3bc3fe0602f6597319d890e420768"
     },
     {
       "path": "feed/clean/roles-0155.json",
       "count": 25,
-      "sha256": "5a85e164a2f7498ad18568e531ffc4355738c4b699ad0a1c077c63aa7f7575c5"
+      "sha256": "3cac8670a65fb89d4b8066d104102a768563d4b54762ba7da07b4015abb5c079"
     },
     {
       "path": "feed/clean/roles-0156.json",
       "count": 25,
-      "sha256": "bf793449261d09168c0702c527d4677b06ed69557a6ba65801edca91d3e2efc8"
+      "sha256": "26f7190e8e85e178931d2bdcb14dcf1b40648104faf969763300ccf6c16cf078"
     },
     {
       "path": "feed/clean/roles-0157.json",
       "count": 25,
-      "sha256": "d5a881545eabd3f496e549a5b8eb9a4916985717e8e61e164f52315c13ae043b"
+      "sha256": "2b3499e57dd210c3f9f07ae6bc10e91ad1e21e4f35817ae97296226ce39fc872"
     },
     {
       "path": "feed/clean/roles-0158.json",
       "count": 25,
-      "sha256": "327e08d828dbf27ac41c935cb0ec4d3f2e97946b702f65e0cbcaac8de03bc783"
+      "sha256": "f3b2b2ae05366fd39b1c0d702dbb09f97d40f53e7d31bef2b34e426d5e5cb5a9"
     },
     {
       "path": "feed/clean/roles-0159.json",
       "count": 25,
-      "sha256": "9f3c32e8584a0530c9bd4f5384955758a40d1a032aa6de09657c1fabb918cc64"
+      "sha256": "de57b7260d6e53ab4ef690f7a467132af2cb16253c5f483c89518637911e01e6"
     },
     {
       "path": "feed/clean/roles-0160.json",
       "count": 25,
-      "sha256": "b5a38da122f4663e66fa115f1267dcd9dc11c08699bc6eaae559ab9cd868f95c"
+      "sha256": "1928b7cb0b921fa101da5a47ec7694c48f9b1ed0d1d345620b63ebcf89b41806"
     },
     {
       "path": "feed/clean/roles-0161.json",
       "count": 25,
-      "sha256": "b50ca13751de2736a1997bcbf3f86fe51e7978ecef59146f7a354e99320b0cf7"
+      "sha256": "17f4d34981384d5a0950e33bc565b344356977d065ea2eb164647c167514a97c"
     },
     {
       "path": "feed/clean/roles-0162.json",
       "count": 25,
-      "sha256": "e954bb13ab6c67876eea3d42ccf12de1b52506cf1a8dc8d5747cb25c90a2085e"
+      "sha256": "661e5aa5867bc5b99eab8201f9d4f8865be6e625b749e9711e3d550b27415557"
     },
     {
       "path": "feed/clean/roles-0163.json",
       "count": 25,
-      "sha256": "24a9e615736df7aecad0336b1e27940d3383ca795ce194dd7be952095034fc77"
+      "sha256": "df9e25b16a0310181c256959a97771756da417c4865962091ceb00c150c5841f"
     },
     {
       "path": "feed/clean/roles-0164.json",
       "count": 25,
-      "sha256": "6659a55d164e2e4abf421c34c2fea0a8c6377bb6310f6d299e3c7ff0da3fccf5"
+      "sha256": "7556843797ad10076c588334cc917c2442fd1399aa893f3f14b762419cc9a6bb"
     },
     {
       "path": "feed/clean/roles-0165.json",
       "count": 25,
-      "sha256": "e754b1cf6b3f759c387ea2d039b914fdf88fe9ac17b0c6c09677b594e5efeadc"
+      "sha256": "8dd5b04cfa8ef108a1a9388628efbb25540ea1b8e2d18c45801b44d565525f8e"
     },
     {
       "path": "feed/clean/roles-0166.json",
       "count": 25,
-      "sha256": "a4778215ed68fae692228e409c831067536d73528971b4ad9dcca3d488627951"
+      "sha256": "798a5f1ffb02fd0b1f95b83dc08990475f86fd310c43f4e189215140ee483db1"
     },
     {
       "path": "feed/clean/roles-0167.json",
       "count": 25,
-      "sha256": "a351394f982caf62766606ea2cc91843bdfd3398dddad78c4d3f3e87e5f3346f"
+      "sha256": "af90c71d1fb20c9933ab8ac5412db720b062af8801a614e68ed27212e64765ec"
     },
     {
       "path": "feed/clean/roles-0168.json",
       "count": 25,
-      "sha256": "158ce1dd4ec9dc212896715723a27329c01b73111cfeeb5823ea6c8d7eb15fb8"
+      "sha256": "76cc2f554965619eadd3fc5e983ada042d9eb769f869925accd497c23aea8d99"
     },
     {
       "path": "feed/clean/roles-0169.json",
       "count": 25,
-      "sha256": "e0ec6380b2dda3faf6cb9b8af9890e5d68d6c09bee9a27b834ae8cb270d5cb1f"
+      "sha256": "ceb8fe0952337037ea94f4c066418a01deb4872123b696c23a5ea27e88003e28"
     },
     {
       "path": "feed/clean/roles-0170.json",
       "count": 25,
-      "sha256": "8165949f11891e30c962f9e86e596e47d3f6942d8f76e41ca6cbe259fe81b9f0"
+      "sha256": "a62815fd5f85b02ae70bdaedc04864af5fcc34099a534d179ff6a1e415b3a90a"
     },
     {
       "path": "feed/clean/roles-0171.json",
       "count": 25,
-      "sha256": "fc7c5fd497e5c839d0914a15a2ebd5035e56489cdc53ecb19ce6ade370c66a34"
+      "sha256": "a4b08a4c8f24c20853e8f44e6b84cd550ebf3205a4fe091e742ad06f6467662a"
     },
     {
       "path": "feed/clean/roles-0172.json",
       "count": 25,
-      "sha256": "f9c444bff2e509330c7b32b4430c1d60dd373fcb42edd15f014d06330e365987"
+      "sha256": "7680d4c7fc7bd3a79029939431a3b10f0dec0551e8922216869bdb52b0911b56"
     },
     {
       "path": "feed/clean/roles-0173.json",
       "count": 25,
-      "sha256": "150f065ff1a0e82bd3d6a3bd2d7062610596186d89ece79d3757cb32667614e8"
+      "sha256": "264dda822a8fa845a796e268c9ad731ebbff6e8253d9a279b4f40c46a6af4095"
     },
     {
       "path": "feed/clean/roles-0174.json",
       "count": 25,
-      "sha256": "483dd5eab44a6a2cd39c2d183bfb917de0c49dd1a25d30aa2090ae60e9976f59"
+      "sha256": "62c19de191e06539c06f95e97a82e3eb8ebf756c48d6a1f8613c8f0004c5f466"
     },
     {
       "path": "feed/clean/roles-0175.json",
       "count": 25,
-      "sha256": "f09bd857446169bdb65000a64c4a77fd5959354aa335eb460dd45e9ae938d262"
+      "sha256": "85ac58945264aa448e4d95d95f99149926a84e3bd924220df9af775c4ca7e4d2"
     },
     {
       "path": "feed/clean/roles-0176.json",
       "count": 25,
-      "sha256": "dd4d892fe3f345c10c159f2fb9a715a4aa68cb99dfc72ce666edfd67855dc233"
+      "sha256": "6abe03371aeb7bc10dace3690475f11016489d7e0416e25c8c6c0f282fe79ad6"
     },
     {
       "path": "feed/clean/roles-0177.json",
       "count": 25,
-      "sha256": "9d6f95475527b6ca472512d937c3bc82aca37e86a4e2090d46870d9070f853f6"
+      "sha256": "a35841c30ff04e19fea8a3ad99f5da5dc5c384596232f365f86073a50eaf077b"
     },
     {
       "path": "feed/clean/roles-0178.json",
       "count": 25,
-      "sha256": "c1ced2452f721065517c5ccc9d07e7789577c77fd86556518aaad85be13bd5a7"
+      "sha256": "85133927b415bb7b545aa5df64710720ba4ca82ee3683e68de671b7a61f7a2dc"
     },
     {
       "path": "feed/clean/roles-0179.json",
       "count": 25,
-      "sha256": "b447260cf3b6660b6c7c5c4d5e953a7205b5d730ed9d8a63db21886ed015fd37"
+      "sha256": "2966595b8b1e5e12599712e60e07eeeb9a76afabf41296e3d2a4ac2d600e5157"
     },
     {
       "path": "feed/clean/roles-0180.json",
       "count": 25,
-      "sha256": "ec19867dc31d89617c43cb0ca1262a9af8ae6a92a562eea0176ad827b13a59a7"
+      "sha256": "3689335b13e1f8bdc948858693c631c8848a422077418fb2ada1ebdc348c9002"
     },
     {
       "path": "feed/clean/roles-0181.json",
       "count": 25,
-      "sha256": "398a00f84ac5fda5f9f60b53f56e127e321bb716665510e780ead41fe666c888"
+      "sha256": "4fdac69c79a638c0812c175aa4558f1dc0dcd5e6a8f7c1acfca20da538151b6a"
     },
     {
       "path": "feed/clean/roles-0182.json",
       "count": 25,
-      "sha256": "3f3aa4c55a61bad14bc90d75eafc66b762768c8849e3fe052831d8b8fbff7566"
+      "sha256": "5b1e402229a72f70ee42530be372fdbbd261b4b10a8e6c861b8697dd7b3db301"
     },
     {
       "path": "feed/clean/roles-0183.json",
       "count": 25,
-      "sha256": "d1446f658fb60d81c905d630ec5fd06db06d5af39d0a484571334c18af7786f9"
+      "sha256": "814d1f91f02eddb944a7f36f126c21842d64b2d63b7de98eb94e35a7ad0e1923"
     },
     {
       "path": "feed/clean/roles-0184.json",
       "count": 25,
-      "sha256": "b743f22a48847cd2f0031930b877fa60fda638eade45073b28dc86e485c6d56d"
+      "sha256": "fb88dd660c5f0f682ee33d9048e16019810ca05caf6019c5ae6f53a3147c4add"
     },
     {
       "path": "feed/clean/roles-0185.json",
       "count": 25,
-      "sha256": "621fcaaa961bc4b043d145524056ee9ecea92d6664cbce0ffe1eb39f2fcee2f3"
+      "sha256": "f7d2616b93c88847a1dfdbd949985c09fab5be826dd08d9ba0c7909ef8df4138"
     },
     {
       "path": "feed/clean/roles-0186.json",
       "count": 25,
-      "sha256": "e5ab18fb3624af4e2f60b6cb684a54ab38c08a50df0b44fc337ef207cd2d5290"
+      "sha256": "a7e6cc82cbe7fd9ba734e5ffb3fd6ad8c2668c63745439c212c6deb1ed3f4e3f"
     },
     {
       "path": "feed/clean/roles-0187.json",
       "count": 25,
-      "sha256": "db5c9dfd4ee8a54db996094f3b70fcc6a13b319b1bb183debbe6890702008837"
+      "sha256": "1d37aaecd1d5056502464c8d1d492c7981b42e21bc56989dbc2ae2baabafc0de"
     },
     {
       "path": "feed/clean/roles-0188.json",
       "count": 25,
-      "sha256": "8c70b7a94112c3ae32e3bcb2e0d97c14a9d5f1facb5811d444d8f8bd81d8fe01"
+      "sha256": "1a0fb5bf2101a1ad1e22e257b5e367193dc7a9d67895d0fa1e87954388bfb6bc"
     },
     {
       "path": "feed/clean/roles-0189.json",
       "count": 25,
-      "sha256": "58cb0b5aa5668921034bb87babd60cabbe8831d2e6c071515826cebf5b958d71"
+      "sha256": "2a7716df1a9abb6ace2e98af6c82f0a40a798e27b4ae71f728c1835a3ad0bb9e"
     },
     {
       "path": "feed/clean/roles-0190.json",
       "count": 25,
-      "sha256": "8f5cfb8f5070da69b09d62f6da5c8c8d430186c7e94f1034758429b6b56cf120"
+      "sha256": "e7e181a6e2188b8ac3c3c27021e4a02a5ea2d111ba8b001bc1b8bf1d60feea6f"
     },
     {
       "path": "feed/clean/roles-0191.json",
       "count": 25,
-      "sha256": "7ede732d6266984360e53f42510d847329af667fcc0f0be3fc6e849ed3602c31"
+      "sha256": "0a34b8f28d25c0014c06a9ff0141f91a0f217f17ba2bcaff6a7e326b79c957c2"
     },
     {
       "path": "feed/clean/roles-0192.json",
       "count": 25,
-      "sha256": "1d8b72b81513d6c60452ca29cd3804038bf8cb78e9440cc858fcd6279df00d3f"
+      "sha256": "ff7318934608df9b4a2e107add864c2828dbeaa6b95e5a1729e8aee713b71596"
     },
     {
       "path": "feed/clean/roles-0193.json",
       "count": 25,
-      "sha256": "ff472f4cbd1c4523084116af2d2b9f03efebf92c8b24ad2cced587036b93f15e"
+      "sha256": "021135404b2f434b1ad73ae6850de9e0504a1413bf52bd2010d7478c21d09172"
     },
     {
       "path": "feed/clean/roles-0194.json",
       "count": 25,
-      "sha256": "dd1c0eb12b86e01c6eea2776ea7d1773fd68dd5920e453471a73d7aef320318b"
+      "sha256": "bb25cca3618e9b5ce99bb12a11acfde582b727848ff4a87b6e48dad9ec3f41c2"
     },
     {
       "path": "feed/clean/roles-0195.json",
       "count": 25,
-      "sha256": "52aae6c791c1c49ea93b668ec3d9be60084195f6cec1ec6a7065fa9cac4d989b"
+      "sha256": "da2927160c834b35e6321942214626a659891b1bfa71f7f2b83af61dce92743a"
     },
     {
       "path": "feed/clean/roles-0196.json",
       "count": 25,
-      "sha256": "2153a79a6b25990fdf403e19dfd626984a3a88f9f698aeb8755db9db7ee2993b"
+      "sha256": "50d46dd0014f5ee9c38406490408567b67e7385cd6bd4482b37833247bd8b51c"
     },
     {
       "path": "feed/clean/roles-0197.json",
       "count": 25,
-      "sha256": "3cadea89914de56111d11f7b554fd72e29338021c7c773f23c658c153871bd5c"
+      "sha256": "9fd6c0e7b9fe57b3b6d267cf968808a0383d351cfa5b9e2dc32a24564adbc362"
     },
     {
       "path": "feed/clean/roles-0198.json",
       "count": 25,
-      "sha256": "9397c310d0916fb9745f7773177d3b1454e94a982dd3708f58b038754c355a4b"
+      "sha256": "56efa79f6737c2b937475bd0b768c25d27865aa58744171249ee10a58f37f29d"
     },
     {
       "path": "feed/clean/roles-0199.json",
       "count": 25,
-      "sha256": "91a0eaf2ce54a5ac67860192760042349668f30c60678df42d535ce1e8f7dd5b"
+      "sha256": "e6ec42796178e4ba034f2e20b10eddbbccedb2cfe1e99f701800f494d08d295b"
     },
     {
       "path": "feed/clean/roles-0200.json",
       "count": 25,
-      "sha256": "ba76fd68b77e9217df3fb283491b42b8c23e2b20e190eb218c66d11a785b9e0c"
+      "sha256": "870cbde7c08df36a532342f39771a92e9de4258d9ce5770ee674faa025230a1c"
     },
     {
       "path": "feed/clean/roles-0201.json",
       "count": 25,
-      "sha256": "6ea3bd884a181b615fbfaf696a17a7c438d5092fbf4b5dcb45bd7f56a3f0b1c5"
+      "sha256": "11acf2d332bad637ca323963090267ef3d212508de956f3ff14827dc322a8fc5"
     },
     {
       "path": "feed/clean/roles-0202.json",
       "count": 25,
-      "sha256": "b7c149efdc27fea63be03c3d62acb5091ec2f5945bf7eb49b5213d7cd48776aa"
+      "sha256": "f28cc30cf136321e373da234f1b82729467f0e3e576f1a5fa368fcaa239bef5a"
     },
     {
       "path": "feed/clean/roles-0203.json",
       "count": 25,
-      "sha256": "d4bd7d8f6b010dafe95cff92223102c386d80c559715eb6323aa5e6fb0b1f6a3"
+      "sha256": "5d0bfb16046895e1b35d2e1c6c015f08025efb2134386e3c72e0e1f361f61c74"
     },
     {
       "path": "feed/clean/roles-0204.json",
       "count": 25,
-      "sha256": "2807c9894be4d392b60ede9c35c04b5a10f07e12579d287aca3d62eb83f7f81e"
+      "sha256": "6daa09c0b55dae8c660197f9391acb59c38ece7cfe8d145a87867634e7cdfd3e"
     },
     {
       "path": "feed/clean/roles-0205.json",
       "count": 25,
-      "sha256": "a24733ec41833b662e5b91fb1e393a1a42422c0894c70c297fad7a44240c2e07"
+      "sha256": "36d127d3653424e928a1c1d17873ab5ac1313e8c48fab5e29585e2ca9d99cba1"
     },
     {
       "path": "feed/clean/roles-0206.json",
       "count": 25,
-      "sha256": "f7b03a397f588b4f6e23c4087c2e8b71c1d570f18c9f8a2a2b76cdebadce3e1d"
+      "sha256": "8ffd950f5dbf952938c4c739cc611a7d5946b7d747af965ee7b6b8a1d3c5cfbf"
     },
     {
       "path": "feed/clean/roles-0207.json",
       "count": 25,
-      "sha256": "90b17633748cda74f0333f791a445146e688a37487f4834dcec301ea9cd58e79"
+      "sha256": "10c2dc33e3036b91212224b4a4d099ded6caf435bdc1a3e8aef5f7c5b8c9f636"
     },
     {
       "path": "feed/clean/roles-0208.json",
       "count": 25,
-      "sha256": "68e4308acaf04d34fe990461ac7dae6d1785c373d1fa72eec60415aec37d66f2"
+      "sha256": "1d242088907483456c48ebe233ab10005bc1d72be092a11e5e0359464fe59d73"
     },
     {
       "path": "feed/clean/roles-0209.json",
       "count": 25,
-      "sha256": "1bd2a972f257fcf49f9a0868bafa84d9ec22fde2a9bdbcb6a5a93faa269d8791"
+      "sha256": "3a1540e8e243eb30ad91513006983ddfe501effeb79332dcd28590bb4d3e3a29"
     },
     {
       "path": "feed/clean/roles-0210.json",
       "count": 25,
-      "sha256": "857511d181e8eee9a13b369fe79b87384cfca55f9d0d4307307d9da56f06ba15"
+      "sha256": "9ce9ed37e89948201a8f6a020860fed7ca8311499bbc785f2d684619d910b8ac"
     },
     {
       "path": "feed/clean/roles-0211.json",
       "count": 25,
-      "sha256": "b3798c4a2ecf77f0c24f2a95e13ad9fcff0a070525bde9c1d02b411f71eca198"
+      "sha256": "f5b0b9ce6d6116428dddf91c7635e5947433b0c24b549adbc2ff945a1ba47f1f"
     },
     {
       "path": "feed/clean/roles-0212.json",
       "count": 25,
-      "sha256": "9f96bf735cc6c02fba6ed31471474b073fb50af83d272f40dd18e4a33b82fb1f"
+      "sha256": "b38b78a7e2e1c5db732c4125407b4d160d1049b807e6087822559833df297c62"
     },
     {
       "path": "feed/clean/roles-0213.json",
       "count": 25,
-      "sha256": "5bf239e8ecc72c23c825f56d1e27576e1dd9b77eed0b3401e60879cdffb9318d"
+      "sha256": "67585761ea76b40ab9d8a6c4a64b950c991fea4b4a6832241dc632b3318a0674"
     },
     {
       "path": "feed/clean/roles-0214.json",
       "count": 25,
-      "sha256": "585f8139d5a0ceff611bcf6f8624da75e28fd8feac1c8105abcc9bbbdd236906"
+      "sha256": "7450fba66a0b1468cf21276d30106281fbd482cddd4f4ab9f466587982fc70c6"
     },
     {
       "path": "feed/clean/roles-0215.json",
       "count": 25,
-      "sha256": "0f5217c9380afc6eaf1aee9b72a578ecd8a01ba13004a533d50eb018fcb8543d"
+      "sha256": "a1c35caa674aa45a0ef7e9c1f38d07a9fbc0aab66eaa3dc216643c9a4076f90f"
     },
     {
       "path": "feed/clean/roles-0216.json",
       "count": 25,
-      "sha256": "e30e8c24554d7fc825fb16fbcc6970833a37f416d162ab85e7d483c5a897990f"
+      "sha256": "914a45803354dbfd96e5aa980f4999232584bcf9ae7bc485459d88b1ef648cef"
     },
     {
       "path": "feed/clean/roles-0217.json",
       "count": 25,
-      "sha256": "5289d528b2fad61e1249bb48b0ec0be18e7f5e82e9cc8d47d92e2c296e85fafd"
+      "sha256": "e11ad2cf4c1397d3767bb1143a063cb7d1f582a2322493709546e0dba2bdc110"
     },
     {
       "path": "feed/clean/roles-0218.json",
       "count": 25,
-      "sha256": "3c27ed61481fc42e745a573eccb30be161ac60c990c9d441b6a593e5d7dad126"
+      "sha256": "a5ae8c03cee373cb122f6eb62ac41101f8aafc9b40d9b4f819caf333f8e18fb1"
     },
     {
       "path": "feed/clean/roles-0219.json",
       "count": 25,
-      "sha256": "3f3bb8f337cb6e66159e165bca1b9fc7ecf61ee383eef73738dce61e995a43cc"
+      "sha256": "f2126d5a89ad3688731149c0dd63e36f0211766f45a5ba131dae2d051ac8bb36"
     },
     {
       "path": "feed/clean/roles-0220.json",
       "count": 25,
-      "sha256": "419edf184c5fd1b7dd2ece8f636334ad7f8d9b871ef5927b7fb0ce5bf279aa48"
+      "sha256": "a7c96273cb06eb35c1f8d2eecbc95b560b57f858ca36a7e07b921e112e4cfc46"
     },
     {
       "path": "feed/clean/roles-0221.json",
       "count": 25,
-      "sha256": "494ffd6af14803610974a7d9209ec62f273f76e424af31170700dc35088700ee"
+      "sha256": "986f70d8dfc4b190228b2d244d040b86db89074b476c3db3b44409faa4f2d253"
     },
     {
       "path": "feed/clean/roles-0222.json",
       "count": 25,
-      "sha256": "fae0796f107a65b5b6420c8a874edb760ee623c689ebf79a43cbdb0e024a3590"
+      "sha256": "940104316f55726b27003fcf0234d578391a1587af9a2905ad51aff7f05722c4"
     },
     {
       "path": "feed/clean/roles-0223.json",
       "count": 25,
-      "sha256": "fc8778e25bea8c16e783abb146339ff750949dc3ff9a516089a1e2f5391d01f6"
+      "sha256": "50643f8611f43dbad830d168fd7b2ffe9879eff7fcddc9f11545b3848611ba50"
     },
     {
       "path": "feed/clean/roles-0224.json",
       "count": 25,
-      "sha256": "45044e22b5eb74843004a951a34414379ecb61c29205de20b4616cbf7cf492ec"
+      "sha256": "5628ac35b7111b04d3b3f177613d4995b985d8eec077b85cd118706602b32181"
     },
     {
       "path": "feed/clean/roles-0225.json",
       "count": 25,
-      "sha256": "0962724aaf06916177ed5e3ad4edfeeb1ceca3dc86eeae6d89615f097c87aa5f"
+      "sha256": "0521001cf325e19b3b396ca4dbc6a0ba5f5cc9b88b13862e776295404bf70734"
     },
     {
       "path": "feed/clean/roles-0226.json",
       "count": 25,
-      "sha256": "9a2b74ed616aa6aaa3cdb3d12aa15dd5c1be8cb8821d00d31a11c78cc4cd1da4"
+      "sha256": "355324847a30975bd575458f8e8335a8a1640fac40743566bfedc1dbd671d767"
     },
     {
       "path": "feed/clean/roles-0227.json",
       "count": 25,
-      "sha256": "3cb09278991553f443dac075180292900fa21bfae2919dcd2c28df05c8f1272d"
+      "sha256": "5e5e299c1bbc3b45ae3d1c9396b371d704fb838aa53084a4204928b549a4ed3e"
     },
     {
       "path": "feed/clean/roles-0228.json",
       "count": 25,
-      "sha256": "d1d031e3f84bc308b040c229d0d0c5728693a710b283391540d33755e49a3abf"
+      "sha256": "d0f85c3a69cc29232f379a8d4c39d100e50c6f696d211c238f36bce5a11acfa6"
     },
     {
       "path": "feed/clean/roles-0229.json",
       "count": 25,
-      "sha256": "6891b1fc8df7fe413a931aa24264f68e9cad267e194201d6bd834014011b57e3"
+      "sha256": "e430ae652188037e5b58f57ee291c69f775294b9c6871135c4d77f3d8d9d48b9"
     },
     {
       "path": "feed/clean/roles-0230.json",
       "count": 25,
-      "sha256": "74471c3628a26fa36177e62e2f8b11f05c6288f041d7db0a4bc524de98176f53"
+      "sha256": "8184727a8b096d52f79ae21b601c2d4cb59ecd7c76c1185098d3ac1bb0e13a1a"
     },
     {
       "path": "feed/clean/roles-0231.json",
       "count": 25,
-      "sha256": "c3f006716ea81def410230159e9a697ee0954d31034ddffece5c8160c86b9a8a"
+      "sha256": "a1e1c3a61f7ddec2e62777361c6feda7b70463d9cccb17e89a2ba61397ece252"
     },
     {
       "path": "feed/clean/roles-0232.json",
       "count": 25,
-      "sha256": "3c2e4f79c51c8f2c0d4ba564d976cb415a0ddf5bc5c15aa32b3b1564ca9f5bd9"
+      "sha256": "8b3f8d84da5a7487bf06be7f5cad5a07513d48132fabb586ec9f8f147e344ceb"
     },
     {
       "path": "feed/clean/roles-0233.json",
       "count": 25,
-      "sha256": "ee65cb8fc0b0803dfb41f5bc7c1b3586367ceb0dc6d61f3461eaa27e14ee7c29"
+      "sha256": "d7905b903cf60f265050d64c06175a40e2873f0b11674a2691e58daa629c1672"
     },
     {
       "path": "feed/clean/roles-0234.json",
       "count": 25,
-      "sha256": "8a1dc829cf7597b14b3540309f12526381ff4eb8498db5b6a4ddfd6825dbb987"
+      "sha256": "afd5e97b898afb5b387b0cd34c53b1b85f0ac6ea6b814f5d6b7dd658c9631f7f"
     },
     {
       "path": "feed/clean/roles-0235.json",
       "count": 25,
-      "sha256": "ce6ee802052f453c6a5a1440615e1feaa9456544e3ce3d6ded1e384bfc4f5884"
+      "sha256": "a1b4ffb73dca0ea0b8fdaa794502876300053b126451691f07a21d45998f8f16"
     },
     {
       "path": "feed/clean/roles-0236.json",
       "count": 25,
-      "sha256": "6cf981c63054ab198e961dabf42cdf91f20f610cd5faf9269b1ace6e65f0a240"
+      "sha256": "d9b6643bb79f65f72f57a724a91f96a373260666a5a9965980cb8b8bd33eda63"
     },
     {
       "path": "feed/clean/roles-0237.json",
       "count": 25,
-      "sha256": "59726a50e77b02d320e16af67fdacc45745cbf2825205d997306ec6d07dcf2f4"
+      "sha256": "3d45b93c13d15ac36ae9e9bc7d054b23dfd38a5be554c01d79d282a43fbc2640"
     },
     {
       "path": "feed/clean/roles-0238.json",
       "count": 25,
-      "sha256": "ed100d39d1fcaa35bf09d63fb9a457c30d2b90f817217dfee06baf76056d2496"
+      "sha256": "4830eb609f96eec8b819e21e064d3a31f0b9d6811d208b754bf369a4b3aa6c47"
     },
     {
       "path": "feed/clean/roles-0239.json",
       "count": 25,
-      "sha256": "7f3940c0f7988b847cfdf0065d1116ca40f1c8f2612cbe24bb363b86c9c8a94e"
+      "sha256": "16e13d8abcecc2b92132b4358447b2a07af0bf2a954a0a8284bb20b42ed5a968"
     },
     {
       "path": "feed/clean/roles-0240.json",
       "count": 25,
-      "sha256": "38d4ad6efb63f6bc69bef4a389df0f5b85cb56d8677927e9defc7e62816efa86"
+      "sha256": "c4230e2fec57d90ffbb568542efc46ac26f45b2f12aad4fb7f875239bd61246e"
     },
     {
       "path": "feed/clean/roles-0241.json",
       "count": 25,
-      "sha256": "d6cc272434da7f7425dc90321267ca677a26068ebd9a5f7f616f4fb6e1a44520"
+      "sha256": "e4bf0f356224f73f723b32cc9ff990aa85283a3eb57bf901104c7fac293450d1"
     },
     {
       "path": "feed/clean/roles-0242.json",
       "count": 25,
-      "sha256": "0b6bb896f85165da3bb735d61784e549b35390976bc130354403b2618f68491f"
+      "sha256": "2085faf0bbf3228ca433da72a65e0ef2a68aec1073f4095d21e9871244c4358f"
     },
     {
       "path": "feed/clean/roles-0243.json",
       "count": 25,
-      "sha256": "c2340e3d14bb1e6069912719b01073b51c1fb689ee29eec19bf236190898166f"
+      "sha256": "920cbd399f87b70c93488a7543d9e45c5bb75adce3ace05f36f28b69afd19d08"
     },
     {
       "path": "feed/clean/roles-0244.json",
       "count": 25,
-      "sha256": "f36fdfe831642d33226eb15dcf018b20abfa4121ac762f2ef59f2433027e9e5c"
+      "sha256": "d98a1425be1346ae8cc0998e9f1335af2730eb1258eb2cc736faa9fdfac6a20a"
     },
     {
       "path": "feed/clean/roles-0245.json",
       "count": 25,
-      "sha256": "40b9a2d15855ac7d7d9102372f7fdfeb68d67c490dd690e4caffce8a3344bc2e"
+      "sha256": "7979a92a09a74007164da02f2c8da80cbea1d5a284613865658cb92e32b296c4"
     },
     {
       "path": "feed/clean/roles-0246.json",
       "count": 25,
-      "sha256": "2fbc3ca27ed4fe0cfd1b84e33c0f8661b29adf14657e3951a92c3cfc5d7d0e1b"
+      "sha256": "fac31722ad159047059ce1dc5d82dee5066f836e920a7d6a52e3fca74e365d51"
     },
     {
       "path": "feed/clean/roles-0247.json",
       "count": 25,
-      "sha256": "de184a7a80df415052806dd1236d23cac221b2b78b647056f2f1f53835207ca7"
+      "sha256": "a90c4682d52c2f9d6a5fb558b483a71e49f1b43a47c2e636169221763e13fa5d"
     },
     {
       "path": "feed/clean/roles-0248.json",
       "count": 25,
-      "sha256": "68987d7230a5b8159dfc81320470e9755d3f30c20fa783b27f9ba7d3b89a2169"
+      "sha256": "87bf396ab80e52359e2e769a1a0ace33a94d671758c4a9cdf3d50428edd9b284"
     },
     {
       "path": "feed/clean/roles-0249.json",
       "count": 25,
-      "sha256": "55ede84197b889318b5626d7ddbdd3d12a971295c3e6f5ee62e553e5c0649fd2"
+      "sha256": "7df5eada6487c3ba902b368b71e1f02138a75cd3e532c544614a3a5db4bc14c3"
     },
     {
       "path": "feed/clean/roles-0250.json",
       "count": 25,
-      "sha256": "423f8d67e8933466737dcfea8861203db5de3cd06b0061a7e8549043085d7043"
+      "sha256": "c3fde5453a74715cc7e43a2b5c471ba1445ff962cbbbf7473a6a910aa593a394"
     },
     {
       "path": "feed/clean/roles-0251.json",
       "count": 25,
-      "sha256": "a6bcd734e9079c8b16b9fc914e20a59ce52bb6952ce91d73d81217c629d6c5ee"
+      "sha256": "5d7de05b233b13883032652bbf571b2ad8971cf676c66ebe3ef24e874a58d885"
     },
     {
       "path": "feed/clean/roles-0252.json",
       "count": 25,
-      "sha256": "078fa05bd553ab8076db18318b67639a648457d43695dce0cc811f33883a353b"
+      "sha256": "5fe62c75b514e0c8d75669c032b33528a73eeef7899a5a5084fcef5862d9cb5f"
     },
     {
       "path": "feed/clean/roles-0253.json",
       "count": 25,
-      "sha256": "7ae1b228d7aac03c22ee68b49b361204cbc502965be0ec8d974987d19a71a792"
+      "sha256": "2772085a39ee3a7f3ec173223666552f05d8f450ff01395fca6dc87be45e6baf"
     },
     {
       "path": "feed/clean/roles-0254.json",
       "count": 25,
-      "sha256": "08866d821b111902430ab95c350a9c84939e9226de0db181c2b381ab919d8c0e"
+      "sha256": "96d1cb8dd41179862035f09eebd822abb357fb85fb95b2b1190db46f14a13fa7"
     },
     {
       "path": "feed/clean/roles-0255.json",
       "count": 25,
-      "sha256": "5b6f11a09c487e92dda42e4b722b36d1221d204e04397d6b565d1f1bd97b43c5"
+      "sha256": "568ce282a2b010d1a2a6abcc1db1d40e6233844eadf07203c4dfb14ae3b60c21"
     },
     {
       "path": "feed/clean/roles-0256.json",
       "count": 25,
-      "sha256": "ce3c3046f8f1cc368eafdf900ba142d9eeed4cc09f99d3846e08030a826e95d9"
+      "sha256": "6d3b6f487587467fdf8f603e86385f9248eaf224f45380bcf65b4810992904c7"
     },
     {
       "path": "feed/clean/roles-0257.json",
       "count": 25,
-      "sha256": "4e1fa2063124dee5d8009a1b8f1ba82ef875521023e89662f7a4e3d307c97ef9"
+      "sha256": "a6dda1ac04c66610324f896ecb9f3f12137f651276329b630ff9c09299363b09"
     },
     {
       "path": "feed/clean/roles-0258.json",
       "count": 25,
-      "sha256": "d808a909050b1bfba8994254843c0193ba5c646ee0b36004df0e1ea02905f139"
+      "sha256": "65565e7f26a29d35fc91a7a44eb8e5efa77e467a1b35f8f5f730a7efc9bb25e8"
     },
     {
       "path": "feed/clean/roles-0259.json",
       "count": 25,
-      "sha256": "a65a4d347c1009997da04c38d37fe0f45b62f0adfcc0d7561f3a14c2595abedd"
+      "sha256": "fca6af696758a9968c212620aac52d74a2984ddbc40f1c80860bd4ceb116ed92"
     },
     {
       "path": "feed/clean/roles-0260.json",
       "count": 25,
-      "sha256": "91ad9bd5814607552edadbd0592e59491897ad2d5250f91511e6ec79f2a73805"
+      "sha256": "1dc5f4a645583a742d4a0c09d49f9258171e75466a5b9e41ccf2922184946ef1"
     },
     {
       "path": "feed/clean/roles-0261.json",
       "count": 25,
-      "sha256": "13eebb6d3bf3bd16ceb61a54f8b1a367f1d240735024f08875c56f14620aecfb"
+      "sha256": "dc524b84a3a698fdde3edb03c7c4764841f987b3bc29bbb2250de735b38c3f0b"
     },
     {
       "path": "feed/clean/roles-0262.json",
       "count": 25,
-      "sha256": "264763a064b291434bd1e3f49bef6448e6d8021263e71c3e5dd8b8ce8616b86b"
+      "sha256": "a103f5645ca1cdaeb080192d1926bda0fb819459e459081f6d1cf67f34d45317"
     },
     {
       "path": "feed/clean/roles-0263.json",
       "count": 25,
-      "sha256": "c14ba0327e2281dbe1760ceac1251a118a4332f8de74fa093d4be1df228db756"
+      "sha256": "9bb245d2312d70b47bd8a1c6ba560363764b79a52863195ae238dad610cd56a8"
     },
     {
       "path": "feed/clean/roles-0264.json",
       "count": 25,
-      "sha256": "45ddea888be18e35b617a9f1cdaafa496cfca62fadcae8e00bc0dee849f6830a"
+      "sha256": "dae83cc02b648ee2ada79a264f97e4e7056bf26a656654e0e324f219e5f9c6c4"
     },
     {
       "path": "feed/clean/roles-0265.json",
       "count": 25,
-      "sha256": "270f886914fa62bedd03399a1fbbd6bb0850ac6ddd6a062ef07b15dd556cd38f"
+      "sha256": "007d6050a38469cdaa8bd392cc0e2107463c8a7eb2d5ed1dd47e8340abdd775e"
     },
     {
       "path": "feed/clean/roles-0266.json",
       "count": 25,
-      "sha256": "c18a73dab802d1e2167d2c20e6cc89a34cb610cb655ba9ec834c9e4dbe9b630d"
+      "sha256": "3d3b71020899dc5b19cc6ea4673735f909c328495b645af60814049721ffff13"
     },
     {
       "path": "feed/clean/roles-0267.json",
       "count": 25,
-      "sha256": "0e9a873f108ef87a55ec659505cff459b0304f756919493380c0b6711c5716b8"
+      "sha256": "73661a994c1c69a0b09ae75e0b0c0815ea3ff499ce552477e44063e006b83a14"
     },
     {
       "path": "feed/clean/roles-0268.json",
       "count": 25,
-      "sha256": "056f5c44104e8c7fc5712f9f3e3384bcec5fccbbb899ee7bf7c2bc0289791ef5"
+      "sha256": "769edebb09178f7641d8286747535dd5c44883e1f354c8b98df35f3d934fe5d0"
     },
     {
       "path": "feed/clean/roles-0269.json",
       "count": 25,
-      "sha256": "29ebc22ab0cb8868a959b0c4a97d1d5b77e77c69f91a063716c526588d9b7952"
+      "sha256": "0de58c3fc49761fb3b8f3204978b1ef0e6869f2dfd28cbf03ce29dcae92c9852"
     },
     {
       "path": "feed/clean/roles-0270.json",
       "count": 25,
-      "sha256": "ef8e2ebe5d75e71ed1f3ef2410eec30d7a360048af31bdf0063adc939e9f46f4"
+      "sha256": "b9c18c1d6b75ed86edf776ca7486211fb68e68d2058048a7d2dca7da564f3cd4"
     },
     {
       "path": "feed/clean/roles-0271.json",
       "count": 25,
-      "sha256": "646d0e7710404a4a447c220a49318f67762e0c89a17a4f366dc7b7f266e9af90"
+      "sha256": "db511f73e41f289cb0f64bb2235331385b6ab1c96026298e8b86e6635f54b79d"
     },
     {
       "path": "feed/clean/roles-0272.json",
       "count": 25,
-      "sha256": "f3fa7f9c89a3f4fcc65602cc29cfdfd000b7986254cb9337b8333d0df65cf203"
+      "sha256": "46b5b6638a69652f4b5d3a2ca5e08a42715a1ae5085b65382813f3d886415209"
     },
     {
       "path": "feed/clean/roles-0273.json",
       "count": 25,
-      "sha256": "c7a9bcad36590c7a658ef55494a45d6b32cc0aa21bdbce817f6972819b5c83b9"
+      "sha256": "494891af29d56a3377432529ceab62be728546973baf91bf3989ceb5a907a819"
     },
     {
       "path": "feed/clean/roles-0274.json",
       "count": 25,
-      "sha256": "8aa146722ef4d43da67ee92a7f46df02c1fc7559beb4407c6e01f8b611b44b79"
+      "sha256": "be5388d39fa660abb63bd9f296bde77447a3d15eab096e0e5fc72fa1e435e448"
     },
     {
       "path": "feed/clean/roles-0275.json",
       "count": 25,
-      "sha256": "4199cec62f5b652e45751d9151b3da4556a02a51c4b8daef5c92bcaab6d00b15"
+      "sha256": "a7564375886437491fc0e96c3af093fabb90c844f8062cb9dd61217bd1556e35"
     },
     {
       "path": "feed/clean/roles-0276.json",
       "count": 25,
-      "sha256": "8c577746117b75fb50faf936b061b1ce697ef1de99731280623d4dcee68d7a48"
+      "sha256": "0a8851291b1468517a4dd4de8798afd9dd396595502556ef3a5df64c13cdf226"
     },
     {
       "path": "feed/clean/roles-0277.json",
       "count": 25,
-      "sha256": "f27a60200d72dc13813654e2cbb5199884429290fa8d8bf69b30131d9a0324a6"
+      "sha256": "abe3edf06a6604de1a121499cd6721bd6ef7c8a03c5f35e647a42eacbaf37efd"
     },
     {
       "path": "feed/clean/roles-0278.json",
       "count": 25,
-      "sha256": "6697537a1c86c5e35f7ef013e57fd5973632a3aa953f080e3f59df8ed8a608e0"
+      "sha256": "f4f13586dcc9606c55201660c2e1b547b62c20d35cbefc3a6f786978444b89ac"
     },
     {
       "path": "feed/clean/roles-0279.json",
       "count": 25,
-      "sha256": "8d692ec5959ca9ed8457cec1bee1d553bfc172aa43e7e632392cf8a38f823c3d"
+      "sha256": "2f94499c4229714a40b64cd4f6cf49546365dfc1719816ebf7ffbd6a2140fe4f"
     },
     {
       "path": "feed/clean/roles-0280.json",
       "count": 25,
-      "sha256": "80627ef6a9dd83bcb29044ead5ba1055df2704ac1b39d781fd41c4adc1cc2c06"
+      "sha256": "692d5ed5487e14eb86627093d40d587c61e5793e407ce8d56616867e7722f77a"
     },
     {
       "path": "feed/clean/roles-0281.json",
       "count": 25,
-      "sha256": "22bc29f8c74d7a8edaa3076dd8d1f1c99245c95fe9b7fd199a18df6e0f2d6dcd"
+      "sha256": "c339c58512d6e2f772e7d4ee65e3db1617a93ea58c62223a5d6052ae0d391ed3"
     },
     {
       "path": "feed/clean/roles-0282.json",
       "count": 25,
-      "sha256": "83df828a1c8be55d1491812222503b78fe094edc832d780e11bce4f31dcd6d7f"
+      "sha256": "c44f643e67c62b04be0b582ef169594b4019f114468bb72a58eeb73e919fa49e"
     },
     {
       "path": "feed/clean/roles-0283.json",
       "count": 25,
-      "sha256": "3c8580467e5b9ef4ba4f733c2b00c2c192954805b524f4a7fd015cd432af6d14"
+      "sha256": "0b1d5d135a46f389d21bad0c29866dd9ac4225e9d1479e4e83a133b717634d3b"
     },
     {
       "path": "feed/clean/roles-0284.json",
       "count": 25,
-      "sha256": "d052c05a6019c5ad661a9aa598ded5094ed4afa8e0f5203fd1e6447af55e446b"
+      "sha256": "5b6bd3ac368c761ff6a7969fa319705b36cdd03dff5f38a58e7699d466a924c9"
     },
     {
       "path": "feed/clean/roles-0285.json",
       "count": 25,
-      "sha256": "8210c58b9e9e881ac3857b62a561509000a14a3891901d1a246d083b9ddeeca1"
+      "sha256": "e4426c33228f185ae78b19f44d7711114aff19c7c4b62f8e92f8e44f89fe0dc5"
     },
     {
       "path": "feed/clean/roles-0286.json",
       "count": 25,
-      "sha256": "9be649910f6abd07d3fb858d2ad9dd9081cc4123b4e0d16b85dbd98d9ead1e37"
+      "sha256": "e73992249c6d76d8a33891d3c4ee8d78d625cb1068c9f121a4e80bb9846c5dfc"
     },
     {
       "path": "feed/clean/roles-0287.json",
       "count": 25,
-      "sha256": "b84af6884dd6d63c9f44c32a59b8fbf5ffd5e93758f4e8399120dfd02b002323"
+      "sha256": "9d40ffbad1ec0982c05eb80fc8cc2124ee97b8dff0112eb5fdf7b1dc2d1b5ae2"
     },
     {
       "path": "feed/clean/roles-0288.json",
       "count": 25,
-      "sha256": "f033b45efd163c79bdf2ecd61bf563818285b160d482e5c44fb301146581435e"
+      "sha256": "e25616d110bd1348891cc95fa104609b8e0bd80a64eec163042e575c37ea9777"
     },
     {
       "path": "feed/clean/roles-0289.json",
       "count": 25,
-      "sha256": "8236e2a7506fdd1dc3bb19feac01447754cd1464b51fec85bc47d9541f68865f"
+      "sha256": "188dbd43bd636f0668cc427a9470a33fbcb6e0d0acc3856c7a86c763bcebcffa"
     },
     {
       "path": "feed/clean/roles-0290.json",
       "count": 25,
-      "sha256": "01dfa1fda71c9b9edb6b478a87eab6ebf685be846cfbfa8270a0c51c7bd77d5c"
+      "sha256": "51ff87953303f25286e0886a444f960a876ac4ff595faadb0e3e29f13dca2a8c"
     },
     {
       "path": "feed/clean/roles-0291.json",
       "count": 25,
-      "sha256": "8ddf0ec5da7e34269fcc2f73e0ebb3976de95d04c4a2483f1a30aa56d0e43c1c"
+      "sha256": "33cbea12e956c1d3718427b83414942fe7d988308d21246b6a5f3070b8d9072c"
     },
     {
       "path": "feed/clean/roles-0292.json",
       "count": 25,
-      "sha256": "69a90c5d92a6f25432fa5612386753f7e615ecc15abd93f8823b9fc25826915f"
+      "sha256": "7a0d6a73ea9c496b8534c36fe41b1774032db3bd3cecbdcf285f71f97b77d5b0"
     },
     {
       "path": "feed/clean/roles-0293.json",
       "count": 25,
-      "sha256": "819930951a2837cb0197b39b9b3e5d671d929e9098adae169cf765117fc37fd5"
+      "sha256": "a90b4bbca432b870e047f0391a9fe1d732e29299242ae056dbfa1302abfffe36"
     },
     {
       "path": "feed/clean/roles-0294.json",
       "count": 25,
-      "sha256": "ca79ea580602deb57f05423d3721266a3e046b3a88297b5e11689baf8baa4bc2"
+      "sha256": "46733834c851a0dcd56a6b26547ec93d7582832c81eca3a18c4fc4bc8220bf67"
     },
     {
       "path": "feed/clean/roles-0295.json",
       "count": 25,
-      "sha256": "a27280e8deb300c75bda5f87b08ce257622485d8b788c4472ff0565908a04905"
+      "sha256": "dd715222838c71630b0f16a99583396d099333eebd9a74328a1aef724004d05f"
     },
     {
       "path": "feed/clean/roles-0296.json",
       "count": 25,
-      "sha256": "faa443fe74b93d6c5d298efc0cff44e263c3271f97a8601ea331a1520551336a"
+      "sha256": "0415e3a219f7f645b3f59e170ffc1a7c9fce18c2af6a2ca8e1eb8348e8418a1d"
     },
     {
       "path": "feed/clean/roles-0297.json",
       "count": 25,
-      "sha256": "5233abbca93ea045c51488bae24fd3dc49a0d2e48fab920f46b1cc9622225ae8"
+      "sha256": "f533998b245615949417d79f9295be8d376d9bcddb0fd232e1a229eceeb4fd53"
     },
     {
       "path": "feed/clean/roles-0298.json",
       "count": 25,
-      "sha256": "5f8798e1dea8b481356058a2652407aea632e080943ee9ed32103c30a7f241a1"
+      "sha256": "5cfb7ecad300bade2d31deef87af96b2ae744e2f1997d89bab373c4b8b38fd74"
     },
     {
       "path": "feed/clean/roles-0299.json",
       "count": 25,
-      "sha256": "e6767a026c48704abf77f0d6252fc8a5010e16d0f35a832ea0d9dcb0be5e90bd"
+      "sha256": "01cfad027e025210169550ef0ed4abdf85a602d5b20a8b4b2f388e8cefb29361"
     },
     {
       "path": "feed/clean/roles-0300.json",
       "count": 25,
-      "sha256": "dc69f668940d8115fddcb6cdf2202cd9b7770b5d8a34cdb5935a7e0bf503a229"
+      "sha256": "b018192ccf9b068453b462f9107cd3ab8ebf4be9388ad8eac27d479ec901140c"
     },
     {
       "path": "feed/clean/roles-0301.json",
       "count": 25,
-      "sha256": "a93b84a46bd85edcbeed6f4cac09454b0e03a0d191248d53c5e835c857984ba4"
+      "sha256": "3b3a67382b5e4ce8dd27dbc3570357865656ab6a6636b3ac652ed9ac0a3d0572"
     },
     {
       "path": "feed/clean/roles-0302.json",
       "count": 25,
-      "sha256": "fe017493bcfc86c1bb83633f9187b8ae81f3d4f7e213a08472ef5b3badfccf8a"
+      "sha256": "2a82574ea07155c826cc7012452402f40910a8eed1018ec0ea789f395db8a74e"
     },
     {
       "path": "feed/clean/roles-0303.json",
       "count": 25,
-      "sha256": "f85934d22b056aa898665a079b1471e20e465068ea65050cb4926d9dbcf63935"
+      "sha256": "c410c2c60be07462da488474b418d505fe254974732fb674f112450710fc8c6e"
     },
     {
       "path": "feed/clean/roles-0304.json",
       "count": 25,
-      "sha256": "0e2a3ff18dd06bfcb20933e7619accc7e54ecfcc5732f37428b6ff4d5079fa21"
+      "sha256": "aca1fbe88704adb38bd0a767a53e64126af545e4621fc0dc5e8d4c6a28040399"
     },
     {
       "path": "feed/clean/roles-0305.json",
       "count": 25,
-      "sha256": "5d39a8433992615a7db57fd3316f85fde2f125b5dd9446f83e073f2bed8b1062"
+      "sha256": "e8bbd4d9514bc90f4beeedd7859ff8f578132c5cbd3cc7c23b0914349386bfbb"
     },
     {
       "path": "feed/clean/roles-0306.json",
       "count": 25,
-      "sha256": "998d349f71055985f5e8244b608fc64d45d3585b97f08573ebb6e63ec6c760d8"
+      "sha256": "eb8013d8336cc0f63b9c46eb45b2faa3bd2b57d672bd9371ad7ef23dafd899b5"
     },
     {
       "path": "feed/clean/roles-0307.json",
       "count": 25,
-      "sha256": "212842e18e8d6bb8f95c34bf3f971129b26e3997316891a16409154b22cb96cd"
+      "sha256": "daa5eaae5afe23d1ebbf965a2610a39dc0badf1d965aa64ef30ff000efd0efc1"
     },
     {
       "path": "feed/clean/roles-0308.json",
       "count": 25,
-      "sha256": "fe68dc361341dcc35fcb1918c4f9c1e4d56a0a133be32fa138f1b0d7f0a7acf7"
+      "sha256": "d3d119912e89d321a9aa1b1df4acb2161d77415caea9a2ee40cdb09315784c43"
     },
     {
       "path": "feed/clean/roles-0309.json",
       "count": 25,
-      "sha256": "f4694c0cd017adf686592b68a68cc47bd2c96c98336f8f6058462fad428d76c1"
+      "sha256": "100c83b74f57b9657f8bfdbebc000c1c6b5cf69f7ee55cc10f4098bb57c81671"
     },
     {
       "path": "feed/clean/roles-0310.json",
       "count": 25,
-      "sha256": "2472f96182b1c5fde45e47ffa1fa2074e37f51969a8ac95d5a5723174ac57bb4"
+      "sha256": "1d5eedccf2250091c34d2efd2b6ede75f48d1c29966e9a6cb9449286da637a33"
     },
     {
       "path": "feed/clean/roles-0311.json",
       "count": 25,
-      "sha256": "743d7214e72b69169ae916b67fddc45312783f5a55dde171aaff64303b5a9ece"
+      "sha256": "e122b370597a27875103a46ba96579e9a481a242bdfda19bc753ed566048e000"
     },
     {
       "path": "feed/clean/roles-0312.json",
       "count": 25,
-      "sha256": "d5059b1297b27a482a523af77d8052c68f510dbe516c89c8f5bdb278b64a2d70"
+      "sha256": "4431aa3a9fa843f6d7512c85c5e7bd3ff553ede10e5ef7eeba01806030e836ee"
     },
     {
       "path": "feed/clean/roles-0313.json",
       "count": 25,
-      "sha256": "24a4259666dbc28712e828441c460ea827cec8a3960aa5467c6e2eb483635359"
+      "sha256": "22ed09edbe47d05665faa7a2911d9d8ff9164caca45d4b63b7a8c026b4edfbf3"
     },
     {
       "path": "feed/clean/roles-0314.json",
       "count": 25,
-      "sha256": "0a50a9d73df24bae0fb1dc47991efcbc9554ef7ccdc6e8d55bf63b04b3ae6455"
+      "sha256": "222d3e6d7acd74a4ea730b734197e2dcb02378fa375c98d78103a4fefe95ade3"
     },
     {
       "path": "feed/clean/roles-0315.json",
       "count": 25,
-      "sha256": "0fb3c86c97bfca395bb0d45d13107e90878ff43e89a2a2ba0fc206535ea2ee40"
+      "sha256": "32f86019a50abcadf5b73412f36d72744a3de4e53555f8780a714f12da06ab89"
     },
     {
       "path": "feed/clean/roles-0316.json",
       "count": 25,
-      "sha256": "0389112fe3d67ca8098ef958b1d1a67257422f5d94972088e81c1fef7bb69e4a"
+      "sha256": "2dfba852f1a22925a205d9014bbffdb5f8bb77fb7a11a3b633b0e8731c8fde0b"
     },
     {
       "path": "feed/clean/roles-0317.json",
       "count": 25,
-      "sha256": "3835a1183c58725e5d5337ad9a8b744409cd95e6f6e1aa2c87ac4281861928d9"
+      "sha256": "be642668b606a934063ff1992b00641c0d2a53206ff49454921cd7ddcd7b0950"
     },
     {
       "path": "feed/clean/roles-0318.json",
       "count": 25,
-      "sha256": "f68015a257ec2e0c1f25ed90edebe0cac439505ea1d1238ec4fe374aefc06e34"
+      "sha256": "4dbf47626580f7b6cc0389ab476c163fa084106c170e3f0b1f87b8a835683546"
     },
     {
       "path": "feed/clean/roles-0319.json",
       "count": 25,
-      "sha256": "7c16167eb60d06ac4756e7493e93cf5e58be908d7ae13a6cc9c8996c518478c3"
+      "sha256": "d7eb4ab8cf215515350cd862e64b7a5f55bfed6f134832fe76cd7756a58b7167"
     },
     {
       "path": "feed/clean/roles-0320.json",
       "count": 25,
-      "sha256": "e8bc826a36af7139f6e79f566e67700f796971c65c93846a6bb3f77225d2ac05"
+      "sha256": "1d0267c1567223d4e92b4843327e203f3a0d5c1ab8717ece888c79f7511cbf8d"
     },
     {
       "path": "feed/clean/roles-0321.json",
       "count": 25,
-      "sha256": "27eeb8e8419371236cd501582baa1201a27fe3aa100e508b33d1c69f48d11ce0"
+      "sha256": "9f63de68cd4124d18f97a9668e9ea823821da8f67040f2d7d3aef23735436e15"
     },
     {
       "path": "feed/clean/roles-0322.json",
       "count": 25,
-      "sha256": "8ba441b124c6d04d23539b2159a0a1fd0f307a76b610b64e7b244499969ae182"
+      "sha256": "72b3bf278ef37497c91d7305db7cec88bf41354b5a56cc8ef32ae8125997df61"
     },
     {
       "path": "feed/clean/roles-0323.json",
       "count": 25,
-      "sha256": "33e004d671aa1fc4be32048df9335667d1ccd3ae58167e48f0c4010ec36ba910"
+      "sha256": "805bfe6dd300d46295d388ae5a8880a4ea1bc1b27431abe6edb61129bd558222"
     },
     {
       "path": "feed/clean/roles-0324.json",
       "count": 25,
-      "sha256": "50bfe9c968f37fef69454b8b568c8042426cb7f043b4c9e3719025852b6d03b9"
+      "sha256": "397ac1a997d41658bbbcec7159d122f2e22686fb2df7acfda6935733d4401ce5"
     },
     {
       "path": "feed/clean/roles-0325.json",
       "count": 25,
-      "sha256": "4dda7ef178206cf96fa105724303055708f43786d07a799b47074b3b0015fe7c"
+      "sha256": "9489bf2280dfe89b73ff641af30ea557e9e5f051e9faaed5d42fb4bb1b455120"
     },
     {
       "path": "feed/clean/roles-0326.json",
       "count": 25,
-      "sha256": "984fe44e415edaa53c76f2888ed789c68c1cb5a814efda480e26f0a4dcbdd917"
+      "sha256": "498a434879791d6d48abbe787547f3d4673e810ec86707e250331e1f7800f383"
     },
     {
       "path": "feed/clean/roles-0327.json",
       "count": 25,
-      "sha256": "acdbdf031c17ce7d6913e37812c60c117f52a0f0243fe8a5b9e992770841b1ef"
+      "sha256": "f25e99141fdc20cca6dcb6090851027bf5ca82e64b3b29dca8c554d0494164ca"
     },
     {
       "path": "feed/clean/roles-0328.json",
       "count": 25,
-      "sha256": "61d865b07bba0a53127e54883df3bb9772d7935c69c5c22af3204091b12eb807"
+      "sha256": "ea12b5e17872435d553547855a894aa72ac13524413918b91da807f28cfacbc3"
     },
     {
       "path": "feed/clean/roles-0329.json",
       "count": 25,
-      "sha256": "225624a5d6be3fd0f03c8438e6722d92b44d290a05c87f26ebf31f7a9ea15e45"
+      "sha256": "db148f447148070d998c07d5a4c97aa5e6ae8c44e31832571b2239fad9b59955"
     },
     {
       "path": "feed/clean/roles-0330.json",
       "count": 25,
-      "sha256": "151aefcbbd0fb1ac3726fd7ca7eab2a42d2d0e1039cc745179ae207b476c8289"
+      "sha256": "bd029529a6c5a1bb837ca3631a8476388a6a77059818b4139a9a27d6c38c6e9e"
     },
     {
       "path": "feed/clean/roles-0331.json",
-      "count": 1,
-      "sha256": "cbd552de6a772f6dc9b75f77a8421a46fa04e58b4e438c3344d521b8fae55e15"
+      "count": 9,
+      "sha256": "120a6d4a5632d1f2d6e5325366757eea793871febbee6d0ab681f472f8569494"
     }
   ],
-  "snapshot_id": "45652eed95ceb955dd0b8f2e58976e751163077f26d13962141eb7e3c2b7d4dc",
+  "snapshot_id": "93b219bb3fcd9d6d597d2705a265cb5ae4f2c398371b0d0cbc8c13a8db9e3309",
   "consumption": "Pin one repository commit for index and shards; dedupe on id + content_fingerprint, never use ordinal shard as a durable cursor.",
-  "projection_seconds": 5.911,
+  "projection_seconds": 6.023,
   "scope": "latest firehose delta + retained scored event recovery + coldstart recovery + available source snapshots; legacy event evidence may be absent, location signals not work authorization, JD references not live routes",
   "review_index": {
     "version": 1,
-    "snapshot_id": "45652eed95ceb955dd0b8f2e58976e751163077f26d13962141eb7e3c2b7d4dc",
+    "snapshot_id": "93b219bb3fcd9d6d597d2705a265cb5ae4f2c398371b0d0cbc8c13a8db9e3309",
     "page_size": 150,
     "markets": {
       "SG": {
-        "count": 3343,
+        "count": 3347,
         "pages": [
           {
             "path": "feed/clean/review-SG-000.json",
             "count": 150,
-            "sha256": "7af4ae83d83d1463dd27fbe10fc3e3b1d92307539404f1edc19656e84f8fad2f"
+            "sha256": "e67fa6766a0d4e8be7636153f927f6d1745138e89a81bc77494db9d7f29dd9e6"
           },
           {
             "path": "feed/clean/review-SG-001.json",
             "count": 150,
-            "sha256": "7c339d1109c08c3b7d7092856839b10626815c9919e7e597ed220b450860af0e"
+            "sha256": "7c95f265021ff779a67660328d47e6ae08fe3f2f01e8174c5f1b65afdbe5b4eb"
           },
           {
             "path": "feed/clean/review-SG-002.json",
             "count": 150,
-            "sha256": "a36e222df16802b78a4ffb19635a3f6c67ad773433a48e8908fc4c348bc24553"
+            "sha256": "61229d510771878b9107b52e75b24833f8933829d71a0161e8e1ef575bdca7cb"
           },
           {
             "path": "feed/clean/review-SG-003.json",
             "count": 150,
-            "sha256": "4fffd3445ff6e3deb7a1048514675364ee410492bc69d8fadde3538fc76725a6"
+            "sha256": "11d6ca46cc1d384cd34d3c9fe2e32ed52901d5685433aa7284f8986ee4ed6721"
           },
           {
             "path": "feed/clean/review-SG-004.json",
             "count": 150,
-            "sha256": "3d5838c2eb01a190e1ad483043b9e364999ddef975e3fb29a7f0a3c6dc1541e4"
+            "sha256": "756af8eaa72b6f13408b551b8b496a1d90031990484f2b56d98454e45f4c80e5"
           },
           {
             "path": "feed/clean/review-SG-005.json",
             "count": 150,
-            "sha256": "83eeeab3271cc86a31a1080192968bbf35b635523bafec2f5f115b83df6b5ec1"
+            "sha256": "19d0a40ccc3aac45c386b659444528401a65be74e58c4c0ba800842dda48b8ad"
           },
           {
             "path": "feed/clean/review-SG-006.json",
             "count": 150,
-            "sha256": "deb31f7ce52eff06587dce448e7ead697d37867a9f22ab3ea75b0668883a2d5c"
+            "sha256": "4b65573dff161a7ce33b154ab394ed51d27d45fb30d8e69cbac49b4197bf5b83"
           },
           {
             "path": "feed/clean/review-SG-007.json",
             "count": 150,
-            "sha256": "2a50159ace64eef44f7f0787632f006f24707c8e9eac7720f111b6469b9fac4a"
+            "sha256": "f34aba3e75fbde405e92c7a8879e7ee94072912cb6f55b53a37047ec950f63b8"
           },
           {
             "path": "feed/clean/review-SG-008.json",
             "count": 150,
-            "sha256": "a9d2b49ede2a971fe5840ad6ae3fa7526d1b1d2efd172c8c48cfd449a58c47f6"
+            "sha256": "f0c2acc47d942b5bea7d581b7e97e0bb4098ba672dbf875e4238c9b74be7ae19"
           },
           {
             "path": "feed/clean/review-SG-009.json",
             "count": 150,
-            "sha256": "58c07ec5fe75c735da344093843bc01e051ae3993e034f9b2c674b9ccc325fed"
+            "sha256": "3a27747605f8220812daf1d82a8f3077120e17d0eabf949ebc27699d10cf6cb6"
           },
           {
             "path": "feed/clean/review-SG-010.json",
             "count": 150,
-            "sha256": "57c4bfe373331b4a5e6e125dfa18f03df43695101302861aa51a96b2ba9a5acc"
+            "sha256": "60189238afa5e7293fd37f7849ddcdf719010dafa16ba597f759466ef4c957df"
           },
           {
             "path": "feed/clean/review-SG-011.json",
             "count": 150,
-            "sha256": "df861f0fbae62f56beffbf0c6ee3a32a873db37dae7aa5ff3336a997dd00ea21"
+            "sha256": "8bba9ee662098fc38ca2def72d29089baa7bbba76ac8ab25c09b148e5f3e8ac9"
           },
           {
             "path": "feed/clean/review-SG-012.json",
             "count": 150,
-            "sha256": "6dbbefcb397f1f8498874d55d0e6147e6f55a8a7f5e8b4b3c76866f141305f63"
+            "sha256": "6a9e16e6521ff33dd67c081a3d3674519f82182036678445201ff18df5cc614a"
           },
           {
             "path": "feed/clean/review-SG-013.json",
             "count": 150,
-            "sha256": "482cadce9874b347dc164908ca9285939b677c14b85e5729312e26c3bf3b665b"
+            "sha256": "846ed13952ac21414144da3475c5acdf3494a2257961bc6929b0d77ba4235622"
           },
           {
             "path": "feed/clean/review-SG-014.json",
             "count": 150,
-            "sha256": "6f40a6a0c0ddfc851e35fd4a616069759955aecd28328fb1d196cf0f12993451"
+            "sha256": "3fbe2dcdccfcfed1ee0f7602afa3cf0a22260d6436fda4150d5bc58bc01d4761"
           },
           {
             "path": "feed/clean/review-SG-015.json",
             "count": 150,
-            "sha256": "0f3b5a3a77f0b78533327de40713bccc58d98c38e826b43dd5753729f9994382"
+            "sha256": "5b35aa411f84f6d0e7fcd414423de84b25414220da53a7548be4f939fcc26021"
           },
           {
             "path": "feed/clean/review-SG-016.json",
             "count": 150,
-            "sha256": "8e55db874809aa8e7d10f1809bd0d72e3c974d073ed54acc2abcad8e59ca98ac"
+            "sha256": "38179ab05ca3a749df34bad8a35914bc1490f4e46177d46157e7da20626dc08a"
           },
           {
             "path": "feed/clean/review-SG-017.json",
             "count": 150,
-            "sha256": "463979367bfbd6c937f209465c353b2c7876f4aae470a98941514ab2280c1051"
+            "sha256": "1522e73f76f11765fe26d5a4dfa6da87d9dc1c744bc4b3ffd07e81c9d9a12d7b"
           },
           {
             "path": "feed/clean/review-SG-018.json",
             "count": 150,
-            "sha256": "e6a91938f0af455eb116aa42c70bff4edb92238fa7dad4a3b4a7538a4efe455d"
+            "sha256": "0eefb6ba50e9178bce2afad3e1ea0f6346fc3c34de4d49867b1e1f90455af33f"
           },
           {
             "path": "feed/clean/review-SG-019.json",
             "count": 150,
-            "sha256": "b1c5f1aae09bc0d5bc2fc8b7850d04669d20a91cd58e5be55b4e4ab27eed9ceb"
+            "sha256": "63c327c866c0e51ade486cfb1f39ef19d4add4ab58a9c39257f63acb631846e2"
           },
           {
             "path": "feed/clean/review-SG-020.json",
             "count": 150,
-            "sha256": "04ee1a4d8eac029cf7b6db4d49dca14297edfcc8aaf22c2668226b780af0fe3f"
+            "sha256": "5f80b9750e68b1a4068a7d185e440c78a89533bfa08f2985f80fef22c4df513c"
           },
           {
             "path": "feed/clean/review-SG-021.json",
             "count": 150,
-            "sha256": "3e7cb28aee1583271ce9033d381c1f856161bb1ad83b2e745909c7224f1f289d"
+            "sha256": "23c138b57d7cb33d216d14f262fbfc54d611c751e74b1463f2898cd706041a4b"
           },
           {
             "path": "feed/clean/review-SG-022.json",
-            "count": 43,
-            "sha256": "93cf7a6b60ab1491d83084750ef1638a8b5dfa6c58be00b402f85ba8607dc57a"
+            "count": 47,
+            "sha256": "97b9cca03004df3e9aa2283d50657231a5cb5b235e84941c00d327a0750926bb"
           }
         ]
       },
       "MY": {
-        "count": 855,
+        "count": 857,
         "pages": [
           {
             "path": "feed/clean/review-MY-000.json",
             "count": 150,
-            "sha256": "f41ce21bdcdbb359b947520e46e257ccad1eb4e72c5ebd6d43558cc96eae624d"
+            "sha256": "d65c5402c17ff09fbb283b37990cb017ce2cbd28d5eb91b0a3d5b26b4f213695"
           },
           {
             "path": "feed/clean/review-MY-001.json",
             "count": 150,
-            "sha256": "cfee1cba52b637ea2477240a9b9dc1d8ac539bccf16d5b8ac06e74d756ddc5cf"
+            "sha256": "1b19cf327fb161daa2215bb333fd08e4930c32f4b1565a1a430588b6c6bb187d"
           },
           {
             "path": "feed/clean/review-MY-002.json",
             "count": 150,
-            "sha256": "8aa0db0cc3b15f33a46df002da0c4d79d21ad1ecb6244e6c09c8091b758422a9"
+            "sha256": "e014dedcbc4a8b07d374f9908bbd4021eed6b6f4c4c80031c20c96c018f9a2b0"
           },
           {
             "path": "feed/clean/review-MY-003.json",
             "count": 150,
-            "sha256": "5bee9457268a5c91fcccba2b493586cb0cc62598c538a4e185122f72ce24ec32"
+            "sha256": "4f8e7781e65be513f9026c73a57dde2758c8946f68327fc36b3bfa7f71f2f49c"
           },
           {
             "path": "feed/clean/review-MY-004.json",
             "count": 150,
-            "sha256": "0fe6d67d16b78b1a2e94b454b1eb7feda779c0cefb5b037ed5cf0bfc3fb4c9ab"
+            "sha256": "ff4f75db73415fea88f049e46c79964f47ad4818c6b832e81fdf7358a4c01a4c"
           },
           {
             "path": "feed/clean/review-MY-005.json",
-            "count": 105,
-            "sha256": "921421542de950681531d0ff6e287854f3245340886e7eb3067ecf70e4dcd26d"
+            "count": 107,
+            "sha256": "f2677d33e7148317e02b58645d2b93394941e03b5a397297ac296570cb721472"
           }
         ]
       },
       "CN": {
-        "count": 4391,
+        "count": 4393,
         "pages": [
           {
             "path": "feed/clean/review-CN-000.json",
             "count": 150,
-            "sha256": "29b9b53686a2032b884c7cfa92292e6930a9e9db9fb40a4ded292d2d4dcfda3c"
+            "sha256": "b802be5b65ffc17ab347ed356a0bd5c11281188b438bb786e8f28218baf476c0"
           },
           {
             "path": "feed/clean/review-CN-001.json",
             "count": 150,
-            "sha256": "ae8c027a7f0d0410c9d3c719c021d7d1ec9b451da762c483611a7d83862ee8ab"
+            "sha256": "576a0d63bffbe1e0c6b125e3a2efcdd77684075060efc1a9a71be511e05db41a"
           },
           {
             "path": "feed/clean/review-CN-002.json",
             "count": 150,
-            "sha256": "8cfcce76bbff0b127c4b3c3ac98ac7be7127b65392a328a5694ac3d637bbef55"
+            "sha256": "9fcccfc7cbfd68a5db57dbcdacc56dffc0189d703cdcdb780e4fcd13d942936e"
           },
           {
             "path": "feed/clean/review-CN-003.json",
             "count": 150,
-            "sha256": "ca25a3f08f671b19b85b9d9638630520f94237b05e1135e1b081bf40c3d7b09d"
+            "sha256": "ec0947d5dee4ff40956fcb5631573774b6b19eaa1dcf3248d365d48fc485f7e6"
           },
           {
             "path": "feed/clean/review-CN-004.json",
             "count": 150,
-            "sha256": "87e83fab6cf442f7ad9b923b69d6d55256767e9d8cbae1aca169e2154463a2c3"
+            "sha256": "4cd81c7cb9465fe7a86033d631572f2069d5dac35fb65c3cb390b0368ca3a9d2"
           },
           {
             "path": "feed/clean/review-CN-005.json",
             "count": 150,
-            "sha256": "6e6a1df8a81570f5926490fba2f0e2f0f7fdbb826d1cd2d6c2cedf331595e743"
+            "sha256": "9da86e1776781336742c899e7b13ccdb97fdc1a98f7dd6a3093db74408ea4b32"
           },
           {
             "path": "feed/clean/review-CN-006.json",
             "count": 150,
-            "sha256": "71c71a00b468fb632bf614a604ab35492766a6707022f859bef39ee12046ace5"
+            "sha256": "184235acdbfe316f8193fa261109a4a8732127520d0bba1426ea85bacbf2f249"
           },
           {
             "path": "feed/clean/review-CN-007.json",
             "count": 150,
-            "sha256": "d59be67ca2eb1f87718622103389e8040cdba14cc6b2a0f61baa95e16e26b919"
+            "sha256": "4a97ccd083aeae29443b13da2659082f63f8d84304dfbe901cab4490f70e7500"
           },
           {
             "path": "feed/clean/review-CN-008.json",
             "count": 150,
-            "sha256": "fe24141cca19dc4761b2f441a6c88b50f75765438b2123ca0d2ad5b0083f1c87"
+            "sha256": "589ebd0f4f634660ba51bdc7f762fd8519f3a1a3d7e8de220a0da61763fb45f7"
           },
           {
             "path": "feed/clean/review-CN-009.json",
             "count": 150,
-            "sha256": "9cff01a77bf61b8a5ba89f2c02af721da1f41bc63d3456ae16e14e9b7bd6013e"
+            "sha256": "1a4ad98479d10295240142fdce9fc99c0e34da4b6073be7cbbd3b456f794fba2"
           },
           {
             "path": "feed/clean/review-CN-010.json",
             "count": 150,
-            "sha256": "b095f9f4a1cd8acf94c726d47694f574fecfcce23766931942e1bdf7a681def1"
+            "sha256": "6da2317d79a16fc84b8d12ad4b7034b9ca2745390f1537f079d4792c7821519b"
           },
           {
             "path": "feed/clean/review-CN-011.json",
             "count": 150,
-            "sha256": "223510a51a73a9822cb9737860bcce665be57b59c93e1ba2e7c81d64e2757c37"
+            "sha256": "8943edb94ea35c9d5d7bba90c6c516786db52e0f7c296ad41d8917c01a3a9238"
           },
           {
             "path": "feed/clean/review-CN-012.json",
             "count": 150,
-            "sha256": "7502269140f5de511de980e105f98e9a4c2833802da18fe57a4e2a5c8d01e6e5"
+            "sha256": "15e579dc69929fcf37abd222d8f5819e56d15fb8e573481e59073781336fa3e7"
           },
           {
             "path": "feed/clean/review-CN-013.json",
             "count": 150,
-            "sha256": "bad16efb38b35a3ea302e827d6aea2ea85d0a98178983f47af52850d76c91947"
+            "sha256": "37702db03f3fce31a271325dc7a158130c16c1e8dbb5f0e4788c93d02a5d4ec4"
           },
           {
             "path": "feed/clean/review-CN-014.json",
             "count": 150,
-            "sha256": "efcc3e2f60fbbeb8103df0c8bdf3188b41153559b6342d76b6e1eeffe767ff4e"
+            "sha256": "47c06a15ff474cceaf39b638f78a1f10693526725a3cd2e2402a1b6d0634b00c"
           },
           {
             "path": "feed/clean/review-CN-015.json",
             "count": 150,
-            "sha256": "869a532b83d1719b3b09bf1960370532001379170dceb704677d1610cefab6a1"
+            "sha256": "c47c19f1aa1e8228af0604916fd1a1bc043e5258bda9c40772dc7464f782f901"
           },
           {
             "path": "feed/clean/review-CN-016.json",
             "count": 150,
-            "sha256": "d3623f0974f433f4a815bfeb653f138f8aeaf6ca9c8bc92119515af49c30520b"
+            "sha256": "8be1ed82f6b520c57088fb9c572e0e06d461adf56de2bd90951e7afde322ff07"
           },
           {
             "path": "feed/clean/review-CN-017.json",
             "count": 150,
-            "sha256": "994a9e27fd8da4da9955f98f678b2206c95ad89d208c14710caed560f99302a1"
+            "sha256": "30948e98193093f54afcfc22bdc71d7c589ea53f743ad1834d9ba18b72204fe2"
           },
           {
             "path": "feed/clean/review-CN-018.json",
             "count": 150,
-            "sha256": "7b1a6cccfb89216b13b7d54cc4ce71444bf29af3c486898535fab0c9fc7581c2"
+            "sha256": "7174a103c6efe33789c2aad5e94cc2791d40e190c4b42738a6ec6abd9aefeb3a"
           },
           {
             "path": "feed/clean/review-CN-019.json",
             "count": 150,
-            "sha256": "1e7453d14a0c171f2d55d55dc346ae861eeeb27fe8b6b53cade1b36efab93ded"
+            "sha256": "95d3c754305bb42ea44c7cf7b58ba03be0f06ec8d93d52a0f89489aaecab1631"
           },
           {
             "path": "feed/clean/review-CN-020.json",
             "count": 150,
-            "sha256": "1d4f7f2efeeecf9565712b7703e038a1a9b4319969dc306a9a95c7841fb3bb31"
+            "sha256": "aae9a355055b060220c5c555c88517e30781f2baf3a7d20df80eacb91d498d92"
           },
           {
             "path": "feed/clean/review-CN-021.json",
             "count": 150,
-            "sha256": "78cf623f4afb7c3a36f41227211ed94e6ae26fe3ecc3d21c2a1e48fa5260deab"
+            "sha256": "cad58c1de3e2858b0dc006fb9ae9e7adc2786a4c3aca3f3b3aa21ac98bd71dc6"
           },
           {
             "path": "feed/clean/review-CN-022.json",
             "count": 150,
-            "sha256": "9b6b25e35d97aca3df694bf58d6d2d9688618c46080033b24048d4e9982ffc56"
+            "sha256": "70f4e904c1655bd91c7edb11d561cbd0f678e5d39c170f4457e3cc166fd5288b"
           },
           {
             "path": "feed/clean/review-CN-023.json",
             "count": 150,
-            "sha256": "6fcd853ef932dfc9c0d199a30105c48e55f4ba23a366ad7f0b9e6a6f84770762"
+            "sha256": "3dde3dbb5ac5ab1c479a5ac9faa764dbe3e2706ef8c029872e877ae211dd4f8f"
           },
           {
             "path": "feed/clean/review-CN-024.json",
             "count": 150,
-            "sha256": "e6654a08256fb24f012382f9cb71731be3aaf5980002bf6d950164a31b50b9f6"
+            "sha256": "6f6ed0eeec9f7e48bab1f956dda20f023d6938e4362ff1eb41cfb1f23fbda5c2"
           },
           {
             "path": "feed/clean/review-CN-025.json",
             "count": 150,
-            "sha256": "7d93e7a3920c853727e659ddf6380f92b6081fca21e7dc09c61c28b76fc312ff"
+            "sha256": "974a526a4c4583261b9079da32647d4aa444bf6ea669fac863ac9581ed7682ca"
           },
           {
             "path": "feed/clean/review-CN-026.json",
             "count": 150,
-            "sha256": "9769996f1f5abed32813551a82ed58b86efcfb0a0daf007bf4ae25bb5a8246d3"
+            "sha256": "1497ff3be2e497c1706add82eb1d480475361ae0a3a6879c141962b07fab231d"
           },
           {
             "path": "feed/clean/review-CN-027.json",
             "count": 150,
-            "sha256": "5c1d579d47cf378ef2a0fb8755a12ac1682ba27406c18792ddf08e1b92cc3bcb"
+            "sha256": "4e6f0cfe70a239e478faea7c4e8c5c9145a94f15734a108d2551f87d162ce32e"
           },
           {
             "path": "feed/clean/review-CN-028.json",
             "count": 150,
-            "sha256": "3a5f5054000775dc3cae4b7d858147182cd1b2c16256c346630bbe2994ac1b88"
+            "sha256": "1dadf6cf1c5bfb61554493843813e324e8553e212bc42c9f8bfe492f03ffd567"
           },
           {
             "path": "feed/clean/review-CN-029.json",
-            "count": 41,
-            "sha256": "6d1a871a420b2492f3ca52c92a4250bd4d48be2ce2ccb3e31aae9f207ca52fb9"
+            "count": 43,
+            "sha256": "b7d2ff9c41da54cf01e6e7bdc581e85ba60432c112d581be5ae0c2e85645c5ac"
           }
         ]
       },
@@ -2984,17 +2984,17 @@
           {
             "path": "feed/clean/review-UNRESOLVED-000.json",
             "count": 150,
-            "sha256": "0ac446381301dfe98f77db03d0720c4a4de0d1a52fb66d63b04102872a1845ab"
+            "sha256": "646de753047d4e528d666ba40b7fe7759942f8c13ba0a6a643ef1bf629dfef50"
           },
           {
             "path": "feed/clean/review-UNRESOLVED-001.json",
             "count": 150,
-            "sha256": "f4297c53ae2a0d0f687979a044a0264216d6137abc6282a2e2a42a5603d6ae14"
+            "sha256": "03748abbfce3017ef948d19413c86120e7562a07ec5d78e22b33011ce86cd039"
           },
           {
             "path": "feed/clean/review-UNRESOLVED-002.json",
             "count": 112,
-            "sha256": "f3c38e547dd4d363163c944cb99d923bf7ae1b8ef01f0bc8088886bd31fa0d6f"
+            "sha256": "556e566faebd4f9f8b5e342cd261884c43369c127b887054d4a4480837994c0e"
           }
         ]
       }
