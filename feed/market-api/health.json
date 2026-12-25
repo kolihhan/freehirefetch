@@ -4,19 +4,19 @@
       "status": "NOT_SCANNED"
     },
     "aidevboard": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "full_text_fallback_pages": 0,
-      "successful_pages": 14,
-      "accepted_exact_urls": 31,
+      "successful_pages": 2,
+      "accepted_exact_urls": 21,
       "page_size": 50,
       "max_pages_per_query": 2,
       "coverage_pages": null,
       "queries": [
         {
           "q": "AI Engineer",
-          "rows": 96,
-          "truncated": false,
-          "new_exact_urls": 28,
+          "rows": 0,
+          "truncated": true,
+          "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
           "extra_new_exact_urls": 0
@@ -25,15 +25,15 @@
           "q": "LLM",
           "rows": 42,
           "truncated": false,
-          "new_exact_urls": 2,
+          "new_exact_urls": 21,
           "page_budget": 2,
           "extra_rows": 0,
           "extra_new_exact_urls": 0
         },
         {
           "q": "Research Engineer",
-          "rows": 58,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -41,8 +41,8 @@
         },
         {
           "q": "Agent Engineer",
-          "rows": 37,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -50,17 +50,17 @@
         },
         {
           "q": "Agentic AI",
-          "rows": 9,
-          "truncated": false,
-          "new_exact_urls": 1,
+          "rows": 0,
+          "truncated": true,
+          "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
           "extra_new_exact_urls": 0
         },
         {
           "q": "NLP",
-          "rows": 1,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -68,8 +68,8 @@
         },
         {
           "q": "RAG",
-          "rows": 67,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -77,8 +77,8 @@
         },
         {
           "q": "Applied AI",
-          "rows": 32,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -86,8 +86,8 @@
         },
         {
           "q": "Generative AI",
-          "rows": 13,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -95,8 +95,8 @@
         },
         {
           "q": "Applied Scientist",
-          "rows": 6,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -112,7 +112,17 @@
           "extra_new_exact_urls": 0
         }
       ],
-      "errors": []
+      "errors": [
+        "AI Engineer:page1:ValueError:AI Dev Jobs degraded response",
+        "Research Engineer:page1:ValueError:AI Dev Jobs degraded response",
+        "Agent Engineer:page1:ValueError:AI Dev Jobs degraded response",
+        "Agentic AI:page1:ValueError:AI Dev Jobs degraded response",
+        "NLP:page1:ValueError:AI Dev Jobs degraded response",
+        "RAG:page1:ValueError:AI Dev Jobs degraded response",
+        "Applied AI:page1:ValueError:AI Dev Jobs degraded response",
+        "Generative AI:page1:ValueError:AI Dev Jobs degraded response",
+        "Applied Scientist:page1:ValueError:AI Dev Jobs degraded response"
+      ]
     }
   },
   "MY": {
