@@ -186,10 +186,13 @@ class QualityTests(unittest.TestCase):
             write_review_index(jobs,base,"test")
             page=json.loads((base/"review-SG-000.json").read_text())
             self.assertEqual(page["version"],1)
-            self.assertEqual(page["columns"][-1],"provider_identities")
+            self.assertIn("provider_identities",page["columns"])
+            self.assertEqual(page["columns"][-2:],["posted_at","first_seen"])
             row=dict(zip(page["columns"],page["rows"][0]))
             self.assertEqual(row["provider_identities"],[["linkedin","4495907441"]])
             self.assertEqual(row["identity_quality"],"AGGREGATOR_ID")
+            self.assertIn("posted_at",row)
+            self.assertIn("first_seen",row)
 
     def test_review_index_prioritizes_evidenced_early_career_ai_without_dropping_roles(self):
         rows = [

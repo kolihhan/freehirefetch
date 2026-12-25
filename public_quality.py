@@ -504,7 +504,8 @@ REVIEW_COLUMNS = ("id","fingerprint","detail_path","company","title","url","loca
                   "location_markets","observed_markets","identity_quality","identity_conflict",
                   "role_family","ai_depth","text_evidence_grade","seniority","degree",
                   "experience_min_mentions","employment","work_location_or_authorization_restriction",
-                  "fresh_full_jd","source_states","route_statuses","evidence_quotes","provider_identities")
+                  "fresh_full_jd","source_states","route_statuses","evidence_quotes","provider_identities",
+                  "posted_at","first_seen")
 
 def review_priority(row):
     """Evidence-first review ordering, never an exclusion or live/fit claim."""
@@ -542,6 +543,16 @@ def write_review_index(jobs, base, snapshot_id):
         tags = job["role_tags"]
         locations = job["location_markets"]
         markets = locations or job["observed_markets"]
+        posted_dates = sorted(
+            o["posted_at"].strip()
+            for o in job["observations"]
+            if isinstance(o.get("posted_at"), str) and o["posted_at"].strip()
+        )
+        seen_dates = sorted(
+            o["observed_at"].strip()
+            for o in job["observations"]
+            if isinstance(o.get("observed_at"), str) and o["observed_at"].strip()
+        )
         row = [job["id"], job["content_fingerprint"], f"feed/clean/roles-{i//25:04d}.json",
                job["company"], job["title"], job["url"], job["locations"],
                locations, job["observed_markets"], job["identity_quality"], job["identity_conflict"],
@@ -558,7 +569,9 @@ def write_review_index(jobs, base, snapshot_id):
                        for o in job["observations"]
                        if o.get("source")=="freehire"
                        and isinstance(o.get("provider_source"),str) and o["provider_source"].strip()
-                       and isinstance(o.get("external_id"),str) and o["external_id"].strip()})]
+                       and isinstance(o.get("external_id"),str) and o["external_id"].strip()}),
+               posted_dates[-1] if posted_dates else None,
+               seen_dates[0] if seen_dates else None]
         for market in markets:
             if market in MARKETS: buckets[market].append(row)
         if not locations: buckets["UNRESOLVED"].append(row)
