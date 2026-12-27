@@ -4,9 +4,9 @@
       "status": "NOT_SCANNED"
     },
     "aidevboard": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "full_text_fallback_pages": 0,
-      "successful_pages": 14,
+      "successful_pages": 13,
       "accepted_exact_urls": 33,
       "page_size": 50,
       "max_pages_per_query": 2,
@@ -95,8 +95,8 @@
         },
         {
           "q": "Applied Scientist",
-          "rows": 7,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -112,7 +112,9 @@
           "extra_new_exact_urls": 0
         }
       ],
-      "errors": []
+      "errors": [
+        "Applied Scientist:page1:ValueError:AI Dev Jobs degraded response"
+      ]
     }
   },
   "MY": {
