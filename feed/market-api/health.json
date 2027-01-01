@@ -4,10 +4,10 @@
       "status": "NOT_SCANNED"
     },
     "aidevboard": {
-      "status": "COMPLETE",
+      "status": "PARTIAL",
       "full_text_fallback_pages": 0,
-      "successful_pages": 14,
-      "accepted_exact_urls": 32,
+      "successful_pages": 5,
+      "accepted_exact_urls": 31,
       "page_size": 50,
       "max_pages_per_query": 2,
       "coverage_pages": null,
@@ -32,8 +32,8 @@
         },
         {
           "q": "Research Engineer",
-          "rows": 57,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -50,17 +50,17 @@
         },
         {
           "q": "Agentic AI",
-          "rows": 8,
-          "truncated": false,
-          "new_exact_urls": 1,
+          "rows": 0,
+          "truncated": true,
+          "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
           "extra_new_exact_urls": 0
         },
         {
           "q": "NLP",
-          "rows": 1,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -68,8 +68,8 @@
         },
         {
           "q": "RAG",
-          "rows": 64,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -77,8 +77,8 @@
         },
         {
           "q": "Applied AI",
-          "rows": 31,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -86,8 +86,8 @@
         },
         {
           "q": "Generative AI",
-          "rows": 14,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -95,8 +95,8 @@
         },
         {
           "q": "Applied Scientist",
-          "rows": 7,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -112,7 +112,15 @@
           "extra_new_exact_urls": 0
         }
       ],
-      "errors": []
+      "errors": [
+        "Research Engineer:page1:ValueError:AI Dev Jobs degraded response",
+        "Agentic AI:page1:ValueError:AI Dev Jobs degraded response",
+        "NLP:page1:ValueError:AI Dev Jobs degraded response",
+        "RAG:page1:ValueError:AI Dev Jobs degraded response",
+        "Applied AI:page1:ValueError:AI Dev Jobs degraded response",
+        "Generative AI:page1:ValueError:AI Dev Jobs degraded response",
+        "Applied Scientist:page1:ValueError:AI Dev Jobs degraded response"
+      ]
     }
   },
   "MY": {
