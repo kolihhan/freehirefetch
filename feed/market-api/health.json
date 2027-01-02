@@ -6,26 +6,26 @@
     "aidevboard": {
       "status": "PARTIAL",
       "full_text_fallback_pages": 0,
-      "successful_pages": 5,
-      "accepted_exact_urls": 31,
+      "successful_pages": 1,
+      "accepted_exact_urls": 0,
       "page_size": 50,
       "max_pages_per_query": 2,
       "coverage_pages": null,
       "queries": [
         {
           "q": "AI Engineer",
-          "rows": 94,
-          "truncated": false,
-          "new_exact_urls": 30,
+          "rows": 0,
+          "truncated": true,
+          "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
           "extra_new_exact_urls": 0
         },
         {
           "q": "LLM",
-          "rows": 39,
-          "truncated": false,
-          "new_exact_urls": 1,
+          "rows": 0,
+          "truncated": true,
+          "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
           "extra_new_exact_urls": 0
@@ -41,8 +41,8 @@
         },
         {
           "q": "Agent Engineer",
-          "rows": 35,
-          "truncated": false,
+          "rows": 0,
+          "truncated": true,
           "new_exact_urls": 0,
           "page_budget": 2,
           "extra_rows": 0,
@@ -113,7 +113,10 @@
         }
       ],
       "errors": [
+        "AI Engineer:page1:ValueError:AI Dev Jobs degraded response",
+        "LLM:page1:ValueError:AI Dev Jobs degraded response",
         "Research Engineer:page1:ValueError:AI Dev Jobs degraded response",
+        "Agent Engineer:page1:ValueError:AI Dev Jobs degraded response",
         "Agentic AI:page1:ValueError:AI Dev Jobs degraded response",
         "NLP:page1:ValueError:AI Dev Jobs degraded response",
         "RAG:page1:ValueError:AI Dev Jobs degraded response",
